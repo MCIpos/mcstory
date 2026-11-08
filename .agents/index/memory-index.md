@@ -15,3 +15,4 @@ description: Index of memory — task records an agent reads to continue work in
 | [`../memory/tasks/mcstory-bootstrap.md`](../memory/tasks/mcstory-bootstrap.md) | Record of the initial build of MCStory and its central sync, task by task, through release 0.1.0. |
 | [`../memory/tasks/mcstory-accounts.md`](../memory/tasks/mcstory-accounts.md) | Record of MCStory 0.2.0: CODE_PERF clean-up, account keys, optional MCIdentity and the wiki rewrite, task by task. |
 | [`../memory/tasks/sonar-regex.md`](../memory/tasks/sonar-regex.md) | Record of MCStory 0.2.1: the SonarCloud regex findings in `Achievement.toKey`, checked and fixed. |
+| [`../memory/tasks/gradle-plugin-adoption.md`](../memory/tasks/gradle-plugin-adoption.md) | Record of moving the root build onto the shared `io.github.mcengine.build-logic` convention plugin; closes with release 0.2.2. |
