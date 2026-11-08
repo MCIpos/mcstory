@@ -2,6 +2,7 @@ package io.github.mcipos.mcstory.bukkit;
 
 import io.github.mcipos.mcstory.api.StoryArchive;
 import io.github.mcipos.mcstory.api.storage.IStoryStore;
+import io.github.mcipos.mcstory.bukkit.bridge.AgentIntegration;
 import io.github.mcipos.mcstory.bukkit.command.StoryCommand;
 import io.github.mcipos.mcstory.bukkit.config.AgentsSettings;
 import io.github.mcipos.mcstory.bukkit.config.MCAgentsGlobal;
@@ -31,6 +32,9 @@ import java.util.List;
  * scheduler via {@link #createScheduler()} and extends this class with a
  * concrete entry point.
  * </p>
+ * <p>
+ * The MCAgents side (tools and the chronicler) lives in {@link AgentIntegration}.
+ * </p>
  */
 public abstract class AbstractMCStoryPlugin extends JavaPlugin {
 
@@ -48,6 +52,11 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
      * The archive service; null until enabled.
      */
     private ArchiveService archive;
+
+    /**
+     * The MCAgents tools and the chronicler; null until enabled.
+     */
+    private AgentIntegration agentIntegration;
 
     /**
      * Supplies the platform specific scheduler installed during {@link #onEnable()}.
@@ -93,18 +102,10 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
         registerCommand();
         storage.start(store, StoryStores.normalize(config.databaseType()));
 
-        onArchiveReady(archive);
+        // Optional: expose the story tools to MCAgents and run the chronicler
+        // when it is installed. Reflective, so MCStory runs unchanged without it.
+        agentIntegration = AgentIntegration.start(this, archive);
         getLogger().info("MCStory has been enabled!");
-    }
-
-    /**
-     * Called once the archive service exists, before enable finishes, so the
-     * agent integration can attach to it.
-     *
-     * @param archive The archive service.
-     */
-    protected void onArchiveReady(ArchiveService archive) {
-        // The agent integration overrides this.
     }
 
     /**
@@ -113,6 +114,10 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
      */
     @Override
     public void onDisable() {
+        if (agentIntegration != null) {
+            agentIntegration.stop();
+            agentIntegration = null;
+        }
         storage.cancelRetries();
         getServer().getServicesManager().unregisterAll(this);
         if (archive != null) {
@@ -194,6 +199,10 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
         }
         String model = getAgentsModel();
         lines.add("Agent model: " + (model.isBlank() ? "none" : model));
+        AgentIntegration integration = agentIntegration;
+        if (integration != null) {
+            lines.addAll(integration.statusLines());
+        }
         return lines;
     }
 
