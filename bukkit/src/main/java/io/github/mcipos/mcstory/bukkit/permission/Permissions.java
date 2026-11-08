@@ -1,0 +1,52 @@
+package io.github.mcipos.mcstory.bukkit.permission;
+
+import java.util.List;
+
+/**
+ * Every permission node MCStory checks. Each is declared in all four
+ * {@code plugin.yml} files, which {@code PermissionsTest} verifies.
+ */
+public final class Permissions {
+
+    /**
+     * {@code /story} itself and {@code /story help}.
+     */
+    public static final String COMMAND_USE = "mcipos.mcstory.command.use";
+
+    /**
+     * {@code /story recent}: read the newest stories.
+     */
+    public static final String COMMAND_RECENT = "mcipos.mcstory.command.recent";
+
+    /**
+     * {@code /story achievements}: read one's own achievements.
+     */
+    public static final String COMMAND_ACHIEVEMENTS = "mcipos.mcstory.command.achievements";
+
+    /**
+     * {@code /story achievements <player>}: read another player's achievements.
+     */
+    public static final String COMMAND_ACHIEVEMENTS_OTHERS = "mcipos.mcstory.command.achievements.others";
+
+    /**
+     * {@code /story status}: storage, queue and agent state.
+     */
+    public static final String COMMAND_STATUS = "mcipos.mcstory.command.status";
+
+    /**
+     * The AI tools that write to the archive.
+     */
+    public static final String AGENT_WRITE = "mcipos.mcstory.agent.write";
+
+    /**
+     * Every node above, for the descriptor test.
+     */
+    public static final List<String> ALL = List.of(COMMAND_USE, COMMAND_RECENT, COMMAND_ACHIEVEMENTS,
+        COMMAND_ACHIEVEMENTS_OTHERS, COMMAND_STATUS, AGENT_WRITE);
+
+    /**
+     * Prevents instantiation: this class holds constants only.
+     */
+    private Permissions() {
+    }
+}
