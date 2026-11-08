@@ -25,3 +25,4 @@ description: Index of the human wiki — the pages a contributor or operator rea
 | [`../../wiki/information/modules.md`](../../wiki/information/modules.md) | What each Gradle module holds and what is published. |
 | [`../../wiki/logs/0/1/0/CHANGELOG.md`](../../wiki/logs/0/1/0/CHANGELOG.md) | Release notes for 0.1.0, the first release. |
 | [`../../wiki/logs/0/2/0/CHANGELOG.md`](../../wiki/logs/0/2/0/CHANGELOG.md) | Release notes for 0.2.0: account keys, optional MCIdentity, the CODE_PERF clean-up. |
+| [`../../wiki/logs/0/2/1/CHANGELOG.md`](../../wiki/logs/0/2/1/CHANGELOG.md) | Release notes for 0.2.1: achievement keys built without a backtracking regex. |

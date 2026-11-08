@@ -5,7 +5,7 @@ description: Task record for MCStory 0.2.1 — clear the three SonarCloud reliab
 
 # Sonar regex fix
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -52,3 +52,4 @@ The owner was away and asked for the recommended option at every fork.
 
 * **Task 1** — this record and its row in the memory index.
 * **Task 2** — `Achievement.toKey` builds the key in one pass with no regex: a run of other characters becomes one underscore only between two kept characters, the key stops at 64, and a trailing underscore is dropped. 300 000 random inputs, Unicode included, gave the same key as 0.2.0; `ModelTest.trimsKeysWithoutLeavingUnderscores` covers runs, the 64 cut and a 100 000-underscore input.
+* **Task 3** — `project-version` 0.2.0 → 0.2.1 and `wiki/logs/0/2/1/CHANGELOG.md`, listed in the project wiki index. The record is closed.
