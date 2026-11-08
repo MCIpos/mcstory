@@ -43,10 +43,14 @@ Soft-depend on `MCStory`, compile against `io.github.mcipos:mcstory-api` from
 ```java
 StoryArchive archive = Bukkit.getServicesManager().load(StoryArchive.class);
 if (archive != null) {
-    archive.submit(StoryEvent.now("MyPlugin", "boss_kill", player.getUniqueId(), player.getName(),
+    archive.submit(StoryEvent.now("MyPlugin", "boss_kill", Account.player(player.getUniqueId()), player.getName(),
         player.getName() + " slew the Wither King alone."));
 }
 ```
+
+`Account` and `StoryEvent` are in `io.github.mcipos.mcstory.api.model`. A story about a
+clan or any other group takes `new Account("clan", clanUuid)`; a story about the world
+takes `null`.
 
 `submit` never blocks and is safe from any thread. It returns `false` when the queue is
 full and the event was dropped.
