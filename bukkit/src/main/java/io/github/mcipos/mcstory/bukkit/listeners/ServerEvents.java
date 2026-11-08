@@ -1,8 +1,8 @@
 package io.github.mcipos.mcstory.bukkit.listeners;
 
-import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.StoryArchive;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
+import io.github.mcipos.mcstory.common.account.PlayerAccounts;
 import org.bukkit.entity.Player;
 
 /**
@@ -27,17 +27,21 @@ final class ServerEvents {
      * Reports something a player did.
      *
      * <p>Reads only the player's id and name, which are safe to read on the
-     * thread the event fires on, and never blocks: the archive queues the
-     * event and returns.</p>
+     * thread the event fires on, and never blocks: the player's account is
+     * resolved off that thread when MCIdentity is bound, then the archive
+     * queues the event.</p>
      *
-     * @param archive The archive.
+     * @param archive  The archive.
+     * @param accounts Which account the player's events belong to.
      * @param type    What kind of thing happened.
      * @param player  The player.
      * @param details What happened.
      */
-    static void report(StoryArchive archive, String type, Player player, String details) {
+    static void report(StoryArchive archive, PlayerAccounts accounts, String type, Player player, String details) {
         String clipped = details.length() > StoryEvent.DETAILS_MAX
             ? details.substring(0, StoryEvent.DETAILS_MAX) : details;
-        archive.submit(StoryEvent.now(SOURCE, type, Account.player(player.getUniqueId()), player.getName(), clipped));
+        String name = player.getName();
+        accounts.of(player.getUniqueId())
+            .thenAccept(account -> archive.submit(StoryEvent.now(SOURCE, type, account, name, clipped)));
     }
 }

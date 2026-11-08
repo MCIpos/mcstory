@@ -6,6 +6,7 @@ import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 import io.github.mcipos.mcstory.api.storage.IStoryStore;
 import io.github.mcipos.mcstory.bukkit.permission.Permissions;
+import io.github.mcipos.mcstory.common.account.PlayerAccounts;
 import io.github.mcipos.mcstory.tools.StoryToolPort;
 import io.github.mcipos.mcstory.tools.ToolCaller;
 import org.bukkit.Bukkit;
@@ -38,14 +39,21 @@ public final class BukkitStoryToolPort implements StoryToolPort {
     private final IStoryStore store;
 
     /**
+     * Which account a player's achievements belong to.
+     */
+    private final PlayerAccounts accounts;
+
+    /**
      * Creates the port.
      *
-     * @param plugin The owning plugin.
-     * @param store  Where the archive is kept.
+     * @param plugin   The owning plugin.
+     * @param store    Where the archive is kept.
+     * @param accounts Which account a player's achievements belong to.
      */
-    public BukkitStoryToolPort(Plugin plugin, IStoryStore store) {
+    public BukkitStoryToolPort(Plugin plugin, IStoryStore store, PlayerAccounts accounts) {
         this.plugin = plugin;
         this.store = store;
+        this.accounts = accounts;
     }
 
     /**
@@ -88,7 +96,10 @@ public final class BukkitStoryToolPort implements StoryToolPort {
 
     @Override
     public CompletableFuture<Optional<Account>> playerAccount(UUID playerUuid) {
-        return CompletableFuture.completedFuture(Optional.ofNullable(playerUuid).map(Account::player));
+        if (playerUuid == null) {
+            return CompletableFuture.completedFuture(Optional.empty());
+        }
+        return accounts.of(playerUuid).thenApply(Optional::of);
     }
 
     @Override

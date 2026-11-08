@@ -6,6 +6,7 @@ import io.github.mcipos.mcstory.bukkit.listeners.AdvancementListener;
 import io.github.mcipos.mcstory.bukkit.listeners.DeathListener;
 import io.github.mcipos.mcstory.bukkit.listeners.FirstJoinListener;
 import io.github.mcipos.mcstory.common.ArchiveService;
+import io.github.mcipos.mcstory.common.account.PlayerAccounts;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -28,19 +29,21 @@ final class ListenerRegistrar {
      * Registers the listeners the {@code capture} block turns on.
      *
      * @param plugin  The plugin the listeners belong to.
-     * @param archive The archive the listeners report to.
-     * @param capture Which events to capture.
+     * @param archive  The archive the listeners report to.
+     * @param accounts Which account a player's events belong to.
+     * @param capture  Which events to capture.
      */
-    static void registerListeners(JavaPlugin plugin, ArchiveService archive, StoryConfig.Capture capture) {
+    static void registerListeners(JavaPlugin plugin, ArchiveService archive, PlayerAccounts accounts,
+                                  StoryConfig.Capture capture) {
         PluginManager manager = plugin.getServer().getPluginManager();
         if (capture.advancements()) {
-            manager.registerEvents(new AdvancementListener(archive), plugin);
+            manager.registerEvents(new AdvancementListener(archive, accounts), plugin);
         }
         if (capture.deaths()) {
-            manager.registerEvents(new DeathListener(archive), plugin);
+            manager.registerEvents(new DeathListener(archive, accounts), plugin);
         }
         if (capture.firstJoins()) {
-            manager.registerEvents(new FirstJoinListener(archive), plugin);
+            manager.registerEvents(new FirstJoinListener(archive, accounts), plugin);
         }
     }
 
@@ -48,16 +51,18 @@ final class ListenerRegistrar {
      * Sets the {@code /story} executor and tab completer.
      *
      * @param plugin  The plugin declaring the command.
-     * @param archive The archive the command reads.
-     * @param status  The {@code /story status} lines.
+     * @param archive  The archive the command reads.
+     * @param accounts Which account a player's achievements belong to.
+     * @param status   The {@code /story status} lines.
      */
-    static void registerCommand(JavaPlugin plugin, ArchiveService archive, Supplier<List<String>> status) {
+    static void registerCommand(JavaPlugin plugin, ArchiveService archive, PlayerAccounts accounts,
+                                Supplier<List<String>> status) {
         PluginCommand command = plugin.getCommand("story");
         if (command == null) {
             plugin.getLogger().warning("The story command is missing from plugin.yml.");
             return;
         }
-        StoryCommand executor = new StoryCommand(archive, status);
+        StoryCommand executor = new StoryCommand(archive, accounts, status);
         command.setExecutor(executor);
         command.setTabCompleter(executor);
     }

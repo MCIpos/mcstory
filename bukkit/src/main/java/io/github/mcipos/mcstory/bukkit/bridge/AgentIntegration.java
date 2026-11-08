@@ -4,6 +4,7 @@ import io.github.mcipos.mcstory.bukkit.AbstractMCStoryPlugin;
 import io.github.mcipos.mcstory.bukkit.chronicle.Chronicler;
 import io.github.mcipos.mcstory.bukkit.config.StoryConfig;
 import io.github.mcipos.mcstory.common.ArchiveService;
+import io.github.mcipos.mcstory.common.account.PlayerAccounts;
 import io.github.mcipos.mcstory.tools.StoryTools;
 
 import java.util.ArrayList;
@@ -51,12 +52,14 @@ public final class AgentIntegration {
      * Binds to MCAgents, registers the tools and starts the chronicler.
      *
      * @param plugin  The plugin.
-     * @param archive The archive service.
+     * @param archive  The archive service.
+     * @param accounts Which account a player's achievements belong to.
      * @return The running integration.
      */
-    public static AgentIntegration start(AbstractMCStoryPlugin plugin, ArchiveService archive) {
+    public static AgentIntegration start(AbstractMCStoryPlugin plugin, ArchiveService archive,
+                                         PlayerAccounts accounts) {
         MCAgentsBridge bridge = new MCAgentsBridge(plugin.getLogger());
-        BukkitStoryToolPort port = new BukkitStoryToolPort(plugin, archive.store());
+        BukkitStoryToolPort port = new BukkitStoryToolPort(plugin, archive.store(), accounts);
         List<String> registered = bridge.bind() ? bridge.register(StoryTools.all(port)) : List.of();
 
         StoryConfig.Chronicle settings = plugin.getStoryConfig().chronicle();

@@ -8,6 +8,7 @@ commands:
 api-version: '1.20'
 softdepend:
   - MCAgents
+  - MCIdentity
 author: MCIpos
 description: A plugin for SpigotMC
 
