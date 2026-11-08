@@ -1,6 +1,7 @@
 package io.github.mcipos.mcstory.common.storage;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -16,6 +17,14 @@ import java.sql.Statement;
  * transaction, keeping every row as a {@code player} account.</p>
  */
 final class SqliteSchema {
+
+    /**
+     * The achievements table, keyed so an account holds each key once.
+     */
+    private static final String ACHIEVEMENTS_TABLE = "CREATE TABLE IF NOT EXISTS mcstory_achievements ("
+        + "account_type TEXT NOT NULL, account_uuid TEXT NOT NULL, achievement_key TEXT NOT NULL, "
+        + "title TEXT NOT NULL, description TEXT NOT NULL, source TEXT NOT NULL, awarded_at INTEGER NOT NULL, "
+        + "PRIMARY KEY (account_type, account_uuid, achievement_key))";
 
     private SqliteSchema() {
     }
@@ -37,7 +46,7 @@ final class SqliteSchema {
                 + "ON mcstory_stories (created_at)");
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS ix_mcstory_stories_account "
                 + "ON mcstory_stories (account_type, account_uuid, created_at)");
-            statement.executeUpdate(achievementsTable("mcstory_achievements"));
+            statement.executeUpdate(ACHIEVEMENTS_TABLE);
         }
     }
 
@@ -67,7 +76,7 @@ final class SqliteSchema {
             }
             if (achievements) {
                 statement.executeUpdate("ALTER TABLE mcstory_achievements RENAME TO mcstory_achievements_v1");
-                statement.executeUpdate(achievementsTable("mcstory_achievements"));
+                statement.executeUpdate(ACHIEVEMENTS_TABLE);
                 statement.executeUpdate("INSERT INTO mcstory_achievements (account_type, account_uuid, "
                     + "achievement_key, title, description, source, awarded_at) "
                     + "SELECT 'player', player_uuid, achievement_key, title, description, source, awarded_at "
@@ -83,37 +92,24 @@ final class SqliteSchema {
         }
     }
 
-    /**
-     * The achievements table, keyed so an account holds each key once.
-     *
-     * @param name The table name.
-     * @return The {@code CREATE TABLE IF NOT EXISTS} statement.
-     */
-    private static String achievementsTable(String name) {
-        return "CREATE TABLE IF NOT EXISTS " + name + " ("
-            + "account_type TEXT NOT NULL, account_uuid TEXT NOT NULL, achievement_key TEXT NOT NULL, "
-            + "title TEXT NOT NULL, description TEXT NOT NULL, source TEXT NOT NULL, awarded_at INTEGER NOT NULL, "
-            + "PRIMARY KEY (account_type, account_uuid, achievement_key))";
-    }
 
     /**
      * Reports whether a table exists and has a column.
      *
      * @param c      The connection.
-     * @param table  The table, a constant of this class.
+     * @param table  The table.
      * @param column The column.
      * @return True when the table has the column.
      * @throws SQLException When the lookup fails.
      */
     private static boolean hasColumn(Connection c, String table, String column) throws SQLException {
-        try (Statement statement = c.createStatement();
-             ResultSet rows = statement.executeQuery("PRAGMA table_info(" + table + ")")) {
-            while (rows.next()) {
-                if (column.equalsIgnoreCase(rows.getString("name"))) {
-                    return true;
-                }
+        try (PreparedStatement select = c.prepareStatement(
+            "SELECT 1 FROM pragma_table_info(?) WHERE name = ? COLLATE NOCASE")) {
+            select.setString(1, table);
+            select.setString(2, column);
+            try (ResultSet rows = select.executeQuery()) {
+                return rows.next();
             }
-            return false;
         }
     }
 }
