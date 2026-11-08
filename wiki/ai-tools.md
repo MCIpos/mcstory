@@ -1,0 +1,39 @@
+# AI tools and the chronicler
+
+MCStory works with [MCAgents](https://github.com/MCPaimon/mcagents) when it is installed.
+It is bound by reflection, so MCStory runs unchanged without it; `plugin.yml` lists it as a
+soft dependency so it enables first.
+
+## The tools
+
+Every tool is filed under the MCAgents category `mcstory`.
+
+| Tool | Arguments | Who may call it |
+|---|---|---|
+| `mcstory_record_story` | `title`, `content`, optional `player` (exact name or UUID), optional `source` | The server, operators, and holders of `mcipos.mcstory.agent.write` |
+| `mcstory_award_achievement` | `player`, `title`, `description`, optional `key` (snake_case; defaults to the title), optional `source` | The server, operators, and holders of `mcipos.mcstory.agent.write` |
+| `mcstory_get_recent_stories` | optional `limit` (1 to 20, default 5) | Anyone: the archive is the server's public history |
+| `mcstory_get_my_achievements` | none | An online player, for their own achievements only |
+
+The write check follows the MCAgents rule: the caller is the server, or an online player
+who is an operator, or failing that holds the node; anyone else is refused. A caller that
+cannot be read is refused.
+
+## The chronicler
+
+Raw events, from MCStory's own listeners and from other plugins through `StoryArchive`,
+wait in a bounded queue. Every `chronicle.interval_seconds` the chronicler takes up to
+`chronicle.batch_size` of them and runs MCStory's own agent as the server, on the text
+model and key the `agents` block resolves to, with three tools: the two writers and the
+recent-stories reader. The agent decides which events deserve a story or an achievement
+and records them through the tools.
+
+A batch is only taken when it can be written. While MCAgents is missing, no model or key
+resolves, or storage is still connecting, events stay queued, the reason is logged once,
+and the queue drops new events once `chronicle.queue_capacity` is reached. One batch runs
+at a time.
+
+## Known limit
+
+MCAgents has no way to unregister a tool. After MCStory is reloaded on its own, the old
+tools answer with an error until MCAgents restarts.
