@@ -1,0 +1,45 @@
+package io.github.mcipos.mcstory.common;
+
+import io.github.mcipos.mcstory.api.model.Achievement;
+import io.github.mcipos.mcstory.api.model.Story;
+import io.github.mcipos.mcstory.api.model.StoryEvent;
+import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ModelTest {
+
+    @Test
+    void turnsTitlesIntoKeys() {
+        assertEquals("the_fall_of_the_gate", Achievement.toKey("  The Fall of the Gate! "));
+        assertEquals("", Achievement.toKey("!!!"));
+        assertEquals(64, Achievement.toKey("a".repeat(100)).length());
+        assertTrue(Achievement.isValidKey("first_night"));
+        assertFalse(Achievement.isValidKey("First-Night"));
+        assertFalse(Achievement.isValidKey("_x"));
+    }
+
+    @Test
+    void refusesBlankOrOversizedText() {
+        UUID id = UUID.randomUUID();
+        Instant at = Instant.EPOCH;
+        assertThrows(IllegalArgumentException.class, () -> new Story(id, " ", "x", null, "s", at));
+        assertThrows(IllegalArgumentException.class,
+            () -> new Story(id, "t", "x".repeat(Story.CONTENT_MAX + 1), null, "s", at));
+        assertThrows(IllegalArgumentException.class,
+            () -> new Achievement(id, "Bad Key", "t", "d", "s", at));
+        assertEquals("t", new Story(id, " t ", "x", null, "s", at).title());
+    }
+
+    @Test
+    void blankPlayerNameIsNoName() {
+        assertNull(StoryEvent.now("minecraft", "join", null, "  ", "joined").playerName());
+    }
+}
