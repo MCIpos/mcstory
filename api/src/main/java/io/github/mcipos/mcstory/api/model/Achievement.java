@@ -24,6 +24,8 @@ public record Achievement(Account account, String key, String title, String desc
      */
     public static final int DESCRIPTION_MAX = 2_000;
 
+    private static final int KEY_MAX = 64;
+
     /**
      * What a key looks like: a lower-case letter or digit, then up to 63 more
      * letters, digits or underscores.
@@ -67,10 +69,31 @@ public record Achievement(Account account, String key, String title, String desc
         if (text == null) {
             return "";
         }
-        String key = text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
-        if (key.length() > 64) {
-            key = key.substring(0, 64).replaceAll("_+$", "");
+        String lower = text.toLowerCase(Locale.ROOT);
+        StringBuilder key = new StringBuilder(Math.min(lower.length(), KEY_MAX));
+        boolean gap = false;
+        for (int i = 0; i < lower.length() && key.length() < KEY_MAX; i++) {
+            char c = lower.charAt(i);
+            if (isKeyChar(c)) {
+                if (gap && !key.isEmpty()) {
+                    key.append('_');
+                }
+                gap = false;
+                if (key.length() < KEY_MAX) {
+                    key.append(c);
+                }
+            } else {
+                gap = true;
+            }
         }
-        return key;
+        int end = key.length();
+        if (end > 0 && key.charAt(end - 1) == '_') {
+            key.setLength(end - 1);
+        }
+        return key.toString();
+    }
+
+    private static boolean isKeyChar(char c) {
+        return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
     }
 }
