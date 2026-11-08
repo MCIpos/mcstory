@@ -1,0 +1,173 @@
+package io.github.mcipos.mcstory.common.central;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import io.github.mcipos.mcstory.api.model.Achievement;
+import io.github.mcipos.mcstory.api.model.AwardResult;
+import io.github.mcipos.mcstory.api.model.Story;
+import io.github.mcipos.mcstory.common.storage.StoryStores;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Runs the central store against a small stand-in of {@code /api/mcstory}
+ * that answers the way MCEngine/server-expressjs does.
+ */
+class CentralStoryStoreTest {
+
+    private static final String TOKEN = "secret";
+    private static final UUID PLAYER = UUID.fromString("11111111-2222-3333-4444-555555555555");
+    private static final String AT = "2026-01-01T00:00:00.000Z";
+
+    private final List<JsonObject> stories = new CopyOnWriteArrayList<>();
+    private final Map<String, JsonObject> achievements = new ConcurrentHashMap<>();
+    private final List<String> requests = new CopyOnWriteArrayList<>();
+    private HttpServer server;
+    private CentralStoryStore store;
+
+    @BeforeEach
+    void start() throws IOException {
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/health", exchange -> reply(exchange, 200, "{\"status\":\"ok\"}"));
+        server.createContext("/api/mcstory", this::route);
+        server.start();
+        store = new CentralStoryStore("http://127.0.0.1:" + server.getAddress().getPort() + "/", TOKEN, 5);
+    }
+
+    @AfterEach
+    void stop() {
+        store.shutdown();
+        server.stop(0);
+    }
+
+    @Test
+    void archivesStoriesOnceAndReadsThemBack() {
+        store.initialize().join();
+        Story story = Story.create("The Gate", "Steve went in.", PLAYER, "minecraft");
+
+        assertTrue(store.saveStory(story).join());
+        assertFalse(store.saveStory(story).join());
+
+        List<Story> recent = store.recentStories(5).join();
+        assertEquals(1, recent.size());
+        assertEquals(story.id(), recent.get(0).id());
+        assertEquals(PLAYER, recent.get(0).playerUuid());
+        assertEquals(Instant.parse(AT), recent.get(0).createdAt());
+        assertEquals(1, store.playerStories(PLAYER, 5).join().size());
+        assertTrue(store.isRemote());
+        assertTrue(requests.contains("GET /api/mcstory/stories?limit=5"), requests.toString());
+        assertTrue(requests.contains("GET /api/mcstory/players/" + PLAYER + "/stories?limit=5"), requests.toString());
+    }
+
+    @Test
+    void awardsOnceAndListsAchievements() {
+        Achievement first = new Achievement(PLAYER, "gatebreaker", "Gatebreaker", "Came back.", "minecraft",
+            Instant.now());
+
+        AwardResult awarded = store.award(first).join();
+        assertTrue(awarded.awarded());
+        assertEquals(Instant.parse(AT), awarded.achievement().awardedAt());
+        assertFalse(store.award(first).join().awarded());
+        assertEquals(List.of(awarded.achievement()), store.achievements(PLAYER).join());
+    }
+
+    @Test
+    void refusesAWrongTokenAndFallsBackOnReads() {
+        CentralStoryStore wrong = new CentralStoryStore(
+            "http://127.0.0.1:" + server.getAddress().getPort(), "nope", 5);
+        try {
+            CompletionException failed = assertThrows(CompletionException.class,
+                () -> wrong.saveStory(Story.create("t", "c", null, "s")).join());
+            assertInstanceOf(IllegalStateException.class, failed.getCause());
+            assertTrue(wrong.recentStories(5).join().isEmpty());
+        } finally {
+            wrong.shutdown();
+        }
+    }
+
+    @Test
+    void theFactoryBuildsItFromTheCentralServerBlock() {
+        var built = StoryStores.create("central", Map.of("url", "http://127.0.0.1:1", "timeout_seconds", "x"));
+        try {
+            assertInstanceOf(CentralStoryStore.class, built);
+        } finally {
+            built.shutdown();
+        }
+        assertThrows(IllegalArgumentException.class, () -> StoryStores.create("central", Map.of()));
+    }
+
+    private void route(HttpExchange exchange) throws IOException {
+        String method = exchange.getRequestMethod();
+        String path = exchange.getRequestURI().getPath();
+        String query = exchange.getRequestURI().getRawQuery();
+        requests.add(method + " " + path + (query == null ? "" : "?" + query));
+        if (!("Bearer " + TOKEN).equals(exchange.getRequestHeaders().getFirst("Authorization"))) {
+            reply(exchange, 401, "{\"error\":{\"code\":\"invalid_server_token\"}}");
+            return;
+        }
+        String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+        String[] parts = path.split("/");
+        if (method.equals("POST") && path.equals("/api/mcstory/stories")) {
+            JsonObject story = JsonParser.parseString(body).getAsJsonObject();
+            String id = story.get("id").getAsString();
+            if (stories.stream().anyMatch(s -> s.get("id").getAsString().equals(id))) {
+                reply(exchange, 409, "{\"error\":{\"code\":\"story_exists\"}}");
+                return;
+            }
+            story.addProperty("created_at", AT);
+            stories.add(0, story);
+            reply(exchange, 201, "{\"story\":" + story + "}");
+        } else if (method.equals("GET") && path.equals("/api/mcstory/stories")) {
+            reply(exchange, 200, "{\"stories\":" + stories + "}");
+        } else if (method.equals("GET") && path.endsWith("/stories")) {
+            reply(exchange, 200, "{\"stories\":" + stories.stream()
+                .filter(s -> parts[4].equals(s.get("player_uuid").getAsString())).toList() + "}");
+        } else if (method.equals("PUT") && parts.length == 7) {
+            String id = parts[4] + "/" + parts[6];
+            JsonObject held = achievements.get(id);
+            if (held != null) {
+                reply(exchange, 200, "{\"awarded\":false,\"achievement\":" + held + "}");
+                return;
+            }
+            JsonObject achievement = JsonParser.parseString(body).getAsJsonObject();
+            achievement.addProperty("player_uuid", parts[4]);
+            achievement.addProperty("achievement_key", parts[6]);
+            achievement.addProperty("awarded_at", AT);
+            achievements.put(id, achievement);
+            reply(exchange, 201, "{\"awarded\":true,\"achievement\":" + achievement + "}");
+        } else if (method.equals("GET") && path.endsWith("/achievements")) {
+            reply(exchange, 200, "{\"achievements\":" + achievements.values().stream()
+                .filter(a -> parts[4].equals(a.get("player_uuid").getAsString())).toList() + "}");
+        } else {
+            reply(exchange, 404, "{}");
+        }
+    }
+
+    private static void reply(HttpExchange exchange, int status, String body) throws IOException {
+        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().add("Content-Type", "application/json");
+        exchange.sendResponseHeaders(status, bytes.length);
+        exchange.getResponseBody().write(bytes);
+        exchange.close();
+    }
+}
