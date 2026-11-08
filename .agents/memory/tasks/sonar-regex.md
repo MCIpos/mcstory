@@ -51,3 +51,4 @@ The owner was away and asked for the recommended option at every fork.
 ## Log
 
 * **Task 1** — this record and its row in the memory index.
+* **Task 2** — `Achievement.toKey` builds the key in one pass with no regex: a run of other characters becomes one underscore only between two kept characters, the key stops at 64, and a trailing underscore is dropped. 300 000 random inputs, Unicode included, gave the same key as 0.2.0; `ModelTest.trimsKeysWithoutLeavingUnderscores` covers runs, the 64 cut and a 100 000-underscore input.

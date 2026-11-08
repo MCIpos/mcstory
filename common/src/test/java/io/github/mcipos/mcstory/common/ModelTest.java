@@ -28,6 +28,17 @@ class ModelTest {
     }
 
     @Test
+    void trimsKeysWithoutLeavingUnderscores() {
+        assertEquals("a_b", Achievement.toKey("--A -- B--"));
+        assertEquals("caf", Achievement.toKey("Café"));
+        assertEquals("a".repeat(63), Achievement.toKey("a".repeat(63) + " b"));
+        assertEquals("a".repeat(62) + "_b", Achievement.toKey("a".repeat(62) + "  b c"));
+        assertEquals("x_x", Achievement.toKey("x" + "_".repeat(100_000) + "x"));
+        assertEquals("", Achievement.toKey(null));
+        assertTrue(Achievement.isValidKey(Achievement.toKey(" " + "ab ".repeat(40))));
+    }
+
+    @Test
     void refusesBlankOrOversizedText() {
         UUID id = UUID.randomUUID();
         Instant at = Instant.EPOCH;
