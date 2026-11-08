@@ -5,7 +5,7 @@ description: Task record for MCStory 0.2.0 — the CODE_PERF clean-up, account k
 
 # MCStory accounts
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -72,3 +72,4 @@ MCEngine/server-expressjs 0.3.0 first.
 * **Task 7** — `Account(type, uuid)` and `AccountTypes` (`player`, `identity`, `clan`, or any lower-case custom type) replace the player UUID on stories, achievements and events. SQLite moves an 0.1.0 file to `account_type` + `account_uuid` in place; the central store calls `/api/mcstory/accounts/...`; the write tools take `player` or `account_type` + `account_uuid`.
 * **Task 8** — MCIdentity is a soft dependency, bound by reflection (`MCIdentityBridge`, the MCEconomy shape). Bound, a player's stories and achievements go to `identity` + their active identity; absent, unbindable, or with no identity equipped, to `player`. `/story status` names which.
 * **Task 9** — the wiki is regrouped into `wiki/guides/` (installation, configuration, commands) and `wiki/information/` (accounts, storage, AI tools, modules) for 0.2.0; the README links to them.
+* **Task 10** — `project-version` 0.1.0 → 0.2.0 and `wiki/logs/0/2/0/CHANGELOG.md`, listed in the project wiki index. The record is closed.
