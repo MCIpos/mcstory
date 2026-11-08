@@ -33,6 +33,10 @@ resolves, or storage is still connecting, events stay queued, the reason is logg
 and the queue drops new events once `chronicle.queue_capacity` is reached. One batch runs
 at a time.
 
+If the agent call for a batch fails, for example on a passing OpenRouter error, the batch
+goes back to the head of the queue and is tried once more on the next interval. If it fails
+a second time it is dropped, logged, and counted in `/story status`.
+
 ## Known limit
 
 MCAgents has no way to unregister a tool. After MCStory is reloaded on its own, the old
