@@ -62,3 +62,4 @@ The central routes are served by `MCEngine/server-expressjs` (its own plan and r
 ## Log
 
 * **Task 1** — this record, the agent indexes, `AGENTS.md`, `.gitignore`.
+* **Task 2** — the Gradle build: `settings.gradle`, `gradle.properties` (`project-group`, `git-org-name`, `git-repository`, `project-version`), the root `build.gradle` with the Java 25 toolchain and GitHub Packages publishing of `api`, `common` and `bukkit` as `mcstory-{module}`, one `build.gradle` per module, the wrapper, and the Publish and Release callers.
