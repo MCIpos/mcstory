@@ -8,7 +8,10 @@ import io.github.mcipos.mcstory.common.chronicle.ChroniclePrompt;
 import io.github.mcipos.mcstory.common.chronicle.EventQueue;
 import io.github.mcipos.mcstory.tools.PluginTool;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -23,6 +26,10 @@ import java.util.logging.Logger;
  * can be written: while MCAgents is missing, no model or key resolves, or
  * storage is still connecting, events stay queued (and the queue drops new
  * ones once full). One batch runs at a time.</p>
+ *
+ * <p>A batch whose agent call fails, say on a passing OpenRouter error, is put
+ * back at the head of the queue once. If it fails again it is dropped and
+ * counted, so one bad batch cannot block the queue forever.</p>
  */
 public final class Chronicler {
 
@@ -70,6 +77,11 @@ public final class Chronicler {
      * Guards against a second batch while one is running.
      */
     private final AtomicBoolean running = new AtomicBoolean();
+
+    /**
+     * The events already put back once after a failed batch, by identity.
+     */
+    private final Set<StoryEvent> retried = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
 
     /**
      * The last reason no batch ran, so it is logged once rather than every tick.
@@ -160,13 +172,33 @@ public final class Chronicler {
         }
         bridge.prompt(resolved.model(), resolved.token(), ChroniclePrompt.build(batch), tools)
             .whenComplete((answer, ex) -> {
-                running.set(false);
                 if (ex != null) {
-                    logger.warning("The chronicler could not write " + batch.size() + " event(s): " + ex.getMessage());
-                } else if (answer != null && !answer.isBlank()) {
-                    logger.info("Chronicler: " + answer.strip());
+                    retryOnce(batch, ex);
+                } else {
+                    batch.forEach(retried::remove);
+                    if (answer != null && !answer.isBlank()) {
+                        logger.info("Chronicler: " + answer.strip());
+                    }
                 }
+                running.set(false);
             });
+    }
+
+    /**
+     * Puts the events of a failed batch back once, and gives up on those that
+     * already failed before.
+     *
+     * @param batch The batch that failed.
+     * @param ex    Why it failed.
+     */
+    private void retryOnce(List<StoryEvent> batch, Throwable ex) {
+        List<StoryEvent> fresh = batch.stream().filter(event -> !retried.remove(event)).toList();
+        int givenUp = batch.size() - fresh.size();
+        queue.countDropped(givenUp);
+        fresh.forEach(retried::add);
+        int putBack = queue.requeue(fresh);
+        logger.warning("The chronicler could not write " + batch.size() + " event(s): " + ex.getMessage()
+            + "; " + putBack + " put back for one retry" + (givenUp > 0 ? ", " + givenUp + " dropped after a second failure" : ""));
     }
 
     /**

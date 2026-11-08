@@ -66,3 +66,4 @@ MCEngine/server-expressjs 0.3.0 first.
 * **Task 1** — this record and its row in the memory index.
 * **Task 2** — `SqliteStoryStore` keeps only its queries; the thread and connection move to `SqliteWorker`, the DDL to `SqliteSchema`, the row mapping to `StoryRows`, and the work type to `SqlWork`.
 * **Task 3** — `AbstractMCStoryPlugin` keeps only the enable and disable order; listener and command wiring move to the package-private `ListenerRegistrar` (the MCIdentity shape), and the `/story status` lines to `StatusReport`.
+* **Task 4** — a batch whose agent call fails goes back to the head of the queue once (`EventQueue.requeue`); a second failure drops and counts it. `wiki/ai-tools.md` says so.
