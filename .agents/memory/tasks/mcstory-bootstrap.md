@@ -5,7 +5,7 @@ description: Task record for the initial MCStory build and its central sync — 
 
 # MCStory bootstrap
 
-**Status:** in progress
+**Status:** complete
 
 ## Goal
 
@@ -66,3 +66,4 @@ The central routes are served by `MCEngine/server-expressjs` (its own plan and r
 * **Task 3** — the `api` records and `StoryArchive` service, `common` (`ArchiveService`, `EventQueue`, the SQLite store and `StoryStores`), the shared `AbstractMCStoryPlugin` bootstrap with `StoryStorage` retries, `StoryConfig` and the copied `AgentsSettings`/`MCAgentsGlobal`, the scheduler abstraction, the advancement, death and first-join listeners, `/story`, the four entry points with `plugin.yml` and `config.yml` (agents block all `global`), and the installation, configuration and commands pages.
 * **Task 4** — the `tools` module (`PluginTool`, `ToolCaller`, the reflective `MCAgentsToolAdapter`, `StoryToolPort`, `mcstory_record_story`, `mcstory_award_achievement`, `mcstory_get_recent_stories`, `mcstory_get_my_achievements`), `ChroniclePrompt` in `common`, and in `bukkit` the `MCAgentsBridge` (bind, register, `sendPromptWithTools` as the server), `BukkitStoryToolPort`, the `Chronicler` timer and `AgentIntegration`; the AI tools wiki page.
 * **Task 5** — `io.github.mcipos.mcstory.common.central`: `CentralHttpClient` (the MCIdentity transport), `CentralJson` and `CentralStoryStore` against `/api/mcstory`; `database.type: central` in `StoryStores` with the `central_server` block in the three `config.yml` copies; tested against a stand-in server and end to end against a local server-expressjs on its `feat/central-mcstory` branch.
+* **Task 6** — `project-version` 0.0.0 → 0.1.0 and `wiki/logs/0/1/0/CHANGELOG.md`, listed in the project wiki index.
