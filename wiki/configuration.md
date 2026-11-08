@@ -7,6 +7,9 @@
 | `enable` | `false` | Whether the plugin runs at all. |
 | `database.type` | `sqlite` | Where the archive is kept: `sqlite` or `central`. |
 | `database.sqlite.file` | `mcstory.db` | The SQLite file, inside the plugin folder. |
+| `central_server.url` | `https://server.com` | The central server's base URL, used when `database.type` is `central`. |
+| `central_server.token` | empty | The central server's `SERVER_API_TOKEN`. |
+| `central_server.timeout_seconds` | `10` | The HTTP request timeout. |
 | `chronicle.enabled` | `true` | Whether MCStory's agent writes stories from the queued events. |
 | `chronicle.interval_seconds` | `300` | How often a batch is written; at least 10. |
 | `chronicle.batch_size` | `25` | The most events per batch; 1 to 200. |
@@ -34,3 +37,22 @@ The SQLite backend keeps two tables, named like the central server's:
 | `mcstory_achievements` | (`player_uuid`, `achievement_key`) | `title`, `description`, `source`, `awarded_at` |
 
 An achievement is held once: awarding it again keeps the first award.
+
+## The central server
+
+With `database.type: central`, the archive lives on an
+[MCEngine/server-expressjs](https://github.com/MCEngine/server-expressjs) deployment instead
+of a local file, so every game server on the network writes into and reads from one
+archive. MCStory checks the server's `/health` on enable and retries every ten seconds
+until it answers; the chronicler waits until it has. The calls, all with
+`Authorization: Bearer {central_server.token}`:
+
+| Method | Path | Used for |
+|---|---|---|
+| `POST` | `/api/mcstory/stories` | Archiving a story; `409` when its id is already held |
+| `GET` | `/api/mcstory/stories?limit=` | The newest stories |
+| `GET` | `/api/mcstory/players/{uuid}/stories?limit=` | One player's stories |
+| `PUT` | `/api/mcstory/players/{uuid}/achievements/{key}` | Awarding an achievement once |
+| `GET` | `/api/mcstory/players/{uuid}/achievements` | One player's achievements |
+
+Redirects are never followed, so the token only ever reaches the configured host.
