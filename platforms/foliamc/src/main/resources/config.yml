@@ -12,6 +12,17 @@ database:
     # File name inside the plugin data folder
     file: "mcstory.db"
 
+# Central server keeping the archive for the whole network, used when
+# database.type is "central". Every game server on the network points at the
+# same MCEngine/server-expressjs deployment.
+central_server:
+  # Base URL of the central server (no trailing slash)
+  url: "https://server.com"
+  # Bearer token matching the central server SERVER_API_TOKEN value
+  token: ""
+  # HTTP request timeout in seconds
+  timeout_seconds: 10
+
 # -----------------------------------------------------------------------------
 #  Chronicle
 # -----------------------------------------------------------------------------
