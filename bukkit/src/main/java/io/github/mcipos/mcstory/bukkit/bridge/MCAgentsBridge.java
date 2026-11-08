@@ -10,8 +10,10 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import java.util.logging.Logger;
 
@@ -80,6 +82,12 @@ public final class MCAgentsBridge {
     private Method promptWithTools;
 
     /**
+     * The {@code AITool} proxy of each tool, built once per binding: a tool is
+     * handed to MCAgents on every batch, and its proxy never changes.
+     */
+    private final Map<PluginTool, Object> proxies = new ConcurrentHashMap<>();
+
+    /**
      * Builds an unbound bridge.
      *
      * @param logger The plugin logger.
@@ -113,6 +121,7 @@ public final class MCAgentsBridge {
             this.promptWithTools = resolved.getClass().getMethod("sendPromptWithTools", credentialType, String.class,
                     List.class, BiFunction.class);
             this.toolInterface = tool;
+            this.proxies.clear();
             this.plugin = found;
             this.provider = resolved;
             this.logger.info("Bound to " + PLUGIN_NAME + " " + found.getDescription().getVersion() + ".");
@@ -153,7 +162,7 @@ public final class MCAgentsBridge {
             }
             List<String> names = new ArrayList<>(tools.size());
             for (PluginTool tool : tools) {
-                registerTool.invoke(this.provider, MCAgentsToolAdapter.create(this.toolInterface, tool));
+                registerTool.invoke(this.provider, proxy(tool));
                 names.add(tool.getName());
             }
             this.logger.info("Registered " + names.size() + " AI tool(s) with " + PLUGIN_NAME + ": "
@@ -180,12 +189,12 @@ public final class MCAgentsBridge {
             return CompletableFuture.failedFuture(new IllegalStateException(PLUGIN_NAME + " is not available."));
         }
         try {
-            List<Object> proxies = new ArrayList<>(tools.size());
+            List<Object> handed = new ArrayList<>(tools.size());
             for (PluginTool tool : tools) {
-                proxies.add(MCAgentsToolAdapter.create(this.toolInterface, tool));
+                handed.add(proxy(tool));
             }
             Object credentialValue = this.credential.newInstance(SERVER_TYPE, SERVER_ID, model, token);
-            Object answer = this.promptWithTools.invoke(this.provider, credentialValue, prompt, proxies, null);
+            Object answer = this.promptWithTools.invoke(this.provider, credentialValue, prompt, handed, null);
             if (!(answer instanceof CompletableFuture<?> future)) {
                 return CompletableFuture.failedFuture(new IllegalStateException(PLUGIN_NAME + " returned no reply."));
             }
@@ -194,6 +203,16 @@ public final class MCAgentsBridge {
             Throwable cause = (e.getCause() == null) ? e : e.getCause();
             return CompletableFuture.failedFuture(cause);
         }
+    }
+
+    /**
+     * Gets a tool's {@code AITool} proxy, building it on first use.
+     *
+     * @param tool The tool.
+     * @return The proxy MCAgents is handed.
+     */
+    private Object proxy(PluginTool tool) {
+        return this.proxies.computeIfAbsent(tool, t -> MCAgentsToolAdapter.create(this.toolInterface, t));
     }
 
     /**
