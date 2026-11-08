@@ -1,5 +1,6 @@
 package io.github.mcipos.mcstory.bukkit.bridge;
 
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
@@ -86,6 +87,11 @@ public final class BukkitStoryToolPort implements StoryToolPort {
     }
 
     @Override
+    public CompletableFuture<Optional<Account>> playerAccount(UUID playerUuid) {
+        return CompletableFuture.completedFuture(Optional.ofNullable(playerUuid).map(Account::player));
+    }
+
+    @Override
     public CompletableFuture<Boolean> saveStory(Story story) {
         return store.saveStory(story);
     }
@@ -101,7 +107,7 @@ public final class BukkitStoryToolPort implements StoryToolPort {
     }
 
     @Override
-    public CompletableFuture<List<Achievement>> achievements(UUID playerUuid) {
-        return store.achievements(playerUuid);
+    public CompletableFuture<List<Achievement>> achievements(Account account) {
+        return store.achievements(account);
     }
 }

@@ -1,5 +1,6 @@
 package io.github.mcipos.mcstory.bukkit.command;
 
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.StoryArchive;
 import io.github.mcipos.mcstory.bukkit.permission.Permissions;
 import org.bukkit.Bukkit;
@@ -64,7 +65,7 @@ final class AchievementsSubcommand implements SubCommand {
             }
         }
         String name = target.getName();
-        archive.achievements(target.getUniqueId()).thenAccept(achievements -> {
+        archive.achievements(Account.player(target.getUniqueId())).thenAccept(achievements -> {
             if (achievements.isEmpty()) {
                 sender.sendMessage(Replies.PREFIX + name + " has no achievements yet.");
                 return;

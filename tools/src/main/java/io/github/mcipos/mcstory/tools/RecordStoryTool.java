@@ -1,10 +1,10 @@
 package io.github.mcipos.mcstory.tools;
 
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.Story;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -40,8 +40,9 @@ public final class RecordStoryTool implements PluginTool {
     @Override
     public String getDescription() {
         return "Record a new piece of lore in the server's story archive. Write it as immersive, in-world "
-            + "storytelling. Name the player it is about when there is one (exact name or UUID); leave it out "
-            + "for a story about the server or the world.";
+            + "storytelling. Name who it is about when there is one: a player (exact name or UUID), or another "
+            + "owner such as a clan by account_type and account_uuid. Leave both out for a story about the "
+            + "server or the world.";
     }
 
     @Override
@@ -51,8 +52,7 @@ public final class RecordStoryTool implements PluginTool {
             + " characters.\"},"
             + "\"content\":{\"type\":\"string\",\"description\":\"The story itself, at most " + Story.CONTENT_MAX
             + " characters.\"},"
-            + "\"player\":{\"type\":\"string\",\"description\":\"The player it is about: exact name or UUID. "
-            + "Optional.\"},"
+            + AccountArguments.SCHEMA_PROPERTIES
             + "\"source\":{\"type\":\"string\",\"description\":\"Where the events came from, such as minecraft "
             + "or a plugin name. Optional.\"}"
             + "},\"required\":[\"title\",\"content\"],\"additionalProperties\":false}";
@@ -69,28 +69,24 @@ public final class RecordStoryTool implements PluginTool {
             if (denied.isPresent()) {
                 return CompletableFuture.completedFuture(denied.get());
             }
-            String player = Arguments.text(arguments, "player");
-            if (player.isEmpty()) {
-                return record(arguments, null);
-            }
-            return port.resolvePlayer(player).thenCompose(uuid -> uuid.isPresent()
-                ? record(arguments, uuid.get())
-                : CompletableFuture.completedFuture("Error: No player matches '" + player + "'."));
+            return AccountArguments.resolve(port, arguments).thenCompose(target -> target.failed()
+                ? CompletableFuture.completedFuture(target.error())
+                : record(arguments, target.account()));
         });
     }
 
     /**
      * Builds and stores the story.
      *
-     * @param arguments  The arguments.
-     * @param playerUuid The player it is about, or null.
+     * @param arguments The arguments.
+     * @param account   The account it is about, or null.
      * @return A future holding the answer.
      */
-    private CompletableFuture<String> record(Map<String, Object> arguments, UUID playerUuid) {
+    private CompletableFuture<String> record(Map<String, Object> arguments, Account account) {
         String source = Arguments.text(arguments, "source");
         Story story;
         try {
-            story = Story.create(Arguments.text(arguments, "title"), Arguments.text(arguments, "content"), playerUuid,
+            story = Story.create(Arguments.text(arguments, "title"), Arguments.text(arguments, "content"), account,
                 source.isEmpty() ? StoryTools.DEFAULT_SOURCE : source);
         } catch (IllegalArgumentException e) {
             return CompletableFuture.completedFuture("Error: " + e.getMessage() + ".");
