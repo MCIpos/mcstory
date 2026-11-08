@@ -1,0 +1,66 @@
+---
+name: mcstory-accounts
+description: Task record for MCStory 0.2.0 — the CODE_PERF clean-up, account keys (account_type + account_uuid) in place of player_uuid, optional MCIdentity, and the wiki rewrite.
+---
+
+# MCStory accounts
+
+**Status:** in progress
+
+## Goal
+
+Key every story and achievement by an **account** — an `account_type` plus an
+`account_uuid`, as MCEconomy keys wallets — so the archive can hold a player's, an
+identity's, a clan's or any custom owner's history. Clean up the hot spots the
+CODE_PERF review found first, make MCIdentity an optional account source, and rewrite
+the wiki for 0.2.0.
+
+## Objective
+
+* `SqliteStoryStore` holds only its queries; `AbstractMCStoryPlugin` holds only the
+  enable and disable order; a failed chronicle batch is put back once; MCAgents tool
+  proxies are built once; the unused `CentralHttpClient.write` is gone.
+* `api` has `Account` and `AccountTypes`; `Story`, `Achievement`, `StoryEvent`,
+  `IStoryStore` and `StoryArchive` take an `Account`.
+* The SQLite tables use `account_type` and `account_uuid`, and a 0.1.0 file is migrated
+  in place.
+* The central client calls `/api/mcstory/accounts/:accountType/:accountUuid/...`
+  (MCEngine/server-expressjs 0.3.0).
+* With MCIdentity bound, a player's history goes to their active identity; without it,
+  to the player.
+* `./gradlew build` passes; Publish and Release green on 0.2.0.
+
+## Decisions
+
+The owner was away and asked for the recommended option at every fork.
+
+* **Account type:** free-form lower-case `[a-z][a-z0-9_]{0,49}`; `player`, `identity`
+  and `clan` are the well-known values.
+* **MCIdentity:** a soft dependency bound by reflection. Bound: `identity` + the active
+  identity UUID. Absent, or installed but unbindable: `player` + the player UUID, so the
+  archive keeps working.
+* **Central:** the `/players` routes are replaced by `/accounts`; no compatibility
+  routes, since 0.1.0 was the only client.
+* **Version:** 0.1.0 → 0.2.0, a minor bump for the `api` change in 0.x.
+
+## Tasks
+
+| # | Title | Branch |
+|---|---|---|
+| 1 | This record | `plan/mcstory-accounts` |
+| 2 | Split the SQLite store | `refactor/sqlite-store` |
+| 3 | Split plugin wiring and status | `refactor/plugin-wiring` |
+| 4 | Keep a failed chronicle batch | `fix/chronicle-batch` |
+| 5 | Build tool proxies once | `perf/tool-proxies` |
+| 6 | Drop the unused central write | `refactor/central-client` |
+| 7 | Account keys across api, storage, central and tools | `feat/account-keys` |
+| 8 | MCIdentity as an optional account source | `feat/identity-accounts` |
+| 9 | Rewrite the project wiki | `docs/wiki` |
+| 10 | Release 0.2.0 | `release/0.2.0` |
+
+The server half — `/api/mcstory/accounts` and migration `009` — shipped in
+MCEngine/server-expressjs 0.3.0 first.
+
+## Log
+
+* **Task 1** — this record and its row in the memory index.
