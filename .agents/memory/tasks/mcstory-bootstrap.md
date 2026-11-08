@@ -1,0 +1,64 @@
+---
+name: mcstory-bootstrap
+description: Task record for the initial MCStory build and its central sync — the agreed plan and one entry per task, through the first release.
+---
+
+# MCStory bootstrap
+
+**Status:** in progress
+
+## Goal
+
+A storytelling and archivist plugin for SpigotMC, PaperMC and FoliaMC. It takes raw
+events from the server and from other plugins, has an MCAgents agent write them up as
+lore and achievements, and keeps the archive locally or on the central server.
+
+## Objective
+
+* `./gradlew build` passes on a multi-project build laid out like MCIdentity: `api`,
+  `common`, `tools`, `bukkit`, `platforms:{spigotmc,papermc,foliamc,engine}`, Java 25,
+  the same `gradle.properties` keys, GitHub Packages publishing of `api`, `common` and
+  `bukkit`.
+* Spigot, Paper, Folia and the universal engine jar share one bootstrap.
+* `tools/` exposes MCAgents tools through the reflective adapter; no compile
+  dependency on MCAgents.
+* `config.yml` ships the `agents` block (token and nine modalities, all `global`),
+  parsed by `AgentsSettings` and resolved through `MCAgentsGlobal`.
+* `database.type: central` with a `central_server` block sends the archive to
+  `/api/mcstory` on `MCEngine/server-expressjs`, through `common.central`.
+* Thin Publish/Release callers of the shared `MCEngine/actions` workflows.
+
+## Decisions
+
+The owner was away and asked for the recommended option at every fork.
+
+* **Storage:** SQLite by default (the driver ships with Spigot and Paper) and
+  `central`; no MySQL, PostgreSQL or MongoDB in 0.1.0.
+* **Writing lore:** events wait in a bounded in-memory queue; every
+  `chronicle.interval_seconds` MCStory runs its own agent as the server with the
+  write tools, so stories and achievements are recorded through the same tools any
+  agent uses.
+* **Raw data in:** built-in listeners (advancements, deaths, first joins) and the
+  public `StoryArchive` service in `api`, reached through Bukkit's ServicesManager.
+* **Who may call the tools:** writing (`mcstory_record_story`,
+  `mcstory_award_achievement`) is for the server caller, operators, and holders of
+  `mcipos.mcstory.agent.write`; reading recent stories and one's own achievements is
+  open to players.
+* **Versions:** 0.1.0 for the first release.
+
+## Tasks
+
+| # | Task | Branch |
+|---|---|---|
+| 1 | Plan and task record | `plan/mcstory-bootstrap` |
+| 2 | Gradle multi-module structure | `build/gradle-modules` |
+| 3 | Bootstrap, entry points, config and agents block, SQLite store | `feat/platform-bootstrap` |
+| 4 | MCAgents tools and the chronicler | `feat/agent-tools` |
+| 5 | Central client in `common.central` | `feat/central-client` |
+| 6 | Release 0.1.0 | `release/0.1.0` |
+
+The central routes are served by `MCEngine/server-expressjs` (its own plan and release).
+
+## Log
+
+* **Task 1** — this record, the agent indexes, `AGENTS.md`, `.gitignore`.
