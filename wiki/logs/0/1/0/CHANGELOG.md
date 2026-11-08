@@ -26,6 +26,6 @@ keeps the archive in a local SQLite file or on the MCEngine central server. One 
   queued events into stories on a timer (#4).
 - `database.type: central` and the `central_server` block: `common.central` keeps the
   archive on `/api/mcstory` of MCEngine/server-expressjs 0.2.0 or later (#5).
-- The wiki: [installation](../../../../installation.md),
-  [configuration](../../../../configuration.md), [commands](../../../../commands.md) and
-  [AI tools](../../../../ai-tools.md).
+- The wiki: [installation](../../../../guides/installation.md),
+  [configuration](../../../../guides/configuration.md), [commands](../../../../guides/commands.md) and
+  [AI tools](../../../../information/ai-tools.md).
