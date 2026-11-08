@@ -68,3 +68,4 @@ MCEngine/server-expressjs 0.3.0 first.
 * **Task 3** — `AbstractMCStoryPlugin` keeps only the enable and disable order; listener and command wiring move to the package-private `ListenerRegistrar` (the MCIdentity shape), and the `/story status` lines to `StatusReport`.
 * **Task 4** — a batch whose agent call fails goes back to the head of the queue once (`EventQueue.requeue`); a second failure drops and counts it. `wiki/ai-tools.md` says so.
 * **Task 5** — `MCAgentsBridge` builds each tool's `AITool` proxy once per binding and reuses it for registration and every chronicle batch.
+* **Task 6** — the unused `CentralHttpClient.write` and `pingHealth` are removed; the class doc says why MCStory's copy differs from MCIdentity's.
