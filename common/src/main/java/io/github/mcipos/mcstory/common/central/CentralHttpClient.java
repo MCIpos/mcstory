@@ -12,7 +12,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -21,17 +20,17 @@ import java.util.logging.Logger;
  * The transport MCStory uses to talk to the MCEngine central REST server.
  *
  * <p>Owns one pooled {@link HttpClient}, the base URL, the bearer token and the
- * request timeout, and exposes the three call shapes the protocol needs:
- * {@link #send raw requests}, {@link #write fire-and-log writes} and
- * {@link #read reads with a neutral fallback}. It is the same transport the
- * MCIdentity family uses, so the authentication header, the no-redirect rule
- * and the failure semantics match every other plugin's central client;
- * {@link CentralStoryStore} builds on it.</p>
+ * request timeout, and exposes the two call shapes MCStory needs:
+ * {@link #send raw requests} and {@link #read reads with a neutral fallback}.
+ * It is the transport the MCIdentity family uses, so the authentication
+ * header, the no-redirect rule and the failure semantics match every other
+ * plugin's central client; {@link CentralStoryStore} builds on it. The
+ * fire-and-log {@code write} and the {@code pingHealth} probe MCIdentity's copy
+ * carries are left out, since nothing in MCStory calls them.</p>
  *
- * <p>Failure semantics: writes complete normally after logging, and reads
- * resolve to their fallback on 404, any other non-2xx status or a transport
- * failure. Only {@link #send} and {@link #checkHealth()} surface failures to
- * the caller.</p>
+ * <p>Failure semantics: reads resolve to their fallback on 404, any other
+ * non-2xx status or a transport failure. {@link #send} and
+ * {@link #checkHealth()} surface failures to the caller.</p>
  */
 public class CentralHttpClient {
 
@@ -105,27 +104,6 @@ public class CentralHttpClient {
     }
 
     /**
-     * Runs a write call, logging any transport or protocol failure without
-     * failing the returned future, matching the old backends' behaviour.
-     * @param method The HTTP method.
-     * @param path The API path.
-     * @param body The JSON body.
-     * @return A future that completes when the write finishes.
-     */
-    public CompletableFuture<Void> write(String method, String path, JsonObject body) {
-        return send(method, path, body)
-            .thenAccept(response -> {
-                if (response.statusCode() / 100 != 2) {
-                    LOGGER.warning(() -> method + " " + path + " failed with status " + response.statusCode());
-                }
-            })
-            .exceptionally(ex -> {
-                LOGGER.log(Level.WARNING, ex, () -> method + " " + path + " failed");
-                return null;
-            });
-    }
-
-    /**
      * Runs a read call and parses the JSON payload, resolving to the given
      * fallback on 404, any other non-2xx status, or a transport failure.
      * @param path The API path.
@@ -164,20 +142,6 @@ public class CentralHttpClient {
                     throw new IllegalStateException("Central server health check failed with status " + response.statusCode());
                 }
             });
-    }
-
-    /**
-     * Pings the unversioned liveness probe, which also serves as a wake-up
-     * signal for cold-started deployments. The returned future always
-     * completes: it resolves to {@code true} on a 200 response and to
-     * {@code false} on any other status, a transport failure, or a timeout.
-     * @return A future resolving to whether the central server is online.
-     */
-    public CompletableFuture<Boolean> pingHealth() {
-        return client.sendAsync(healthRequest(), HttpResponse.BodyHandlers.ofString())
-            .thenApply(response -> response.statusCode() == 200)
-            .orTimeout(timeout.toSeconds() + 5, TimeUnit.SECONDS)
-            .exceptionally(ex -> false);
     }
 
     /**
