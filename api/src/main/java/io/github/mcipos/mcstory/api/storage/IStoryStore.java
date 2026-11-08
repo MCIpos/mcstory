@@ -1,0 +1,80 @@
+package io.github.mcipos.mcstory.api.storage;
+
+import io.github.mcipos.mcstory.api.model.Achievement;
+import io.github.mcipos.mcstory.api.model.AwardResult;
+import io.github.mcipos.mcstory.api.model.Story;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * Where MCStory keeps its archive. Every call is asynchronous and never blocks
+ * the calling thread.
+ *
+ * <p>Failure semantics: {@link #initialize()} and the writes complete
+ * exceptionally so the caller can react; reads resolve to an empty list on
+ * failure, after logging.</p>
+ */
+public interface IStoryStore {
+
+    /**
+     * Creates the schema, or checks that the remote store answers.
+     *
+     * @return A future completing when the store is ready.
+     */
+    CompletableFuture<Void> initialize();
+
+    /**
+     * Archives a story.
+     *
+     * @param story The story.
+     * @return A future holding true when it was stored, false when its id was already taken.
+     */
+    CompletableFuture<Boolean> saveStory(Story story);
+
+    /**
+     * Reads the newest stories.
+     *
+     * @param limit The most to return, at least 1.
+     * @return A future holding the stories, newest first.
+     */
+    CompletableFuture<List<Story>> recentStories(int limit);
+
+    /**
+     * Reads the newest stories about one player.
+     *
+     * @param playerUuid The player.
+     * @param limit      The most to return, at least 1.
+     * @return A future holding the stories, newest first.
+     */
+    CompletableFuture<List<Story>> playerStories(UUID playerUuid, int limit);
+
+    /**
+     * Awards an achievement once; a repeat keeps the first award.
+     *
+     * @param achievement The achievement.
+     * @return A future holding whether it was new and the award now held.
+     */
+    CompletableFuture<AwardResult> award(Achievement achievement);
+
+    /**
+     * Reads one player's achievements.
+     *
+     * @param playerUuid The player.
+     * @return A future holding the achievements, oldest first.
+     */
+    CompletableFuture<List<Achievement>> achievements(UUID playerUuid);
+
+    /**
+     * Reports whether the archive lives off this server.
+     *
+     * @return True for the central server.
+     */
+    boolean isRemote();
+
+    /**
+     * Releases connections and threads. Safe to call more than once.
+     */
+    void shutdown();
+}

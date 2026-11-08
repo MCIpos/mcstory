@@ -1,0 +1,51 @@
+name: ${name}
+version: ${version}
+main: io.github.mcipos.mcstory.spigotmc.MCStoryPlugin
+commands:
+  story:
+    description: Read the server's stories and achievements
+    usage: /story <subcommand>
+api-version: '1.20'
+softdepend:
+  - MCAgents
+author: MCIpos
+description: A plugin for SpigotMC
+
+libraries:
+  - com.google.code.gson:gson:2.13.1
+
+permissions:
+  mcipos.mcstory.*:
+    description: Grants every MCStory command and the agent write tools
+    default: op
+    children:
+      mcipos.mcstory.command.use: true
+      mcipos.mcstory.command.recent: true
+      mcipos.mcstory.command.achievements: true
+      mcipos.mcstory.command.achievements.others: true
+      mcipos.mcstory.command.status: true
+      mcipos.mcstory.agent.write: true
+
+  mcipos.mcstory.command.use:
+    description: Use /story and /story help
+    default: true
+
+  mcipos.mcstory.command.recent:
+    description: Read the newest stories with /story recent
+    default: true
+
+  mcipos.mcstory.command.achievements:
+    description: Read your own achievements with /story achievements
+    default: true
+
+  mcipos.mcstory.command.achievements.others:
+    description: Read another player's achievements with /story achievements <player>
+    default: op
+
+  mcipos.mcstory.command.status:
+    description: Show storage, queue and agent state with /story status
+    default: op
+
+  mcipos.mcstory.agent.write:
+    description: Let an AI agent acting for you record stories and award achievements
+    default: op
