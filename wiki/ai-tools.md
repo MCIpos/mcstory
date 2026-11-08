@@ -10,8 +10,8 @@ Every tool is filed under the MCAgents category `mcstory`.
 
 | Tool | Arguments | Who may call it |
 |---|---|---|
-| `mcstory_record_story` | `title`, `content`, optional `player` (exact name or UUID), optional `source` | The server, operators, and holders of `mcipos.mcstory.agent.write` |
-| `mcstory_award_achievement` | `player`, `title`, `description`, optional `key` (snake_case; defaults to the title), optional `source` | The server, operators, and holders of `mcipos.mcstory.agent.write` |
+| `mcstory_record_story` | `title`, `content`, optional `player` (exact name or UUID) or `account_type` + `account_uuid`, optional `source` | The server, operators, and holders of `mcipos.mcstory.agent.write` |
+| `mcstory_award_achievement` | `player` or `account_type` + `account_uuid`, `title`, `description`, optional `key` (snake_case; defaults to the title), optional `source` | The server, operators, and holders of `mcipos.mcstory.agent.write` |
 | `mcstory_get_recent_stories` | optional `limit` (1 to 20, default 5) | Anyone: the archive is the server's public history |
 | `mcstory_get_my_achievements` | none | An online player, for their own achievements only |
 

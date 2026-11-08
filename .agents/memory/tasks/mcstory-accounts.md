@@ -69,3 +69,4 @@ MCEngine/server-expressjs 0.3.0 first.
 * **Task 4** — a batch whose agent call fails goes back to the head of the queue once (`EventQueue.requeue`); a second failure drops and counts it. `wiki/ai-tools.md` says so.
 * **Task 5** — `MCAgentsBridge` builds each tool's `AITool` proxy once per binding and reuses it for registration and every chronicle batch.
 * **Task 6** — the unused `CentralHttpClient.write` and `pingHealth` are removed; the class doc says why MCStory's copy differs from MCIdentity's.
+* **Task 7** — `Account(type, uuid)` and `AccountTypes` (`player`, `identity`, `clan`, or any lower-case custom type) replace the player UUID on stories, achievements and events. SQLite moves an 0.1.0 file to `account_type` + `account_uuid` in place; the central store calls `/api/mcstory/accounts/...`; the write tools take `player` or `account_type` + `account_uuid`.
