@@ -1,5 +1,6 @@
 package io.github.mcipos.mcstory.tools;
 
+import io.github.mcipos.mcstory.api.model.Account;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -41,7 +42,7 @@ class StoryToolsTest {
             Map.of("title", "The Gate", "content", "Steve went in.", "player", "Steve"), SERVER).join();
 
         assertTrue(answer.startsWith("Recorded the story \"The Gate\""), answer);
-        assertEquals(FakePort.STEVE, port.stories.get(0).playerUuid());
+        assertEquals(Account.player(FakePort.STEVE), port.stories.get(0).account());
         assertEquals(StoryTools.DEFAULT_SOURCE, port.stories.get(0).source());
     }
 
@@ -71,9 +72,35 @@ class StoryToolsTest {
         AwardAchievementTool tool = new AwardAchievementTool(port);
         Map<String, Object> args = Map.of("player", "Steve", "title", "Gate Breaker!", "description", "Came back.");
 
-        assertEquals("Awarded \"Gate Breaker!\" (gate_breaker).", tool.execute(args, SERVER).join());
-        assertTrue(tool.execute(args, SERVER).join().startsWith("The player already holds"));
+        assertEquals("Awarded \"Gate Breaker!\" (gate_breaker) to player:" + FakePort.STEVE + ".",
+            tool.execute(args, SERVER).join());
+        assertTrue(tool.execute(args, SERVER).join().startsWith("player:" + FakePort.STEVE + " already holds"));
         assertEquals(1, port.achievements.size());
+    }
+
+    @Test
+    void writesForAnyAccountTypeNamedByTypeAndUuid() {
+        String clan = "aaaaaaaa-2222-3333-4444-555555555555";
+        String recorded = new RecordStoryTool(port).execute(Map.of("title", "The Siege", "content", "They held.",
+            "account_type", "clan", "account_uuid", clan), SERVER).join();
+        assertTrue(recorded.startsWith("Recorded"), recorded);
+        assertEquals(new Account("clan", java.util.UUID.fromString(clan)), port.stories.get(0).account());
+
+        String awarded = new AwardAchievementTool(port).execute(Map.of("title", "Wall", "description", "Held.",
+            "account_type", "clan", "account_uuid", clan), SERVER).join();
+        assertTrue(awarded.startsWith("Awarded") && awarded.contains("clan:" + clan), awarded);
+    }
+
+    @Test
+    void refusesAHalfOrDoubleNamedAccount() {
+        AwardAchievementTool tool = new AwardAchievementTool(port);
+        assertEquals("Error: 'account_type' and 'account_uuid' go together.", tool.execute(
+            Map.of("title", "t", "description", "d", "account_type", "clan"), SERVER).join());
+        assertTrue(tool.execute(Map.of("title", "t", "description", "d", "player", "Steve",
+            "account_type", "clan", "account_uuid", FakePort.STEVE.toString()), SERVER).join().contains("not both"));
+        assertTrue(tool.execute(Map.of("title", "t", "description", "d", "account_type", "Clan",
+            "account_uuid", FakePort.STEVE.toString()), SERVER).join().startsWith("Error: Not an account"));
+        assertTrue(tool.execute(Map.of("title", "t", "description", "d"), SERVER).join().startsWith("Error: Name"));
     }
 
     @Test

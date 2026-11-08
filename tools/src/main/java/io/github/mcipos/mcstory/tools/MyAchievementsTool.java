@@ -66,7 +66,9 @@ public final class MyAchievementsTool implements PluginTool {
         UUID uuid = caller.playerUuid().get();
         return port.isOnlinePlayer(uuid)
             .thenCompose(online -> Boolean.TRUE.equals(online)
-                ? port.achievements(uuid).thenApply(MyAchievementsTool::format)
+                ? port.playerAccount(uuid).thenCompose(account -> account.isPresent()
+                    ? port.achievements(account.get()).thenApply(MyAchievementsTool::format)
+                    : CompletableFuture.completedFuture(format(List.of())))
                 : CompletableFuture.completedFuture(NOT_A_PLAYER))
             .exceptionally(ex -> "Error: Your achievements could not be read right now.");
     }

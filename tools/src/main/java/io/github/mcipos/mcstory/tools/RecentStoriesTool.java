@@ -87,7 +87,7 @@ public final class RecentStoriesTool implements PluginTool {
         for (Story story : stories) {
             out.append("\n\n## ").append(story.title())
                 .append("\n- Written: ").append(story.createdAt())
-                .append("\n- About: ").append(story.playerUuid() == null ? "the server" : story.playerUuid().toString())
+                .append("\n- About: ").append(story.account() == null ? "the server" : story.account().toString())
                 .append("\n- Source: ").append(story.source())
                 .append('\n').append(story.content());
         }

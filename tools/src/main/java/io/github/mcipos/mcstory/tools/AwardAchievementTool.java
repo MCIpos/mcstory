@@ -1,11 +1,11 @@
 package io.github.mcipos.mcstory.tools;
 
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -41,20 +41,21 @@ public final class AwardAchievementTool implements PluginTool {
 
     @Override
     public String getDescription() {
-        return "Award a player an achievement for a remarkable deed. A player holds each achievement once, "
-            + "so awarding one they already hold changes nothing. The key defaults to the title in snake_case.";
+        return "Award an achievement for a remarkable deed, to a player (exact name or UUID) or to another "
+            + "owner such as a clan (account_type and account_uuid). Each holds an achievement once, so "
+            + "awarding one already held changes nothing. The key defaults to the title in snake_case.";
     }
 
     @Override
     public String getParametersJsonSchema() {
         return "{\"type\":\"object\",\"properties\":{"
-            + "\"player\":{\"type\":\"string\",\"description\":\"The player: exact name or UUID.\"},"
+            + AccountArguments.SCHEMA_PROPERTIES
             + "\"title\":{\"type\":\"string\",\"description\":\"The achievement's title.\"},"
             + "\"description\":{\"type\":\"string\",\"description\":\"What it was earned for.\"},"
             + "\"key\":{\"type\":\"string\",\"description\":\"A stable lower-case snake_case id, such as "
             + "first_nether_trip. Optional.\"},"
             + "\"source\":{\"type\":\"string\",\"description\":\"Where the events came from. Optional.\"}"
-            + "},\"required\":[\"player\",\"title\",\"description\"],\"additionalProperties\":false}";
+            + "},\"required\":[\"title\",\"description\"],\"additionalProperties\":false}";
     }
 
     @Override
@@ -68,30 +69,33 @@ public final class AwardAchievementTool implements PluginTool {
             if (denied.isPresent()) {
                 return CompletableFuture.completedFuture(denied.get());
             }
-            String player = Arguments.text(arguments, "player");
-            if (player.isEmpty()) {
-                return CompletableFuture.completedFuture("Error: Missing 'player'.");
-            }
-            return port.resolvePlayer(player).thenCompose(uuid -> uuid.isPresent()
-                ? award(arguments, uuid.get())
-                : CompletableFuture.completedFuture("Error: No player matches '" + player + "'."));
+            return AccountArguments.resolve(port, arguments).thenCompose(target -> {
+                if (target.failed()) {
+                    return CompletableFuture.completedFuture(target.error());
+                }
+                if (target.account() == null) {
+                    return CompletableFuture.completedFuture(
+                        "Error: Name the 'player', or the 'account_type' and 'account_uuid'.");
+                }
+                return award(arguments, target.account());
+            });
         });
     }
 
     /**
      * Builds and awards the achievement.
      *
-     * @param arguments  The arguments.
-     * @param playerUuid The player.
+     * @param arguments The arguments.
+     * @param account   The account.
      * @return A future holding the answer.
      */
-    private CompletableFuture<String> award(Map<String, Object> arguments, UUID playerUuid) {
+    private CompletableFuture<String> award(Map<String, Object> arguments, Account account) {
         String title = Arguments.text(arguments, "title");
         String key = Arguments.text(arguments, "key");
         String source = Arguments.text(arguments, "source");
         Achievement achievement;
         try {
-            achievement = new Achievement(playerUuid, Achievement.toKey(key.isEmpty() ? title : key), title,
+            achievement = new Achievement(account, Achievement.toKey(key.isEmpty() ? title : key), title,
                 Arguments.text(arguments, "description"), source.isEmpty() ? StoryTools.DEFAULT_SOURCE : source,
                 Instant.now());
         } catch (IllegalArgumentException | NullPointerException e) {
@@ -99,8 +103,8 @@ public final class AwardAchievementTool implements PluginTool {
         }
         return port.award(achievement)
             .thenApply(result -> result.awarded()
-                ? "Awarded \"" + achievement.title() + "\" (" + achievement.key() + ")."
-                : "The player already holds \"" + result.achievement().title() + "\" (" + achievement.key()
+                ? "Awarded \"" + achievement.title() + "\" (" + achievement.key() + ") to " + account + "."
+                : account + " already holds \"" + result.achievement().title() + "\" (" + achievement.key()
                     + "); nothing changed.")
             .exceptionally(ex -> StoryTools.WRITE_FAILED);
     }

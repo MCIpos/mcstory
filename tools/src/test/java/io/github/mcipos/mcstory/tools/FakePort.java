@@ -1,5 +1,6 @@
 package io.github.mcipos.mcstory.tools;
 
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
@@ -43,6 +44,11 @@ final class FakePort implements StoryToolPort {
     }
 
     @Override
+    public CompletableFuture<Optional<Account>> playerAccount(UUID playerUuid) {
+        return CompletableFuture.completedFuture(Optional.of(Account.player(playerUuid)));
+    }
+
+    @Override
     public CompletableFuture<Boolean> saveStory(Story story) {
         stories.add(0, story);
         return CompletableFuture.completedFuture(true);
@@ -50,7 +56,7 @@ final class FakePort implements StoryToolPort {
 
     @Override
     public CompletableFuture<AwardResult> award(Achievement achievement) {
-        String id = achievement.playerUuid() + "/" + achievement.key();
+        String id = achievement.account() + "/" + achievement.key();
         Achievement held = achievements.putIfAbsent(id, achievement);
         return CompletableFuture.completedFuture(new AwardResult(held == null, held == null ? achievement : held));
     }
@@ -61,8 +67,8 @@ final class FakePort implements StoryToolPort {
     }
 
     @Override
-    public CompletableFuture<List<Achievement>> achievements(UUID playerUuid) {
+    public CompletableFuture<List<Achievement>> achievements(Account account) {
         return CompletableFuture.completedFuture(achievements.values().stream()
-            .filter(a -> a.playerUuid().equals(playerUuid)).toList());
+            .filter(a -> a.account().equals(account)).toList());
     }
 }
