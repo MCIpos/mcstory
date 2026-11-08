@@ -5,7 +5,7 @@ description: Task record for moving mcstory's root build.gradle onto the shared 
 
 # Gradle plugin adoption
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -35,9 +35,9 @@ The owner was away and asked for the recommended option at every fork.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Plan and task record | `plan/gradle-plugin-adoption` | |
-| 2 | Apply the convention plugin | `build/gradle-plugin` | |
-| 3 | Release 0.2.2 | `release/0.2.2` | |
+| 1 | Plan and task record | `plan/gradle-plugin-adoption` | #20 |
+| 2 | Apply the convention plugin | `build/gradle-plugin` | #21 |
+| 3 | Release 0.2.2 | `release/0.2.2` | #22 |
 
 ## Progress
 
@@ -51,3 +51,8 @@ Wrote this record.
 `build.gradle` is now the plugin plus `mcengineBuild { }`; module builds dropped the
 Shadow version. `publishedModules.add('tools')`; updated `wiki/information/modules.md`. Verified locally with `./gradlew build` against the plugin
 published to Maven Local.
+
+### Task 3 — release/0.2.2
+
+`project-version` → 0.2.2, `wiki/logs/0/2/2/CHANGELOG.md`, the log index row
+where the repository keeps one, and the PR column. Record closed.
