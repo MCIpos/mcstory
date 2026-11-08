@@ -3,37 +3,32 @@ package io.github.mcipos.mcstory.bukkit;
 import io.github.mcipos.mcstory.api.StoryArchive;
 import io.github.mcipos.mcstory.api.storage.IStoryStore;
 import io.github.mcipos.mcstory.bukkit.bridge.AgentIntegration;
-import io.github.mcipos.mcstory.bukkit.command.StoryCommand;
 import io.github.mcipos.mcstory.bukkit.config.AgentsSettings;
 import io.github.mcipos.mcstory.bukkit.config.MCAgentsGlobal;
 import io.github.mcipos.mcstory.bukkit.config.StoryConfig;
-import io.github.mcipos.mcstory.bukkit.listeners.AdvancementListener;
-import io.github.mcipos.mcstory.bukkit.listeners.DeathListener;
-import io.github.mcipos.mcstory.bukkit.listeners.FirstJoinListener;
 import io.github.mcipos.mcstory.bukkit.scheduler.PlatformScheduler;
 import io.github.mcipos.mcstory.bukkit.scheduler.Schedulers;
 import io.github.mcipos.mcstory.common.ArchiveService;
 import io.github.mcipos.mcstory.common.chronicle.EventQueue;
 import io.github.mcipos.mcstory.common.storage.StoryStores;
-import org.bukkit.command.PluginCommand;
-import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Shared bootstrap for every platform plugin entry point.
  * <p>
- * The enable/disable lifecycle, config loading, storage, listeners, the
- * command and the public {@link StoryArchive} service are identical across
+ * This class holds the enable and disable order, which is identical across
  * SpigotMC, PaperMC, and Folia. Each platform module supplies only its
  * scheduler via {@link #createScheduler()} and extends this class with a
  * concrete entry point.
  * </p>
  * <p>
- * The MCAgents side (tools and the chronicler) lives in {@link AgentIntegration}.
+ * The listener and command wiring lives in {@link ListenerRegistrar}, the
+ * {@code /story status} lines in {@link StatusReport}, storage start-up in
+ * {@link StoryStorage}, and the MCAgents side (tools and the chronicler) in
+ * {@link AgentIntegration}.
  * </p>
  */
 public abstract class AbstractMCStoryPlugin extends JavaPlugin {
@@ -98,8 +93,8 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
 
         archive = new ArchiveService(store, new EventQueue(config.chronicle().queueCapacity()));
         getServer().getServicesManager().register(StoryArchive.class, archive, this, ServicePriority.Normal);
-        registerListeners();
-        registerCommand();
+        ListenerRegistrar.registerListeners(this, archive, config.capture());
+        ListenerRegistrar.registerCommand(this, archive, this::statusLines);
         storage.start(store, StoryStores.normalize(config.databaseType()));
 
         // Optional: expose the story tools to MCAgents and run the chronicler
@@ -190,50 +185,6 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
      * @return The lines.
      */
     protected List<String> statusLines() {
-        List<String> lines = new ArrayList<>();
-        ArchiveService current = archive;
-        lines.add("Storage: " + StoryStores.normalize(config.databaseType())
-            + (storage.isReady() ? " (ready)" : " (connecting)"));
-        if (current != null) {
-            lines.add("Events waiting: " + current.queue().size() + ", dropped: " + current.queue().dropped());
-        }
-        String model = getAgentsModel();
-        lines.add("Agent model: " + (model.isBlank() ? "none" : model));
-        AgentIntegration integration = agentIntegration;
-        if (integration != null) {
-            lines.addAll(integration.statusLines());
-        }
-        return lines;
-    }
-
-    /**
-     * Registers the listeners the {@code capture} block turns on.
-     */
-    private void registerListeners() {
-        PluginManager manager = getServer().getPluginManager();
-        StoryConfig.Capture capture = config.capture();
-        if (capture.advancements()) {
-            manager.registerEvents(new AdvancementListener(archive), this);
-        }
-        if (capture.deaths()) {
-            manager.registerEvents(new DeathListener(archive), this);
-        }
-        if (capture.firstJoins()) {
-            manager.registerEvents(new FirstJoinListener(archive), this);
-        }
-    }
-
-    /**
-     * Registers {@code /story}.
-     */
-    private void registerCommand() {
-        PluginCommand command = getCommand("story");
-        if (command == null) {
-            getLogger().warning("The story command is missing from plugin.yml.");
-            return;
-        }
-        StoryCommand executor = new StoryCommand(archive, this::statusLines);
-        command.setExecutor(executor);
-        command.setTabCompleter(executor);
+        return StatusReport.lines(config.databaseType(), storage.isReady(), archive, getAgentsModel(), agentIntegration);
     }
 }
