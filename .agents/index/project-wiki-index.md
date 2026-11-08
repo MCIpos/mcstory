@@ -15,3 +15,4 @@ description: Index of the human wiki — the pages a contributor or operator rea
 | [`../../wiki/installation.md`](../../wiki/installation.md) | Requirements, installing the jar, building, the modules, feeding MCStory from another plugin. |
 | [`../../wiki/configuration.md`](../../wiki/configuration.md) | Every `config.yml` key, the `agents` block, the storage tables. |
 | [`../../wiki/commands.md`](../../wiki/commands.md) | `/story` subcommands and permissions. |
+| [`../../wiki/ai-tools.md`](../../wiki/ai-tools.md) | The MCAgents tools, who may call them, and how the chronicler writes stories. |
