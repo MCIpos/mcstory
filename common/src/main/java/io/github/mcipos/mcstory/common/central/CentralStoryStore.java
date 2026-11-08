@@ -2,13 +2,13 @@ package io.github.mcipos.mcstory.common.central;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 import io.github.mcipos.mcstory.api.storage.IStoryStore;
 
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -33,9 +33,9 @@ public final class CentralStoryStore implements IStoryStore {
     static final String PREFIX = "/api/mcstory";
 
     /**
-     * The path prefix of every player-scoped endpoint, including its trailing slash.
+     * The path prefix of every account-scoped endpoint, including its trailing slash.
      */
-    private static final String PLAYERS = PREFIX + "/players/";
+    private static final String ACCOUNTS = PREFIX + "/accounts/";
 
     /**
      * The transport.
@@ -78,14 +78,14 @@ public final class CentralStoryStore implements IStoryStore {
     }
 
     @Override
-    public CompletableFuture<List<Story>> playerStories(UUID playerUuid, int limit) {
-        return http.read(PLAYERS + playerUuid + "/stories?limit=" + Math.max(1, limit), List.of(),
+    public CompletableFuture<List<Story>> accountStories(Account account, int limit) {
+        return http.read(path(account) + "/stories?limit=" + Math.max(1, limit), List.of(),
             CentralJson::stories);
     }
 
     @Override
     public CompletableFuture<AwardResult> award(Achievement achievement) {
-        String path = PLAYERS + achievement.playerUuid() + "/achievements/" + achievement.key();
+        String path = path(achievement.account()) + "/achievements/" + achievement.key();
         return http.send("PUT", path, CentralJson.achievementBody(achievement)).thenApply(response -> {
             int status = response.statusCode();
             if (status != 200 && status != 201) {
@@ -99,8 +99,19 @@ public final class CentralStoryStore implements IStoryStore {
     }
 
     @Override
-    public CompletableFuture<List<Achievement>> achievements(UUID playerUuid) {
-        return http.read(PLAYERS + playerUuid + "/achievements", List.of(), CentralJson::achievements);
+    public CompletableFuture<List<Achievement>> achievements(Account account) {
+        return http.read(path(account) + "/achievements", List.of(), CentralJson::achievements);
+    }
+
+    /**
+     * Builds an account's path. The type and UUID are both checked on
+     * construction to be URL-safe, so neither needs escaping.
+     *
+     * @param account The account.
+     * @return {@code /api/mcstory/accounts/{type}/{uuid}}.
+     */
+    private static String path(Account account) {
+        return ACCOUNTS + account.type() + "/" + account.uuid();
     }
 
     @Override

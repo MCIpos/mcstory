@@ -1,6 +1,7 @@
 package io.github.mcipos.mcstory.common;
 
 import io.github.mcipos.mcstory.api.StoryArchive;
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.Story;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
@@ -9,7 +10,6 @@ import io.github.mcipos.mcstory.common.chronicle.EventQueue;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -55,11 +55,19 @@ public final class ArchiveService implements StoryArchive {
     }
 
     @Override
-    public CompletableFuture<List<Achievement>> achievements(UUID playerUuid) {
-        if (playerUuid == null) {
+    public CompletableFuture<List<Story>> accountStories(Account account, int limit) {
+        if (account == null) {
             return CompletableFuture.completedFuture(List.of());
         }
-        return store.achievements(playerUuid);
+        return store.accountStories(account, clamp(limit));
+    }
+
+    @Override
+    public CompletableFuture<List<Achievement>> achievements(Account account) {
+        if (account == null) {
+            return CompletableFuture.completedFuture(List.of());
+        }
+        return store.achievements(account);
     }
 
     /**

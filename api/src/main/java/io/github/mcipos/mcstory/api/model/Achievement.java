@@ -3,20 +3,20 @@ package io.github.mcipos.mcstory.api.model;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * An achievement a player holds. A player holds each {@link #key()} once.
+ * An achievement an account holds, such as a player or a clan. An account holds
+ * each {@link #key()} once.
  *
- * @param playerUuid  The player who earned it.
+ * @param account     The account that earned it.
  * @param key         The achievement's key: lower-case snake_case, see {@link #isValidKey(String)}.
  * @param title       Its title, at most {@value Story#TITLE_MAX} characters.
  * @param description What it was awarded for, at most {@value #DESCRIPTION_MAX} characters.
  * @param source      Where the raw data came from, at most {@value Story#SOURCE_MAX} characters.
  * @param awardedAt   When it was awarded.
  */
-public record Achievement(UUID playerUuid, String key, String title, String description, String source,
+public record Achievement(Account account, String key, String title, String description, String source,
                           Instant awardedAt) {
 
     /**
@@ -36,7 +36,7 @@ public record Achievement(UUID playerUuid, String key, String title, String desc
      * @throws IllegalArgumentException When the key is malformed or a text field is blank or too long.
      */
     public Achievement {
-        Objects.requireNonNull(playerUuid, "playerUuid");
+        Objects.requireNonNull(account, "account");
         Objects.requireNonNull(awardedAt, "awardedAt");
         if (!isValidKey(key)) {
             throw new IllegalArgumentException("key must be lower-case snake_case, at most 64 characters");

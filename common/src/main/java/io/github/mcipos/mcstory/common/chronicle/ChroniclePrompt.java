@@ -21,10 +21,12 @@ public final class ChroniclePrompt {
         - Write in an immersive, in-world voice, as a bard or archivist would. Keep
           every fact true to the events; never invent deaths, kills or places.
         - Call mcstory_record_story once for each story you write. One story may
-          weave several related events together. Name the player it is about by the
-          UUID given below; leave the player out for a story about the server itself.
+          weave several related events together. Name the account it is about by the
+          account_type and account_uuid given below; leave both out for a story about
+          the server itself.
         - Call mcstory_award_achievement only for a deed that is genuinely
-          remarkable, with a stable snake_case key, a title and what it was for.
+          remarkable, to the account given below, with a stable snake_case key, a
+          title and what it was for.
         - You may call mcstory_get_recent_stories to stay consistent with earlier lore.
         - Routine events need no story. Writing nothing is a valid answer.
 
@@ -49,9 +51,10 @@ public final class ChroniclePrompt {
         for (StoryEvent event : events) {
             out.append("- ").append(event.occurredAt()).append(" [").append(event.source()).append('/')
                 .append(event.type()).append(']');
-            if (event.playerUuid() != null) {
-                out.append(" player ").append(event.playerName() == null ? "unknown" : event.playerName())
-                    .append(" (").append(event.playerUuid()).append(')');
+            if (event.account() != null) {
+                out.append(' ').append(event.name() == null ? "unknown" : event.name())
+                    .append(" (account_type ").append(event.account().type())
+                    .append(", account_uuid ").append(event.account().uuid()).append(')');
             }
             out.append(": ").append(event.details().replace('\n', ' ')).append('\n');
         }

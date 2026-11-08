@@ -1,5 +1,6 @@
 package io.github.mcipos.mcstory.common.storage;
 
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
@@ -19,7 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SqliteStoryStoreTest {
 
-    private static final UUID PLAYER = UUID.fromString("11111111-2222-3333-4444-555555555555");
+    private static final UUID PLAYER_UUID = UUID.fromString("11111111-2222-3333-4444-555555555555");
+    private static final Account PLAYER = Account.player(PLAYER_UUID);
+    private static final Account CLAN = new Account("clan", PLAYER_UUID);
 
     @TempDir
     Path dir;
@@ -48,8 +51,10 @@ class SqliteStoryStoreTest {
 
         assertEquals(List.of(second, first), store.recentStories(10).join());
         assertEquals(List.of(second), store.recentStories(1).join());
-        assertEquals(List.of(second), store.playerStories(PLAYER, 10).join());
-        assertTrue(store.playerStories(UUID.randomUUID(), 10).join().isEmpty());
+        assertEquals(List.of(second), store.accountStories(PLAYER, 10).join());
+        assertTrue(store.accountStories(Account.player(UUID.randomUUID()), 10).join().isEmpty());
+        // The same UUID under another type is another account.
+        assertTrue(store.accountStories(CLAN, 10).join().isEmpty());
     }
 
     @Test
@@ -63,6 +68,47 @@ class SqliteStoryStoreTest {
         assertEquals(new AwardResult(false, first), store.award(repeat).join());
         assertEquals(List.of(first), store.achievements(PLAYER).join());
         assertFalse(store.isRemote());
+
+        Achievement clan = new Achievement(CLAN, "gatebreaker", "Gatebreaker", "Held the gate.", "clans",
+            Instant.ofEpochMilli(3_000));
+        assertTrue(store.award(clan).join().awarded());
+        assertEquals(List.of(clan), store.achievements(CLAN).join());
+    }
+
+    @Test
+    void movesA010FileToAccountKeys() throws Exception {
+        store.shutdown();
+        Path file = dir.resolve("old.db");
+        try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + file);
+             java.sql.Statement s = c.createStatement()) {
+            s.executeUpdate("CREATE TABLE mcstory_stories (id TEXT PRIMARY KEY, title TEXT NOT NULL, "
+                + "content TEXT NOT NULL, player_uuid TEXT, source TEXT NOT NULL, created_at INTEGER NOT NULL)");
+            s.executeUpdate("CREATE INDEX ix_mcstory_stories_player ON mcstory_stories (player_uuid, created_at)");
+            s.executeUpdate("CREATE TABLE mcstory_achievements (player_uuid TEXT NOT NULL, achievement_key TEXT NOT NULL, "
+                + "title TEXT NOT NULL, description TEXT NOT NULL, source TEXT NOT NULL, awarded_at INTEGER NOT NULL, "
+                + "PRIMARY KEY (player_uuid, achievement_key))");
+            s.executeUpdate("INSERT INTO mcstory_stories VALUES ('" + UUID.randomUUID() + "', 'Gate', 'In.', '"
+                + PLAYER_UUID + "', 'minecraft', 2000)");
+            s.executeUpdate("INSERT INTO mcstory_stories VALUES ('" + UUID.randomUUID() + "', 'Dawn', 'Sun.', NULL, "
+                + "'minecraft', 1000)");
+            s.executeUpdate("INSERT INTO mcstory_achievements VALUES ('" + PLAYER_UUID + "', 'gatebreaker', 'G', 'g', "
+                + "'minecraft', 1000)");
+        }
+
+        store = new SqliteStoryStore(file.toString());
+        store.initialize().join();
+
+        List<Story> recent = store.recentStories(10).join();
+        assertEquals(PLAYER, recent.get(0).account());
+        assertEquals(null, recent.get(1).account());
+        assertEquals(1, store.accountStories(PLAYER, 10).join().size());
+        assertEquals(List.of("gatebreaker"), store.achievements(PLAYER).join().stream().map(Achievement::key).toList());
+
+        // A second start finds the new layout and changes nothing.
+        store.shutdown();
+        store = new SqliteStoryStore(file.toString());
+        store.initialize().join();
+        assertEquals(2, store.recentStories(10).join().size());
     }
 
     @Test

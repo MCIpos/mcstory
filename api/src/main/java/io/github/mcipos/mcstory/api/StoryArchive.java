@@ -1,11 +1,11 @@
 package io.github.mcipos.mcstory.api;
 
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.Story;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
 
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -40,10 +40,19 @@ public interface StoryArchive {
     CompletableFuture<List<Story>> recentStories(int limit);
 
     /**
-     * Reads one player's achievements.
+     * Reads the newest stories about one account, such as a player or a clan.
      *
-     * @param playerUuid The player.
+     * @param account The account.
+     * @param limit   The most to return, at least 1.
+     * @return A future holding the stories, newest first.
+     */
+    CompletableFuture<List<Story>> accountStories(Account account, int limit);
+
+    /**
+     * Reads one account's achievements, such as a player's or a clan's.
+     *
+     * @param account The account.
      * @return A future holding the achievements, oldest first.
      */
-    CompletableFuture<List<Achievement>> achievements(UUID playerUuid);
+    CompletableFuture<List<Achievement>> achievements(Account account);
 }
