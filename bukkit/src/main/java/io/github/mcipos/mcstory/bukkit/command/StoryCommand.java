@@ -1,6 +1,7 @@
 package io.github.mcipos.mcstory.bukkit.command;
 
 import io.github.mcipos.mcstory.api.StoryArchive;
+import io.github.mcipos.mcstory.common.account.PlayerAccounts;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -28,14 +29,15 @@ public final class StoryCommand implements TabExecutor {
     /**
      * Creates the command.
      *
-     * @param archive Where stories and achievements are read from.
-     * @param status  Builds the {@code /story status} lines.
+     * @param archive  Where stories and achievements are read from.
+     * @param accounts Which account a player's achievements belong to.
+     * @param status   Builds the {@code /story status} lines.
      */
-    public StoryCommand(StoryArchive archive, Supplier<List<String>> status) {
+    public StoryCommand(StoryArchive archive, PlayerAccounts accounts, Supplier<List<String>> status) {
         List<SubCommand> all = new ArrayList<>();
         all.add(new HelpSubcommand(all));
         all.add(new RecentSubcommand(archive));
-        all.add(new AchievementsSubcommand(archive));
+        all.add(new AchievementsSubcommand(archive, accounts));
         all.add(new StatusSubcommand(status));
         all.forEach(command -> commands.put(command.name(), command));
     }

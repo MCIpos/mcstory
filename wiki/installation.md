@@ -5,6 +5,10 @@
 - A SpigotMC, PaperMC or Folia server on Java 25.
 - Optional: [MCAgents](https://github.com/MCPaimon/mcagents). Without it MCStory still
   archives and serves stories and achievements, but no agent writes new ones.
+- Optional: [MCIdentity](https://github.com/MCOriax/mcidentity). With it, a player's
+  stories and achievements belong to the identity they have equipped (`identity` +
+  identity UUID). Without it, or when it cannot be bound or the player has no identity
+  equipped, they belong to the player (`player` + player UUID).
 
 ## Installing
 
