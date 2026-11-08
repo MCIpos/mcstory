@@ -1,0 +1,68 @@
+allprojects {
+    group = project.property('project-group')
+    version = "${project.property('project-version')}"
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+subprojects {
+    // Skip projects that don't have their own build.gradle file (e.g., the 'platforms' intermediate folder)
+    if (!file('build.gradle').exists()) {
+        return
+    }
+
+    apply plugin: 'java'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+    }
+
+    // The pure Java library modules and the bukkit core are published to
+    // GitHub Packages; the platform jars are distributed as plugin artifacts.
+    if (project.name != 'api' && project.name != 'common' && project.name != 'bukkit') {
+        return
+    }
+
+    apply plugin: 'maven-publish'
+
+    publishing {
+        repositories {
+            maven {
+                name = "GitHubPackages"
+                url = "https://maven.pkg.github.com/${project.property('git-org-name')}/${project.property('git-repository')}"
+                credentials {
+                    username = System.getenv("GITHUB_ACTOR")
+                    password = System.getenv("GITHUB_TOKEN")
+                }
+            }
+        }
+        
+        publications.withType(MavenPublication) {
+            // Qualify the coordinates with the repository name. Without this the
+            // artifactId defaults to the bare module name, so every plugin in this
+            // group would publish a colliding io.github.mcipos:api — a consumer
+            // could not depend on the core and an add-on at the same time. Matches
+            // the archivesName each module already sets for its jar.
+            artifactId = "${rootProject.name}-${project.name}"
+
+            pom {
+                url = "https://github.com/MCIpos/mcstory"
+                developers {
+                    developer {
+                        id = "jetsadawijit"
+                        name = "jetsadawijit"
+                        url = "https://jetsadawijit.github.io"
+                    }
+                }
+            }
+        }
+    }
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
+}
