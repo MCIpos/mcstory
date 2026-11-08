@@ -64,3 +64,4 @@ MCEngine/server-expressjs 0.3.0 first.
 ## Log
 
 * **Task 1** — this record and its row in the memory index.
+* **Task 2** — `SqliteStoryStore` keeps only its queries; the thread and connection move to `SqliteWorker`, the DDL to `SqliteSchema`, the row mapping to `StoryRows`, and the work type to `SqlWork`.
