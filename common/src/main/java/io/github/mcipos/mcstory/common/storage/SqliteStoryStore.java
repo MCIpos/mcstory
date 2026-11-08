@@ -1,5 +1,6 @@
 package io.github.mcipos.mcstory.common.storage;
 
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
@@ -12,7 +13,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -57,13 +57,13 @@ public final class SqliteStoryStore implements IStoryStore {
     public CompletableFuture<Boolean> saveStory(Story story) {
         return worker.run(c -> {
             try (PreparedStatement insert = c.prepareStatement("INSERT OR IGNORE INTO mcstory_stories ("
-                + StoryRows.STORY_COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?)")) {
+                + StoryRows.STORY_COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?)")) {
                 insert.setString(1, story.id().toString());
                 insert.setString(2, story.title());
                 insert.setString(3, story.content());
-                insert.setString(4, story.playerUuid() == null ? null : story.playerUuid().toString());
-                insert.setString(5, story.source());
-                insert.setLong(6, story.createdAt().toEpochMilli());
+                StoryRows.bindAccount(insert, 4, story.account());
+                insert.setString(6, story.source());
+                insert.setLong(7, story.createdAt().toEpochMilli());
                 return insert.executeUpdate() == 1;
             }
         });
@@ -76,36 +76,37 @@ public final class SqliteStoryStore implements IStoryStore {
     }
 
     @Override
-    public CompletableFuture<List<Story>> playerStories(UUID playerUuid, int limit) {
-        return readStories("SELECT " + StoryRows.STORY_COLUMNS + " FROM mcstory_stories WHERE player_uuid = ? "
-            + "ORDER BY created_at DESC, id DESC LIMIT ?", playerUuid, limit);
+    public CompletableFuture<List<Story>> accountStories(Account account, int limit) {
+        return readStories("SELECT " + StoryRows.STORY_COLUMNS + " FROM mcstory_stories "
+            + "WHERE account_type = ? AND account_uuid = ? ORDER BY created_at DESC, id DESC LIMIT ?", account, limit);
     }
 
     @Override
     public CompletableFuture<AwardResult> award(Achievement achievement) {
         return worker.run(c -> {
             try (PreparedStatement insert = c.prepareStatement("INSERT OR IGNORE INTO mcstory_achievements ("
-                + StoryRows.ACHIEVEMENT_COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?)")) {
-                insert.setString(1, achievement.playerUuid().toString());
-                insert.setString(2, achievement.key());
-                insert.setString(3, achievement.title());
-                insert.setString(4, achievement.description());
-                insert.setString(5, achievement.source());
-                insert.setLong(6, achievement.awardedAt().toEpochMilli());
+                + StoryRows.ACHIEVEMENT_COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?)")) {
+                StoryRows.bindAccount(insert, 1, achievement.account());
+                insert.setString(3, achievement.key());
+                insert.setString(4, achievement.title());
+                insert.setString(5, achievement.description());
+                insert.setString(6, achievement.source());
+                insert.setLong(7, achievement.awardedAt().toEpochMilli());
                 if (insert.executeUpdate() == 1) {
                     return new AwardResult(true, achievement);
                 }
             }
-            return new AwardResult(false, held(c, achievement.playerUuid(), achievement.key()).orElse(achievement));
+            return new AwardResult(false, held(c, achievement.account(), achievement.key()).orElse(achievement));
         });
     }
 
     @Override
-    public CompletableFuture<List<Achievement>> achievements(UUID playerUuid) {
+    public CompletableFuture<List<Achievement>> achievements(Account account) {
         return worker.run(c -> {
             try (PreparedStatement select = c.prepareStatement("SELECT " + StoryRows.ACHIEVEMENT_COLUMNS
-                + " FROM mcstory_achievements WHERE player_uuid = ? ORDER BY awarded_at, achievement_key")) {
-                select.setString(1, playerUuid.toString());
+                + " FROM mcstory_achievements WHERE account_type = ? AND account_uuid = ? "
+                + "ORDER BY awarded_at, achievement_key")) {
+                StoryRows.bindAccount(select, 1, account);
                 List<Achievement> out = new ArrayList<>();
                 try (ResultSet rows = select.executeQuery()) {
                     while (rows.next()) {
@@ -133,17 +134,17 @@ public final class SqliteStoryStore implements IStoryStore {
     /**
      * Reads one held achievement.
      *
-     * @param c          The connection.
-     * @param playerUuid The player.
-     * @param key        The key.
+     * @param c       The connection.
+     * @param account The account.
+     * @param key     The key.
      * @return The achievement, if held.
      * @throws SQLException When the query fails.
      */
-    private static Optional<Achievement> held(Connection c, UUID playerUuid, String key) throws SQLException {
+    private static Optional<Achievement> held(Connection c, Account account, String key) throws SQLException {
         try (PreparedStatement select = c.prepareStatement("SELECT " + StoryRows.ACHIEVEMENT_COLUMNS
-            + " FROM mcstory_achievements WHERE player_uuid = ? AND achievement_key = ?")) {
-            select.setString(1, playerUuid.toString());
-            select.setString(2, key);
+            + " FROM mcstory_achievements WHERE account_type = ? AND account_uuid = ? AND achievement_key = ?")) {
+            StoryRows.bindAccount(select, 1, account);
+            select.setString(3, key);
             try (ResultSet rows = select.executeQuery()) {
                 return rows.next() ? Optional.of(StoryRows.achievement(rows)) : Optional.empty();
             }
@@ -151,19 +152,21 @@ public final class SqliteStoryStore implements IStoryStore {
     }
 
     /**
-     * Runs a story query with an optional player and a limit.
+     * Runs a story query with an optional account and a limit.
      *
-     * @param sql        The query; its parameters are the player (when given) then the limit.
-     * @param playerUuid The player, or null.
-     * @param limit      The limit.
+     * @param sql     The query; its parameters are the account type and UUID (when
+     *                given) then the limit.
+     * @param account The account, or null.
+     * @param limit   The limit.
      * @return A future holding the stories, or an empty list on failure.
      */
-    private CompletableFuture<List<Story>> readStories(String sql, UUID playerUuid, int limit) {
+    private CompletableFuture<List<Story>> readStories(String sql, Account account, int limit) {
         return worker.run(c -> {
             try (PreparedStatement select = c.prepareStatement(sql)) {
                 int index = 1;
-                if (playerUuid != null) {
-                    select.setString(index++, playerUuid.toString());
+                if (account != null) {
+                    StoryRows.bindAccount(select, index, account);
+                    index += 2;
                 }
                 select.setInt(index, Math.max(1, limit));
                 List<Story> out = new ArrayList<>();

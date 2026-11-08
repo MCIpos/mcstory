@@ -1,5 +1,6 @@
 package io.github.mcipos.mcstory.common;
 
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.Story;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
@@ -34,12 +35,23 @@ class ModelTest {
         assertThrows(IllegalArgumentException.class,
             () -> new Story(id, "t", "x".repeat(Story.CONTENT_MAX + 1), null, "s", at));
         assertThrows(IllegalArgumentException.class,
-            () -> new Achievement(id, "Bad Key", "t", "d", "s", at));
+            () -> new Achievement(Account.player(id), "Bad Key", "t", "d", "s", at));
         assertEquals("t", new Story(id, " t ", "x", null, "s", at).title());
     }
 
     @Test
-    void blankPlayerNameIsNoName() {
-        assertNull(StoryEvent.now("minecraft", "join", null, "  ", "joined").playerName());
+    void blankNameIsNoName() {
+        assertNull(StoryEvent.now("minecraft", "join", null, "  ", "joined").name());
+    }
+
+    @Test
+    void acceptsOnlyLowerCaseAccountTypes() {
+        UUID id = UUID.randomUUID();
+        assertEquals("player:" + id, Account.player(id).toString());
+        assertEquals("my_guild", new Account("my_guild", id).type());
+        assertThrows(IllegalArgumentException.class, () -> new Account("Clan", id));
+        assertThrows(IllegalArgumentException.class, () -> new Account("1clan", id));
+        assertThrows(IllegalArgumentException.class, () -> new Account("c".repeat(51), id));
+        assertThrows(NullPointerException.class, () -> new Account("clan", null));
     }
 }

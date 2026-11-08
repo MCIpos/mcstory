@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
@@ -36,7 +37,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CentralStoryStoreTest {
 
     private static final String TOKEN = "secret";
-    private static final UUID PLAYER = UUID.fromString("11111111-2222-3333-4444-555555555555");
+    private static final UUID PLAYER_UUID = UUID.fromString("11111111-2222-3333-4444-555555555555");
+    private static final Account PLAYER = Account.player(PLAYER_UUID);
     private static final String AT = "2026-01-01T00:00:00.000Z";
 
     private final List<JsonObject> stories = new CopyOnWriteArrayList<>();
@@ -71,12 +73,14 @@ class CentralStoryStoreTest {
         List<Story> recent = store.recentStories(5).join();
         assertEquals(1, recent.size());
         assertEquals(story.id(), recent.get(0).id());
-        assertEquals(PLAYER, recent.get(0).playerUuid());
+        assertEquals(PLAYER, recent.get(0).account());
         assertEquals(Instant.parse(AT), recent.get(0).createdAt());
-        assertEquals(1, store.playerStories(PLAYER, 5).join().size());
+        assertEquals(1, store.accountStories(PLAYER, 5).join().size());
+        assertTrue(store.accountStories(new Account("clan", PLAYER_UUID), 5).join().isEmpty());
         assertTrue(store.isRemote());
         assertTrue(requests.contains("GET /api/mcstory/stories?limit=5"), requests.toString());
-        assertTrue(requests.contains("GET /api/mcstory/players/" + PLAYER + "/stories?limit=5"), requests.toString());
+        assertTrue(requests.contains("GET /api/mcstory/accounts/player/" + PLAYER_UUID + "/stories?limit=5"),
+            requests.toString());
     }
 
     @Test
@@ -141,23 +145,26 @@ class CentralStoryStoreTest {
             reply(exchange, 200, "{\"stories\":" + stories + "}");
         } else if (method.equals("GET") && path.endsWith("/stories")) {
             reply(exchange, 200, "{\"stories\":" + stories.stream()
-                .filter(s -> parts[4].equals(s.get("player_uuid").getAsString())).toList() + "}");
-        } else if (method.equals("PUT") && parts.length == 7) {
-            String id = parts[4] + "/" + parts[6];
+                .filter(s -> !s.get("account_type").isJsonNull() && parts[4].equals(s.get("account_type").getAsString())
+                    && parts[5].equals(s.get("account_uuid").getAsString())).toList() + "}");
+        } else if (method.equals("PUT") && parts.length == 8) {
+            String id = parts[4] + "/" + parts[5] + "/" + parts[7];
             JsonObject held = achievements.get(id);
             if (held != null) {
                 reply(exchange, 200, "{\"awarded\":false,\"achievement\":" + held + "}");
                 return;
             }
             JsonObject achievement = JsonParser.parseString(body).getAsJsonObject();
-            achievement.addProperty("player_uuid", parts[4]);
-            achievement.addProperty("achievement_key", parts[6]);
+            achievement.addProperty("account_type", parts[4]);
+            achievement.addProperty("account_uuid", parts[5]);
+            achievement.addProperty("achievement_key", parts[7]);
             achievement.addProperty("awarded_at", AT);
             achievements.put(id, achievement);
             reply(exchange, 201, "{\"awarded\":true,\"achievement\":" + achievement + "}");
         } else if (method.equals("GET") && path.endsWith("/achievements")) {
             reply(exchange, 200, "{\"achievements\":" + achievements.values().stream()
-                .filter(a -> parts[4].equals(a.get("player_uuid").getAsString())).toList() + "}");
+                .filter(a -> parts[4].equals(a.get("account_type").getAsString())
+                    && parts[5].equals(a.get("account_uuid").getAsString())).toList() + "}");
         } else {
             reply(exchange, 404, "{}");
         }

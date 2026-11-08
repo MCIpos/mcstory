@@ -11,13 +11,13 @@ import java.util.UUID;
  *                   whether it is stored locally or on the central server.
  * @param title      A short title, at most {@value #TITLE_MAX} characters.
  * @param content    The lore itself, at most {@value #CONTENT_MAX} characters.
- * @param playerUuid The player the story is about, or null for a story about the
- *                   server or the world.
+ * @param account    The account the story is about, such as a player or a clan, or
+ *                   null for a story about the server or the world.
  * @param source     Where the raw data came from, such as {@code minecraft} or a
  *                   plugin name, at most {@value #SOURCE_MAX} characters.
  * @param createdAt  When the story was archived.
  */
-public record Story(UUID id, String title, String content, UUID playerUuid, String source, Instant createdAt) {
+public record Story(UUID id, String title, String content, Account account, String source, Instant createdAt) {
 
     /**
      * The longest title allowed.
@@ -52,11 +52,11 @@ public record Story(UUID id, String title, String content, UUID playerUuid, Stri
      *
      * @param title      The title.
      * @param content    The lore.
-     * @param playerUuid The player it is about, or null.
+     * @param account    The account it is about, or null.
      * @param source     Where the raw data came from.
      * @return The story.
      */
-    public static Story create(String title, String content, UUID playerUuid, String source) {
-        return new Story(UUID.randomUUID(), title, content, playerUuid, source, Instant.now());
+    public static Story create(String title, String content, Account account, String source) {
+        return new Story(UUID.randomUUID(), title, content, account, source, Instant.now());
     }
 }

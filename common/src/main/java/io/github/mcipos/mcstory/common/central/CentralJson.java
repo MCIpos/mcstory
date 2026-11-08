@@ -2,6 +2,7 @@ package io.github.mcipos.mcstory.common.central;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.Story;
 
@@ -34,13 +35,15 @@ final class CentralJson {
         body.addProperty("id", story.id().toString());
         body.addProperty("title", story.title());
         body.addProperty("content", story.content());
-        body.addProperty("player_uuid", story.playerUuid() == null ? null : story.playerUuid().toString());
+        Account account = story.account();
+        body.addProperty("account_type", account == null ? null : account.type());
+        body.addProperty("account_uuid", account == null ? null : account.uuid().toString());
         body.addProperty("source", story.source());
         return body;
     }
 
     /**
-     * Writes an achievement's body for {@code PUT /players/:uuid/achievements/:key}.
+     * Writes an achievement's body for {@code PUT /accounts/:type/:uuid/achievements/:key}.
      *
      * @param achievement The achievement.
      * @return The body.
@@ -60,10 +63,12 @@ final class CentralJson {
      * @return The story.
      */
     static Story story(JsonObject o) {
-        JsonElement player = o.get("player_uuid");
+        JsonElement type = o.get("account_type");
+        JsonElement uuid = o.get("account_uuid");
+        Account account = type == null || type.isJsonNull() || uuid == null || uuid.isJsonNull() ? null
+            : new Account(type.getAsString(), UUID.fromString(uuid.getAsString()));
         return new Story(UUID.fromString(o.get("id").getAsString()), o.get("title").getAsString(),
-            o.get("content").getAsString(),
-            player == null || player.isJsonNull() ? null : UUID.fromString(player.getAsString()),
+            o.get("content").getAsString(), account,
             o.get("source").getAsString(), Instant.parse(o.get("created_at").getAsString()));
     }
 
@@ -74,7 +79,8 @@ final class CentralJson {
      * @return The achievement.
      */
     static Achievement achievement(JsonObject o) {
-        return new Achievement(UUID.fromString(o.get("player_uuid").getAsString()),
+        return new Achievement(new Account(o.get("account_type").getAsString(),
+                UUID.fromString(o.get("account_uuid").getAsString())),
             o.get("achievement_key").getAsString(), o.get("title").getAsString(), o.get("description").getAsString(),
             o.get("source").getAsString(), Instant.parse(o.get("awarded_at").getAsString()));
     }

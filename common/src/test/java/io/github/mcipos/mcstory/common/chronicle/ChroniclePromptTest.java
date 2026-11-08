@@ -1,5 +1,6 @@
 package io.github.mcipos.mcstory.common.chronicle;
 
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
 import org.junit.jupiter.api.Test;
 
@@ -15,12 +16,13 @@ class ChroniclePromptTest {
     void listsEveryEventWithItsPlayer() {
         UUID steve = UUID.fromString("11111111-2222-3333-4444-555555555555");
         String prompt = ChroniclePrompt.build(List.of(
-            new StoryEvent("minecraft", "death", steve, "Steve", "Steve fell\nfrom a cliff", Instant.EPOCH),
+            new StoryEvent("minecraft", "death", Account.player(steve), "Steve", "Steve fell\nfrom a cliff", Instant.EPOCH),
             new StoryEvent("MyPlugin", "boss", null, null, "The Wither King woke", Instant.EPOCH)));
 
         assertTrue(prompt.contains("mcstory_record_story"));
         assertTrue(prompt.contains("Events (2)"));
-        assertTrue(prompt.contains("[minecraft/death] player Steve (" + steve + "): Steve fell from a cliff"));
+        assertTrue(prompt.contains("[minecraft/death] Steve (account_type player, account_uuid " + steve
+            + "): Steve fell from a cliff"));
         assertTrue(prompt.contains("[MyPlugin/boss]: The Wither King woke"));
     }
 }

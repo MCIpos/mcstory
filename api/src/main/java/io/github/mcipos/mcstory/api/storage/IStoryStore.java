@@ -1,11 +1,11 @@
 package io.github.mcipos.mcstory.api.storage;
 
+import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -42,13 +42,13 @@ public interface IStoryStore {
     CompletableFuture<List<Story>> recentStories(int limit);
 
     /**
-     * Reads the newest stories about one player.
+     * Reads the newest stories about one account.
      *
-     * @param playerUuid The player.
-     * @param limit      The most to return, at least 1.
+     * @param account The account.
+     * @param limit   The most to return, at least 1.
      * @return A future holding the stories, newest first.
      */
-    CompletableFuture<List<Story>> playerStories(UUID playerUuid, int limit);
+    CompletableFuture<List<Story>> accountStories(Account account, int limit);
 
     /**
      * Awards an achievement once; a repeat keeps the first award.
@@ -59,12 +59,12 @@ public interface IStoryStore {
     CompletableFuture<AwardResult> award(Achievement achievement);
 
     /**
-     * Reads one player's achievements.
+     * Reads one account's achievements.
      *
-     * @param playerUuid The player.
+     * @param account The account.
      * @return A future holding the achievements, oldest first.
      */
-    CompletableFuture<List<Achievement>> achievements(UUID playerUuid);
+    CompletableFuture<List<Achievement>> achievements(Account account);
 
     /**
      * Reports whether the archive lives off this server.

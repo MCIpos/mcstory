@@ -2,7 +2,6 @@ package io.github.mcipos.mcstory.api.model;
 
 import java.time.Instant;
 import java.util.Objects;
-import java.util.UUID;
 
 /**
  * One piece of raw data a story can be written from: something that happened
@@ -10,12 +9,13 @@ import java.util.UUID;
  *
  * @param source     Who reported it, such as {@code minecraft} or a plugin name.
  * @param type       What kind of thing happened, such as {@code advancement} or {@code death}.
- * @param playerUuid The player involved, or null when none is.
- * @param playerName That player's name, or null when none is.
+ * @param account    The account involved, such as a player or a clan, or null when
+ *                   none is.
+ * @param name       That account's display name, such as the player's name, or null.
  * @param details    What happened, in plain words, at most {@value #DETAILS_MAX} characters.
  * @param occurredAt When it happened.
  */
-public record StoryEvent(String source, String type, UUID playerUuid, String playerName, String details,
+public record StoryEvent(String source, String type, Account account, String name, String details,
                          Instant occurredAt) {
 
     /**
@@ -38,7 +38,7 @@ public record StoryEvent(String source, String type, UUID playerUuid, String pla
         source = Text.required(source, "source", Story.SOURCE_MAX);
         type = Text.required(type, "type", TYPE_MAX);
         details = Text.required(details, "details", DETAILS_MAX);
-        playerName = (playerName == null || playerName.isBlank()) ? null : playerName.trim();
+        name = (name == null || name.isBlank()) ? null : name.trim();
     }
 
     /**
@@ -46,12 +46,12 @@ public record StoryEvent(String source, String type, UUID playerUuid, String pla
      *
      * @param source     Who reports it.
      * @param type       What kind of thing happened.
-     * @param playerUuid The player involved, or null.
-     * @param playerName That player's name, or null.
+     * @param account    The account involved, or null.
+     * @param name       That account's display name, or null.
      * @param details    What happened.
      * @return The event.
      */
-    public static StoryEvent now(String source, String type, UUID playerUuid, String playerName, String details) {
-        return new StoryEvent(source, type, playerUuid, playerName, details, Instant.now());
+    public static StoryEvent now(String source, String type, Account account, String name, String details) {
+        return new StoryEvent(source, type, account, name, details, Instant.now());
     }
 }
