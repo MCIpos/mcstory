@@ -1,0 +1,57 @@
+---
+name: prompt-stories
+description: Task record for MCStory 0.3.0 — /story create <prompt> and an MCAgents tool hand a prompt to MCStory's agent, which adds a new story or updates an existing one and saves it.
+---
+
+# Stories from a prompt
+
+**Status:** in progress
+
+## Goal
+
+Let an operator write lore on demand: `/story create <prompt>` (operator or a permission node)
+sends the prompt to MCStory's agent through MCAgents, and the agent either adds a new story or
+updates an existing one, saving it to the archive. Operators can do the same from MCAgentsChat
+through an AI tool.
+
+## Objective
+
+* `/story create <prompt>` runs only for holders of `mcipos.mcstory.command.create` (default
+  op), answers at once that the agent is writing, and reports the agent's one-line answer.
+* The agent runs as the server on `agents.model` / `agents.token` (the `global` convention),
+  with tools to read, record and update stories; whatever it saves lands in SQLite or on the
+  central server.
+* New tools `mcstory_get_story`, `mcstory_update_story` and `mcstory_create_story` are
+  registered with MCAgents; the writing ones are limited to the server, operators and holders
+  of `mcipos.mcstory.agent.write`.
+* `./gradlew build` passes; Publish and Release green on 0.3.0.
+
+## Decisions
+
+The owner was away and asked for the recommended option at every fork.
+
+* **Update in place.** An update keeps the story's id and the time it was first archived and
+  replaces its title, content, account and source. The central server needs
+  `GET`/`PUT /api/mcstory/stories/:id`, shipped in MCEngine/server-expressjs 0.5.0 first; an
+  older central server answers 404 and the update reports that it failed.
+* **New store calls.** `IStoryStore` gains `story(UUID)` and `updateStory(Story)`. Every
+  implementation lives in this repository, so they are abstract rather than defaulted.
+* **The chat tool runs the same writer.** `mcstory_create_story` takes the prompt and hands it
+  to the same writer as the command, so chat and command give the same result. The writer's own
+  agent is never handed `mcstory_create_story`, so it cannot call itself.
+* **Recent stories show their id** so the agent can pick the story to update.
+* **Version:** 0.2.2 → 0.3.0, a minor: new command, tools and store calls.
+
+## Tasks
+
+| # | Title | Branch |
+|---|---|---|
+| 1 | This record | `plan/prompt-stories` |
+| 2 | Read and update one story in both stores | `feat/story-edits` |
+| 3 | `mcstory_get_story` and `mcstory_update_story` tools | `feat/story-edit-tools` |
+| 4 | `/story create <prompt>`, the story writer and `mcstory_create_story` | `feat/story-create` |
+| 5 | Release 0.3.0 | `release/0.3.0` |
+
+## Log
+
+* **Task 1** — this record and its row in the memory index.
