@@ -63,6 +63,23 @@ public interface StoryToolPort {
     CompletableFuture<Boolean> saveStory(Story story);
 
     /**
+     * Reads one story.
+     *
+     * @param id The story's id.
+     * @return A future holding the story, or empty when none has the id.
+     */
+    CompletableFuture<Optional<Story>> story(UUID id);
+
+    /**
+     * Replaces a story's title, content, account and source, keeping its id
+     * and the time it was first archived.
+     *
+     * @param story The story with its new values.
+     * @return A future holding true when it was replaced, false when no story has its id.
+     */
+    CompletableFuture<Boolean> updateStory(Story story);
+
+    /**
      * Awards an achievement once.
      *
      * @param achievement The achievement.

@@ -49,7 +49,7 @@ public final class RecentStoriesTool implements PluginTool {
     @Override
     public String getDescription() {
         return "Read the newest stories in the server's story archive, newest first, to retell the server's "
-            + "history or to keep new lore consistent with it.";
+            + "history, to keep new lore consistent with it, or to find the id of a story to update.";
     }
 
     @Override
@@ -85,12 +85,23 @@ public final class RecentStoriesTool implements PluginTool {
         }
         StringBuilder out = new StringBuilder("The newest stories:");
         for (Story story : stories) {
-            out.append("\n\n## ").append(story.title())
-                .append("\n- Written: ").append(story.createdAt())
-                .append("\n- About: ").append(story.account() == null ? "the server" : story.account().toString())
-                .append("\n- Source: ").append(story.source())
-                .append('\n').append(story.content());
+            out.append("\n\n").append(describe(story));
         }
         return out.toString();
+    }
+
+    /**
+     * Formats one story for the AI, with the id it is updated by.
+     *
+     * @param story The story.
+     * @return The story as markdown.
+     */
+    static String describe(Story story) {
+        return "## " + story.title()
+            + "\n- Id: " + story.id()
+            + "\n- Written: " + story.createdAt()
+            + "\n- About: " + (story.account() == null ? "the server" : story.account().toString())
+            + "\n- Source: " + story.source()
+            + '\n' + story.content();
     }
 }

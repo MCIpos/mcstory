@@ -11,8 +11,10 @@ Every tool is filed under the MCAgents category `mcstory`.
 | Tool | Arguments | Who may call it |
 |---|---|---|
 | `mcstory_record_story` | `title`, `content`, optional `player` (exact name or UUID) or `account_type` + `account_uuid`, optional `source` | The server, operators, and holders of `mcipos.mcstory.agent.write` |
+| `mcstory_update_story` | `story_id`, then only what changes: `title`, `content`, `player` or `account_type` + `account_uuid` to move it to an owner, `about_world: true` to make it about the world, `source`; the story keeps its id and the time it was first archived | The server, operators, and holders of `mcipos.mcstory.agent.write` |
 | `mcstory_award_achievement` | `player` or `account_type` + `account_uuid`, `title`, `description`, optional `key` (snake_case; defaults to the title), optional `source` | The server, operators, and holders of `mcipos.mcstory.agent.write` |
-| `mcstory_get_recent_stories` | optional `limit` (1 to 20, default 5) | Anyone: the archive is the server's public history |
+| `mcstory_get_recent_stories` | optional `limit` (1 to 20, default 5) | Anyone: the archive is the server's public history. Each story shows its id, which the update tool takes |
+| `mcstory_get_story` | `story_id` | Anyone: one story in full |
 | `mcstory_get_my_achievements` | none | An online player, for their own achievements only |
 
 The write check follows the MCAgents rule: the caller is the server, or an online player
