@@ -17,10 +17,27 @@ libraries:
   - com.google.code.gson:gson:2.13.1
 
 permissions:
+  mcipos.mcstory.tool.*:
+    description: Every MCStory AI tool every player may use. MCAgents only offers a player the tools they are OP for or hold the node of.
+    default: true
+    children:
+      mcipos.mcstory.tool.mcstory_get_recent_stories: true
+      mcipos.mcstory.tool.mcstory_get_story: true
+      mcipos.mcstory.tool.mcstory_get_my_achievements: true
+  mcipos.mcstory.tool.mcstory_get_recent_stories:
+    description: Let the AI read the recent stories.
+    default: true
+  mcipos.mcstory.tool.mcstory_get_story:
+    description: Let the AI read one story.
+    default: true
+  mcipos.mcstory.tool.mcstory_get_my_achievements:
+    description: Let the AI read your story achievements.
+    default: true
   mcipos.mcstory.*:
     description: Grants every MCStory command and the agent write tools
     default: op
     children:
+      mcipos.mcstory.tool.*: true
       mcipos.mcstory.command.use: true
       mcipos.mcstory.command.recent: true
       mcipos.mcstory.command.achievements: true

@@ -29,6 +29,12 @@ public final class StoryTools {
     public static final String DEFAULT_SOURCE = "mcstory";
 
     /**
+     * The node a player needs before an agent acting for them may write the
+     * archive; the write tools name it so MCAgents only offers them to holders.
+     */
+    public static final String WRITE_PERMISSION = "mcipos.mcstory.agent.write";
+
+    /**
      * The answer a caller gets when it may not write.
      */
     static final String WRITE_DENIED = "Error: Only the server, operators, or holders of "

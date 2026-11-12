@@ -12,6 +12,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Proves every node {@link Permissions} names is declared, and only those,
@@ -29,6 +30,11 @@ class PermissionsTest {
      */
     private static final String WILDCARD = "mcipos.mcstory.*";
 
+    /**
+     * The prefix of the AI tool nodes, which MCAgents reads and every player holds by default.
+     */
+    private static final String TOOL_PREFIX = "mcipos.mcstory.tool.";
+
     @Test
     void everyDescriptorDeclaresExactlyTheCheckedNodes() throws Exception {
         for (String platform : PLATFORMS) {
@@ -42,11 +48,19 @@ class PermissionsTest {
 
             Set<String> declared = new HashSet<>(permissions.getKeys(false));
             declared.remove(WILDCARD);
+            for (String node : declared) {
+                if (node.startsWith(TOOL_PREFIX)) {
+                    assertEquals("true", permissions.getString(node + "/default"), platform + " " + node);
+                }
+            }
+            declared.removeIf(node -> node.startsWith(TOOL_PREFIX));
             assertEquals(Set.copyOf(Permissions.ALL), declared, platform);
 
             ConfigurationSection children = permissions.getConfigurationSection(WILDCARD + "/children");
             assertNotNull(children, platform);
-            assertEquals(Set.copyOf(Permissions.ALL), children.getKeys(false), platform);
+            Set<String> childNodes = new HashSet<>(children.getKeys(false));
+            assertTrue(childNodes.remove(TOOL_PREFIX + "*"), platform);
+            assertEquals(Set.copyOf(Permissions.ALL), childNodes, platform);
         }
     }
 }
