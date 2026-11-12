@@ -2,6 +2,7 @@ package io.github.mcipos.mcstory.bukkit.bridge;
 
 import io.github.mcipos.mcstory.bukkit.AbstractMCStoryPlugin;
 import io.github.mcipos.mcstory.bukkit.chronicle.Chronicler;
+import io.github.mcipos.mcstory.bukkit.chronicle.StoryWriter;
 import io.github.mcipos.mcstory.bukkit.config.StoryConfig;
 import io.github.mcipos.mcstory.common.ArchiveService;
 import io.github.mcipos.mcstory.common.account.PlayerAccounts;
@@ -16,7 +17,8 @@ import java.util.List;
  *
  * <p>Safe degradation: without MCAgents one warning is logged, nothing is
  * registered, and the archive, the listeners and {@code /story} keep working;
- * events wait in the queue.</p>
+ * events wait in the queue and {@code /story create} answers that MCAgents is
+ * not available.</p>
  */
 public final class AgentIntegration {
 
@@ -36,16 +38,24 @@ public final class AgentIntegration {
     private final Chronicler chronicler;
 
     /**
+     * Writes stories on request.
+     */
+    private final StoryWriter writer;
+
+    /**
      * Creates the integration.
      *
      * @param bridge     The binding.
      * @param registered The tool names MCAgents accepted.
      * @param chronicler The chronicler, or null.
+     * @param writer     The story writer.
      */
-    private AgentIntegration(MCAgentsBridge bridge, List<String> registered, Chronicler chronicler) {
+    private AgentIntegration(MCAgentsBridge bridge, List<String> registered, Chronicler chronicler,
+                             StoryWriter writer) {
         this.bridge = bridge;
         this.registered = registered;
         this.chronicler = chronicler;
+        this.writer = writer;
     }
 
     /**
@@ -60,7 +70,10 @@ public final class AgentIntegration {
                                          PlayerAccounts accounts) {
         MCAgentsBridge bridge = new MCAgentsBridge(plugin.getLogger());
         BukkitStoryToolPort port = new BukkitStoryToolPort(plugin, archive.store(), accounts);
-        List<String> registered = bridge.bind() ? bridge.register(StoryTools.all(port)) : List.of();
+        StoryWriter writer = new StoryWriter(plugin.getLogger(), bridge, StoryTools.writer(port),
+            () -> new Chronicler.AgentTarget(plugin.getAgentsModel(), plugin.getAgentsToken()),
+            plugin::isStorageReady);
+        List<String> registered = bridge.bind() ? bridge.register(StoryTools.all(port, writer)) : List.of();
 
         StoryConfig.Chronicle settings = plugin.getStoryConfig().chronicle();
         Chronicler chronicler = null;
@@ -70,7 +83,17 @@ public final class AgentIntegration {
                 plugin::isStorageReady, settings.batchSize());
             chronicler.start(settings.intervalSeconds());
         }
-        return new AgentIntegration(bridge, registered, chronicler);
+        return new AgentIntegration(bridge, registered, chronicler, writer);
+    }
+
+    /**
+     * Gets the story writer behind {@code /story create} and
+     * {@code mcstory_create_story}.
+     *
+     * @return The writer.
+     */
+    public StoryWriter writer() {
+        return writer;
     }
 
     /**
@@ -93,6 +116,7 @@ public final class AgentIntegration {
             + ", tools registered: " + registered.size());
         lines.add("Chronicler: " + (chronicler == null ? "off"
             : chronicler.isRunning() ? "writing a batch" : "waiting"));
+        lines.add("Story requests: " + (writer.isRunning() ? "writing one" : "idle"));
         return lines;
     }
 }

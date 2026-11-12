@@ -12,6 +12,7 @@ Every tool is filed under the MCAgents category `mcstory`.
 |---|---|---|
 | `mcstory_record_story` | `title`, `content`, optional `player` (exact name or UUID) or `account_type` + `account_uuid`, optional `source` | The server, operators, and holders of `mcipos.mcstory.agent.write` |
 | `mcstory_update_story` | `story_id`, then only what changes: `title`, `content`, `player` or `account_type` + `account_uuid` to move it to an owner, `about_world: true` to make it about the world, `source`; the story keeps its id and the time it was first archived | The server, operators, and holders of `mcipos.mcstory.agent.write` |
+| `mcstory_create_story` | `prompt`: what the story should be | The server, operators, and holders of `mcipos.mcstory.agent.write`. Hands the prompt to the story writer below, the same one `/story create` runs |
 | `mcstory_award_achievement` | `player` or `account_type` + `account_uuid`, `title`, `description`, optional `key` (snake_case; defaults to the title), optional `source` | The server, operators, and holders of `mcipos.mcstory.agent.write` |
 | `mcstory_get_recent_stories` | optional `limit` (1 to 20, default 5) | Anyone: the archive is the server's public history. Each story shows its id, which the update tool takes |
 | `mcstory_get_story` | `story_id` | Anyone: one story in full |
@@ -44,6 +45,21 @@ at a time.
 If the agent call for a batch fails, for example on a passing OpenRouter error, the batch
 goes back to the head of the queue and is tried once more on the next interval. If it fails
 a second time it is dropped, logged, and counted in `/story status`.
+
+## Stories on request
+
+`/story create <prompt>` and `mcstory_create_story` hand a prompt to the story writer. It
+runs MCStory's own agent as the server, on the same model and key as the chronicler, with
+four tools: `mcstory_get_recent_stories`, `mcstory_get_story`, `mcstory_record_story` and
+`mcstory_update_story`. The agent reads the archive, decides whether the prompt asks for a
+new story or a change to one already there, and saves exactly one story; its one-line answer
+says which, with the title and id. It is never handed `mcstory_create_story`, so it cannot
+ask itself.
+
+One request runs at a time; another one meanwhile, or one made while MCAgents is missing, no
+model or key resolves, or storage is still connecting, is refused with the reason rather than
+queued. With `database.type: central`, updating a story needs server-expressjs 0.5.0 or
+later.
 
 ## Known limit
 

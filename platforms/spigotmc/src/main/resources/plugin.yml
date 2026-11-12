@@ -3,7 +3,7 @@ version: ${version}
 main: io.github.mcipos.mcstory.spigotmc.MCStoryPlugin
 commands:
   story:
-    description: Read the server's stories and achievements
+    description: Read the server's stories and achievements, or have the agent write one
     usage: /story <subcommand>
 api-version: '1.20'
 softdepend:
@@ -24,6 +24,7 @@ permissions:
       mcipos.mcstory.command.recent: true
       mcipos.mcstory.command.achievements: true
       mcipos.mcstory.command.achievements.others: true
+      mcipos.mcstory.command.create: true
       mcipos.mcstory.command.status: true
       mcipos.mcstory.agent.write: true
 
@@ -41,6 +42,10 @@ permissions:
 
   mcipos.mcstory.command.achievements.others:
     description: Read another player's achievements with /story achievements <player>
+    default: op
+
+  mcipos.mcstory.command.create:
+    description: Have MCStory's agent add or update a story with /story create <prompt>
     default: op
 
   mcipos.mcstory.command.status:

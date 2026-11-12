@@ -58,12 +58,26 @@ public final class StoryTools {
     /**
      * Builds every tool, for registration with MCAgents.
      *
-     * @param port The server port.
+     * @param port   The server port.
+     * @param writer The story writer behind {@code mcstory_create_story}.
      * @return The tools.
      */
-    public static List<PluginTool> all(StoryToolPort port) {
-        return List.of(new RecordStoryTool(port), new UpdateStoryTool(port), new AwardAchievementTool(port),
-            new RecentStoriesTool(port), new GetStoryTool(port), new MyAchievementsTool(port));
+    public static List<PluginTool> all(StoryToolPort port, StoryWriterPort writer) {
+        return List.of(new RecordStoryTool(port), new UpdateStoryTool(port), new CreateStoryTool(port, writer),
+            new AwardAchievementTool(port), new RecentStoriesTool(port), new GetStoryTool(port),
+            new MyAchievementsTool(port));
+    }
+
+    /**
+     * Builds the tools MCStory's own agent writes a requested story with. It
+     * never gets {@code mcstory_create_story}, so it cannot ask itself.
+     *
+     * @param port The server port.
+     * @return The story writers and readers.
+     */
+    public static List<PluginTool> writer(StoryToolPort port) {
+        return List.of(new RecordStoryTool(port), new UpdateStoryTool(port), new RecentStoriesTool(port),
+            new GetStoryTool(port));
     }
 
     /**

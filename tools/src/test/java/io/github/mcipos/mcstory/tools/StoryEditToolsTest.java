@@ -83,4 +83,29 @@ class StoryEditToolsTest {
         port.steveMayWrite = true;
         assertTrue(new UpdateStoryTool(port).execute(args, STEVE).join().startsWith("Updated"));
     }
+
+    @Test
+    void createStoryHandsThePromptToTheWriterForWritersOnly() {
+        java.util.List<String> asked = new java.util.ArrayList<>();
+        CreateStoryTool tool = new CreateStoryTool(port, request -> {
+            asked.add(request);
+            return java.util.concurrent.CompletableFuture.completedFuture("Added \"Dawn\".");
+        });
+
+        assertEquals(StoryTools.WRITE_DENIED, tool.execute(Map.of("prompt", "dawn"), STEVE).join());
+        assertTrue(tool.execute(Map.of("prompt", " "), SERVER).join().startsWith("Error: 'prompt'"));
+        assertEquals("Added \"Dawn\".", tool.execute(Map.of("prompt", "Tell of the first dawn"), SERVER).join());
+        assertEquals(java.util.List.of("Tell of the first dawn"), asked);
+
+        CreateStoryTool failing = new CreateStoryTool(port, request -> java.util.concurrent.CompletableFuture
+            .failedFuture(new IllegalStateException("MCAgents is not available.")));
+        assertEquals("Error: The story could not be written: MCAgents is not available.",
+            failing.execute(Map.of("prompt", "x"), SERVER).join());
+    }
+
+    @Test
+    void theWriterAgentCannotAskItself() {
+        assertTrue(StoryTools.writer(port).stream().noneMatch(t -> t.getName().equals(CreateStoryTool.NAME)));
+        assertTrue(StoryTools.writer(port).stream().anyMatch(t -> t.getName().equals(UpdateStoryTool.NAME)));
+    }
 }

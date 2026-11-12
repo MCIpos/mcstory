@@ -17,6 +17,7 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Shared bootstrap for every platform plugin entry point.
@@ -106,7 +107,7 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
         // identity when it is installed, to the player otherwise.
         accounts = AccountBinding.bind(this);
         ListenerRegistrar.registerListeners(this, archive, accounts, config.capture());
-        ListenerRegistrar.registerCommand(this, archive, accounts, this::statusLines);
+        ListenerRegistrar.registerCommand(this, archive, accounts, this::statusLines, this::writeStory);
         storage.start(store, StoryStores.normalize(config.databaseType()));
 
         // Optional: expose the story tools to MCAgents and run the chronicler
@@ -189,6 +190,21 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
      */
     public String getAgentsToken() {
         return getAgentsSettings().resolveToken(new MCAgentsGlobal());
+    }
+
+    /**
+     * Asks MCStory's agent for a story, for {@code /story create <prompt>}.
+     *
+     * @param request What the story should be.
+     * @return A future holding the agent's answer, failing with a message fit to
+     *         show when the agent cannot run.
+     */
+    public CompletableFuture<String> writeStory(String request) {
+        AgentIntegration integration = agentIntegration;
+        if (integration == null) {
+            return CompletableFuture.failedFuture(new IllegalStateException("MCStory is not running."));
+        }
+        return integration.writer().write(request);
     }
 
     /**

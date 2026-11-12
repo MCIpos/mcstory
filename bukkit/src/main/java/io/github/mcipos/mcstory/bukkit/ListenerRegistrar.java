@@ -7,6 +7,7 @@ import io.github.mcipos.mcstory.bukkit.listeners.DeathListener;
 import io.github.mcipos.mcstory.bukkit.listeners.FirstJoinListener;
 import io.github.mcipos.mcstory.common.ArchiveService;
 import io.github.mcipos.mcstory.common.account.PlayerAccounts;
+import io.github.mcipos.mcstory.tools.StoryWriterPort;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -56,13 +57,13 @@ final class ListenerRegistrar {
      * @param status   The {@code /story status} lines.
      */
     static void registerCommand(JavaPlugin plugin, ArchiveService archive, PlayerAccounts accounts,
-                                Supplier<List<String>> status) {
+                                Supplier<List<String>> status, StoryWriterPort writer) {
         PluginCommand command = plugin.getCommand("story");
         if (command == null) {
             plugin.getLogger().warning("The story command is missing from plugin.yml.");
             return;
         }
-        StoryCommand executor = new StoryCommand(archive, accounts, status);
+        StoryCommand executor = new StoryCommand(archive, accounts, status, writer);
         command.setExecutor(executor);
         command.setTabCompleter(executor);
     }

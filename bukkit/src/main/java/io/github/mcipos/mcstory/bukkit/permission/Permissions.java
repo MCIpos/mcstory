@@ -29,6 +29,11 @@ public final class Permissions {
     public static final String COMMAND_ACHIEVEMENTS_OTHERS = "mcipos.mcstory.command.achievements.others";
 
     /**
+     * {@code /story create <prompt>}: have MCStory's agent add or update a story.
+     */
+    public static final String COMMAND_CREATE = "mcipos.mcstory.command.create";
+
+    /**
      * {@code /story status}: storage, queue and agent state.
      */
     public static final String COMMAND_STATUS = "mcipos.mcstory.command.status";
@@ -42,7 +47,7 @@ public final class Permissions {
      * Every node above, for the descriptor test.
      */
     public static final List<String> ALL = List.of(COMMAND_USE, COMMAND_RECENT, COMMAND_ACHIEVEMENTS,
-        COMMAND_ACHIEVEMENTS_OTHERS, COMMAND_STATUS, AGENT_WRITE);
+        COMMAND_ACHIEVEMENTS_OTHERS, COMMAND_CREATE, COMMAND_STATUS, AGENT_WRITE);
 
     /**
      * Prevents instantiation: this class holds constants only.
