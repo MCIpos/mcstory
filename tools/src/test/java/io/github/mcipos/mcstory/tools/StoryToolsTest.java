@@ -28,7 +28,7 @@ class StoryToolsTest {
     @Test
     void namesAreUniqueSnakeCaseAndFiledUnderMcstory() {
         Set<String> names = new HashSet<>();
-        for (PluginTool tool : StoryTools.all(port)) {
+        for (PluginTool tool : StoryTools.all(port, request -> null)) {
             assertTrue(tool.getName().matches("^mcstory_[a-z_]+$"), tool.getName());
             assertTrue(names.add(tool.getName()), tool.getName());
             assertEquals(StoryTools.CATEGORIES, tool.getCategories());
