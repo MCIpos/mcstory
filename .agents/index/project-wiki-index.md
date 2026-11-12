@@ -27,3 +27,4 @@ description: Index of the human wiki — the pages a contributor or operator rea
 | [`../../wiki/logs/0/2/0/CHANGELOG.md`](../../wiki/logs/0/2/0/CHANGELOG.md) | Release notes for 0.2.0: account keys, optional MCIdentity, the CODE_PERF clean-up. |
 | [`../../wiki/logs/0/2/1/CHANGELOG.md`](../../wiki/logs/0/2/1/CHANGELOG.md) | Release notes for 0.2.1: achievement keys built without a backtracking regex. |
 | [`../../wiki/logs/0/2/2/CHANGELOG.md`](../../wiki/logs/0/2/2/CHANGELOG.md) | Release notes for 0.2.2: the build applies the shared Gradle convention plugin and publishes `tools`. |
+| [`../../wiki/logs/0/3/0/CHANGELOG.md`](../../wiki/logs/0/3/0/CHANGELOG.md) | Release notes for 0.3.0: `/story create <prompt>` and the tools that let MCStory's agent add or update a story. |
