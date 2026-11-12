@@ -13,6 +13,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -65,6 +66,37 @@ public final class SqliteStoryStore implements IStoryStore {
                 insert.setString(6, story.source());
                 insert.setLong(7, story.createdAt().toEpochMilli());
                 return insert.executeUpdate() == 1;
+            }
+        });
+    }
+
+    @Override
+    public CompletableFuture<Optional<Story>> story(UUID id) {
+        return worker.run(c -> {
+            try (PreparedStatement select = c.prepareStatement("SELECT " + StoryRows.STORY_COLUMNS
+                + " FROM mcstory_stories WHERE id = ?")) {
+                select.setString(1, id.toString());
+                try (ResultSet rows = select.executeQuery()) {
+                    return rows.next() ? Optional.of(StoryRows.story(rows)) : Optional.<Story>empty();
+                }
+            }
+        }).exceptionally(ex -> {
+            LOGGER.log(Level.WARNING, "Could not read a story", ex);
+            return Optional.empty();
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> updateStory(Story story) {
+        return worker.run(c -> {
+            try (PreparedStatement update = c.prepareStatement("UPDATE mcstory_stories SET title = ?, content = ?, "
+                + "account_type = ?, account_uuid = ?, source = ? WHERE id = ?")) {
+                update.setString(1, story.title());
+                update.setString(2, story.content());
+                StoryRows.bindAccount(update, 3, story.account());
+                update.setString(5, story.source());
+                update.setString(6, story.id().toString());
+                return update.executeUpdate() == 1;
             }
         });
     }

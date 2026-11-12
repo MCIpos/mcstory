@@ -6,6 +6,8 @@ import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -14,7 +16,7 @@ import java.util.concurrent.CompletableFuture;
  *
  * <p>Failure semantics: {@link #initialize()} and the writes complete
  * exceptionally so the caller can react; reads resolve to an empty list on
- * failure, after logging.</p>
+ * failure, after logging, and {@link #story(UUID)} to empty.</p>
  */
 public interface IStoryStore {
 
@@ -32,6 +34,24 @@ public interface IStoryStore {
      * @return A future holding true when it was stored, false when its id was already taken.
      */
     CompletableFuture<Boolean> saveStory(Story story);
+
+    /**
+     * Reads one story.
+     *
+     * @param id The story's id.
+     * @return A future holding the story, or empty when none has the id or the read failed.
+     */
+    CompletableFuture<Optional<Story>> story(UUID id);
+
+    /**
+     * Replaces a story's title, content, account and source. Its id and the
+     * time it was first archived are kept; a story that is not archived is
+     * never created.
+     *
+     * @param story The story with its new values and the id of the one to replace.
+     * @return A future holding true when it was replaced, false when no story has its id.
+     */
+    CompletableFuture<Boolean> updateStory(Story story);
 
     /**
      * Reads the newest stories.

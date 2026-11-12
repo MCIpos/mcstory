@@ -84,6 +84,26 @@ class CentralStoryStoreTest {
     }
 
     @Test
+    void readsOneStoryAndUpdatesItInPlace() {
+        Story original = Story.create("The Gate", "Steve went in.", PLAYER, "minecraft");
+        assertTrue(store.saveStory(original).join());
+        Story held = store.story(original.id()).join().orElseThrow();
+        assertEquals(original.title(), held.title());
+
+        Story edited = new Story(original.id(), "The Return", "Steve came back.", null, "mcstory", Instant.now());
+        assertTrue(store.updateStory(edited).join());
+        Story updated = store.story(original.id()).join().orElseThrow();
+        assertEquals("The Return", updated.title());
+        assertEquals(null, updated.account());
+        assertEquals(Instant.parse(AT), updated.createdAt());
+        assertTrue(requests.contains("PUT /api/mcstory/stories/" + original.id()), requests.toString());
+
+        Story missing = Story.create("Ghost", "Never was.", null, "mcstory");
+        assertFalse(store.updateStory(missing).join());
+        assertTrue(store.story(missing.id()).join().isEmpty());
+    }
+
+    @Test
     void awardsOnceAndListsAchievements() {
         Achievement first = new Achievement(PLAYER, "gatebreaker", "Gatebreaker", "Came back.", "minecraft",
             Instant.now());
@@ -141,6 +161,18 @@ class CentralStoryStoreTest {
             story.addProperty("created_at", AT);
             stories.add(0, story);
             reply(exchange, 201, "{\"story\":" + story + "}");
+        } else if (parts.length == 5 && parts[3].equals("stories")) {
+            JsonObject held = stories.stream().filter(x -> x.get("id").getAsString().equals(parts[4]))
+                .findFirst().orElse(null);
+            if (held == null) {
+                reply(exchange, 404, "{\"error\":{\"code\":\"story_not_found\"}}");
+                return;
+            }
+            if (method.equals("PUT")) {
+                JsonObject edit = JsonParser.parseString(body).getAsJsonObject();
+                edit.keySet().forEach(key -> held.add(key, edit.get(key)));
+            }
+            reply(exchange, 200, "{\"story\":" + held + "}");
         } else if (method.equals("GET") && path.equals("/api/mcstory/stories")) {
             reply(exchange, 200, "{\"stories\":" + stories + "}");
         } else if (method.equals("GET") && path.endsWith("/stories")) {

@@ -55,3 +55,4 @@ The owner was away and asked for the recommended option at every fork.
 ## Log
 
 * **Task 1** — this record and its row in the memory index.
+* **Task 2** — `IStoryStore` gains `story(UUID)` and `updateStory(Story)`. SQLite reads by id and updates title, content, account and source in one prepared `UPDATE`, keeping `created_at`; the central store calls `GET`/`PUT /api/mcstory/stories/{id}` (server-expressjs 0.5.0), `404` answering empty or false. A test per store covers reading, updating, moving a story to the world and a missing id. `storage.md` lists the two calls.

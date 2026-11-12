@@ -12,9 +12,11 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -55,6 +57,30 @@ class SqliteStoryStoreTest {
         assertTrue(store.accountStories(Account.player(UUID.randomUUID()), 10).join().isEmpty());
         // The same UUID under another type is another account.
         assertTrue(store.accountStories(CLAN, 10).join().isEmpty());
+    }
+
+    @Test
+    void readsOneStoryAndUpdatesItInPlace() {
+        Story original = new Story(UUID.randomUUID(), "Gate", "Steve went in.", PLAYER, "minecraft",
+            Instant.ofEpochMilli(2_000));
+        assertTrue(store.saveStory(original).join());
+        assertEquals(Optional.of(original), store.story(original.id()).join());
+
+        Story edited = new Story(original.id(), "The Return", "Steve came back.", CLAN, "mcstory", Instant.now());
+        assertTrue(store.updateStory(edited).join());
+        Story held = store.story(original.id()).join().orElseThrow();
+        assertEquals("The Return", held.title());
+        assertEquals(CLAN, held.account());
+        assertEquals(original.createdAt(), held.createdAt());
+
+        Story world = new Story(original.id(), "The Return", "Steve came back.", null, "mcstory", Instant.now());
+        assertTrue(store.updateStory(world).join());
+        assertNull(store.story(original.id()).join().orElseThrow().account());
+
+        Story missing = Story.create("Ghost", "Never was.", null, "mcstory");
+        assertFalse(store.updateStory(missing).join());
+        assertTrue(store.story(missing.id()).join().isEmpty());
+        assertEquals(1, store.recentStories(10).join().size());
     }
 
     @Test
