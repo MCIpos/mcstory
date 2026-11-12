@@ -5,9 +5,9 @@ description: Task record for giving every MCStory AI tool a permission node that
 
 # Tool permissions
 
-**Status:** in progress
+**Status:** done
 
-*Opened on project version 0.3.0.*
+*Opened on project version 0.3.0; closed on 0.4.0.*
 
 ## Goal
 
@@ -47,9 +47,9 @@ again when a tool runs; this plugin names the node of each of its tools.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Record the plan | `plan/tool-permissions` | |
-| 2 | Name a permission node for every tool | `feat/tool-permissions` | |
-| 3 | Release 0.4.0 | `release/0.4.0` | |
+| 1 | Record the plan | `plan/tool-permissions` | #28 |
+| 2 | Name a permission node for every tool | `feat/tool-permissions` | #29 |
+| 3 | Release 0.4.0 | `release/0.4.0` | #30 |
 
 ## Progress
 
@@ -65,3 +65,7 @@ Record opened. Nothing built yet.
 * All four `plugin.yml` declare the nodes in the table above.
 * `wiki/information/ai-tools.md` documents the nodes.
 * `PermissionsTest` now expects the tool nodes (`default: true`) and `mcipos.mcstory.tool.*` under the wildcard.
+
+### Task 3 — release/0.4.0
+
+`project-version` 0.4.0, `wiki/logs/0/4/0/CHANGELOG.md`, record closed.
