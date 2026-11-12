@@ -22,8 +22,8 @@ table is rebuilt with the account key. Nothing is lost and the move runs only on
 ## The central server
 
 With `database.type: central`, the archive lives on an
-[MCEngine/server-expressjs](https://github.com/MCEngine/server-expressjs) deployment, 0.3.0
-or later, instead of a local file, so every game server on the network writes into and
+[MCEngine/server-expressjs](https://github.com/MCEngine/server-expressjs) deployment, 0.5.0
+or later (0.3.0 serves everything but reading and updating one story), instead of a local file, so every game server on the network writes into and
 reads from one archive. MCStory checks the server's `/health` on enable and retries every
 ten seconds until it answers; the chronicler waits until it has. The calls, all with
 `Authorization: Bearer {central_server.token}`:
@@ -32,6 +32,8 @@ ten seconds until it answers; the chronicler waits until it has. The calls, all 
 |---|---|---|
 | `POST` | `/api/mcstory/stories` | Archiving a story (`account_type` and `account_uuid` together, or neither); `409` when its id is already held |
 | `GET` | `/api/mcstory/stories?limit=` | The newest stories |
+| `GET` | `/api/mcstory/stories/{id}` | Reading one story, for the agent to update it |
+| `PUT` | `/api/mcstory/stories/{id}` | Updating a story in place, keeping its id and `created_at`; `404` when no story has the id |
 | `GET` | `/api/mcstory/accounts/{type}/{uuid}/stories?limit=` | One account's stories |
 | `PUT` | `/api/mcstory/accounts/{type}/{uuid}/achievements/{key}` | Awarding an achievement once |
 | `GET` | `/api/mcstory/accounts/{type}/{uuid}/achievements` | One account's achievements |

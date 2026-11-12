@@ -31,8 +31,20 @@ final class CentralJson {
      * @return The body.
      */
     static JsonObject storyBody(Story story) {
-        JsonObject body = new JsonObject();
+        JsonObject body = storyEditBody(story);
         body.addProperty("id", story.id().toString());
+        return body;
+    }
+
+    /**
+     * Writes a story's body for {@code PUT /stories/:id}: everything but the
+     * id, which is in the path, and the archive time, which the server keeps.
+     *
+     * @param story The story.
+     * @return The body.
+     */
+    static JsonObject storyEditBody(Story story) {
+        JsonObject body = new JsonObject();
         body.addProperty("title", story.title());
         body.addProperty("content", story.content());
         Account account = story.account();

@@ -9,6 +9,8 @@ import io.github.mcipos.mcstory.api.model.Story;
 import io.github.mcipos.mcstory.api.storage.IStoryStore;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -21,9 +23,11 @@ import java.util.concurrent.CompletableFuture;
  * game thread is never blocked.</p>
  *
  * <p>Failure semantics match the local store: reads resolve to an empty list,
- * after logging; {@link #initialize()}, {@link #saveStory} and {@link #award}
- * complete exceptionally so the caller can react. A story whose id the server
- * already holds answers false rather than failing.</p>
+ * after logging; {@link #initialize()}, {@link #saveStory}, {@link #updateStory}
+ * and {@link #award} complete exceptionally so the caller can react. A story
+ * whose id the server already holds answers false rather than failing, and so
+ * does an update of a story it does not hold ({@code 404}, which is also what a
+ * server older than server-expressjs 0.5.0 answers).</p>
  */
 public final class CentralStoryStore implements IStoryStore {
 
@@ -70,6 +74,27 @@ public final class CentralStoryStore implements IStoryStore {
             throw new IllegalStateException("Failed to archive the story on the central server: status "
                 + response.statusCode());
         });
+    }
+
+    @Override
+    public CompletableFuture<Optional<Story>> story(UUID id) {
+        return http.read(PREFIX + "/stories/" + id, Optional.empty(),
+            json -> Optional.of(CentralJson.story(json.getAsJsonObject().getAsJsonObject("story"))));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> updateStory(Story story) {
+        return http.send("PUT", PREFIX + "/stories/" + story.id(), CentralJson.storyEditBody(story))
+            .thenApply(response -> {
+                if (response.statusCode() == 200) {
+                    return true;
+                }
+                if (response.statusCode() == 404) {
+                    return false;
+                }
+                throw new IllegalStateException("Failed to update the story on the central server: status "
+                    + response.statusCode());
+            });
     }
 
     @Override
