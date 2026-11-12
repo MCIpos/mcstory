@@ -63,6 +63,17 @@ public final class AwardAchievementTool implements PluginTool {
         return StoryTools.CATEGORIES;
     }
 
+    /**
+     * Gates the tool on the node its own action already requires, so a player
+     * without it is never offered the tool.
+     *
+     * @return the node.
+     */
+    @Override
+    public String getPermission() {
+        return StoryTools.WRITE_PERMISSION;
+    }
+
     @Override
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
         return StoryTools.requireWrite(port, caller).thenCompose(denied -> {

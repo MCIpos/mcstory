@@ -65,3 +65,22 @@ later.
 
 MCAgents has no way to unregister a tool. After MCStory is reloaded on its own, the old
 tools answer with an error until MCAgents restarts.
+
+## Permissions
+
+Every tool has a permission node. MCAgents 6.9.0 and later only offer a player the
+tools they are OP for or hold the node of, so nobody spends tokens on a tool they cannot
+use, and they check the node again when the tool runs. The server caller is never
+restricted. Older MCAgents versions ignore the nodes.
+
+| Tool | Node | Default |
+|---|---|---|
+| `mcstory_get_recent_stories` | `mcipos.mcstory.tool.mcstory_get_recent_stories` | `true` |
+| `mcstory_get_story` | `mcipos.mcstory.tool.mcstory_get_story` | `true` |
+| `mcstory_get_my_achievements` | `mcipos.mcstory.tool.mcstory_get_my_achievements` | `true` |
+| `mcstory_create_story` | `mcipos.mcstory.agent.write` | `op` |
+| `mcstory_record_story` | `mcipos.mcstory.agent.write` | `op` |
+| `mcstory_update_story` | `mcipos.mcstory.agent.write` | `op` |
+| `mcstory_award_achievement` | `mcipos.mcstory.agent.write` | `op` |
+
+`mcipos.mcstory.tool.*` grants every tool with a `true` default; deny one node to hide that tool from a player.
