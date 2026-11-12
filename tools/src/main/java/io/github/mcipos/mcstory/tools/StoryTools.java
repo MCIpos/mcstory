@@ -1,7 +1,9 @@
 package io.github.mcipos.mcstory.tools;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -19,7 +21,7 @@ public final class StoryTools {
      * What the category holds, as shown to the AI.
      */
     public static final String CATEGORY_DESCRIPTION =
-        "The server's story archive: read and record lore about players and the world, and award achievements.";
+        "The server's story archive: read, record and update lore about players and the world, and award achievements.";
 
     /**
      * The source a story gets when the AI names none.
@@ -36,6 +38,11 @@ public final class StoryTools {
      * The answer a write gets when the store refused it.
      */
     static final String WRITE_FAILED = "Error: The story archive could not be written right now.";
+
+    /**
+     * The answer a tool gets when no story has the id it named.
+     */
+    static final String STORY_NOT_FOUND = "Error: No story in the archive has that id.";
 
     /**
      * The categories every tool is listed under.
@@ -55,8 +62,8 @@ public final class StoryTools {
      * @return The tools.
      */
     public static List<PluginTool> all(StoryToolPort port) {
-        return List.of(new RecordStoryTool(port), new AwardAchievementTool(port), new RecentStoriesTool(port),
-            new MyAchievementsTool(port));
+        return List.of(new RecordStoryTool(port), new UpdateStoryTool(port), new AwardAchievementTool(port),
+            new RecentStoriesTool(port), new GetStoryTool(port), new MyAchievementsTool(port));
     }
 
     /**
@@ -67,6 +74,20 @@ public final class StoryTools {
      */
     public static List<PluginTool> chronicler(StoryToolPort port) {
         return List.of(new RecordStoryTool(port), new AwardAchievementTool(port), new RecentStoriesTool(port));
+    }
+
+    /**
+     * Reads the {@code story_id} argument.
+     *
+     * @param arguments The arguments.
+     * @return The id, or empty when it is missing or not a UUID.
+     */
+    static Optional<UUID> storyId(Map<String, Object> arguments) {
+        try {
+            return Optional.of(UUID.fromString(Arguments.text(arguments, "story_id")));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
     }
 
     /**

@@ -55,6 +55,22 @@ final class FakePort implements StoryToolPort {
     }
 
     @Override
+    public CompletableFuture<Optional<Story>> story(UUID id) {
+        return CompletableFuture.completedFuture(stories.stream().filter(s -> s.id().equals(id)).findFirst());
+    }
+
+    @Override
+    public CompletableFuture<Boolean> updateStory(Story story) {
+        for (int i = 0; i < stories.size(); i++) {
+            if (stories.get(i).id().equals(story.id())) {
+                stories.set(i, story);
+                return CompletableFuture.completedFuture(true);
+            }
+        }
+        return CompletableFuture.completedFuture(false);
+    }
+
+    @Override
     public CompletableFuture<AwardResult> award(Achievement achievement) {
         String id = achievement.account() + "/" + achievement.key();
         Achievement held = achievements.putIfAbsent(id, achievement);

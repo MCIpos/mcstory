@@ -108,6 +108,16 @@ public final class BukkitStoryToolPort implements StoryToolPort {
     }
 
     @Override
+    public CompletableFuture<Optional<Story>> story(UUID id) {
+        return store.story(id);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> updateStory(Story story) {
+        return store.updateStory(story);
+    }
+
+    @Override
     public CompletableFuture<AwardResult> award(Achievement achievement) {
         return store.award(achievement);
     }
