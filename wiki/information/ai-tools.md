@@ -23,8 +23,7 @@ who is an operator, or failing that holds the node; anyone else is refused. A ca
 cannot be read is refused.
 
 A `player` argument names a player by exact name or UUID and resolves to that player's
-account, which is their MCIdentity identity when MCIdentity is bound (see
-[accounts](accounts.md)). `account_type` + `account_uuid` name any account directly, such
+player account (see [accounts](accounts.md)). `account_type` + `account_uuid` name any account directly, such
 as a clan; give one form or the other, never both. A story with neither is about the world.
 `mcstory_get_my_achievements` reads the calling player's own account the same way.
 

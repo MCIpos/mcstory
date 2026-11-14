@@ -19,7 +19,7 @@ description: Index of the human wiki — the pages a contributor or operator rea
 | [`../../wiki/guides/installation.md`](../../wiki/guides/installation.md) | Requirements and optional plugins, installing the jar, upgrading from 0.1.0, building. |
 | [`../../wiki/guides/configuration.md`](../../wiki/guides/configuration.md) | Every `config.yml` key and the `agents` block. |
 | [`../../wiki/guides/commands.md`](../../wiki/guides/commands.md) | `/story` subcommands and permissions. |
-| [`../../wiki/information/accounts.md`](../../wiki/information/accounts.md) | Account types, how a player resolves with and without MCIdentity, and feeding MCStory from another plugin. |
+| [`../../wiki/information/accounts.md`](../../wiki/information/accounts.md) | Account types, how a player resolves to the player account, and feeding MCStory from another plugin. |
 | [`../../wiki/information/storage.md`](../../wiki/information/storage.md) | The SQLite tables and their 0.1.0 migration, and the central server's routes. |
 | [`../../wiki/information/ai-tools.md`](../../wiki/information/ai-tools.md) | The MCAgents tools, who may call them, and how the chronicler writes stories. |
 | [`../../wiki/information/modules.md`](../../wiki/information/modules.md) | What each Gradle module holds and what is published. |
