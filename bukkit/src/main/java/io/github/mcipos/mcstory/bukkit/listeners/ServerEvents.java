@@ -28,8 +28,7 @@ final class ServerEvents {
      *
      * <p>Reads only the player's id and name, which are safe to read on the
      * thread the event fires on, and never blocks: the player's account is
-     * resolved off that thread when MCIdentity is bound, then the archive
-     * queues the event.</p>
+     * resolved, then the archive queues the event.</p>
      *
      * @param archive  The archive.
      * @param accounts Which account the player's events belong to.

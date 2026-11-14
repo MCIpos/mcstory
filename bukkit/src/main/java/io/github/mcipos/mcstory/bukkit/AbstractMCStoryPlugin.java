@@ -30,7 +30,7 @@ import java.util.concurrent.CompletableFuture;
  * <p>
  * The listener and command wiring lives in {@link ListenerRegistrar}, the
  * {@code /story status} lines in {@link StatusReport}, storage start-up in
- * {@link StoryStorage}, the optional MCIdentity binding in
+ * {@link StoryStorage}, the account binding in
  * {@link AccountBinding}, and the MCAgents side (tools and the chronicler) in
  * {@link AgentIntegration}.
  * </p>
@@ -103,8 +103,7 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
 
         archive = new ArchiveService(store, new EventQueue(config.chronicle().queueCapacity()));
         getServer().getServicesManager().register(StoryArchive.class, archive, this, ServicePriority.Normal);
-        // Optional: a player's stories belong to their active MCIdentity
-        // identity when it is installed, to the player otherwise.
+        // A player's stories belong to the player account.
         accounts = AccountBinding.bind(this);
         ListenerRegistrar.registerListeners(this, archive, accounts, config.capture());
         ListenerRegistrar.registerCommand(this, archive, accounts, this::statusLines, this::writeStory);
