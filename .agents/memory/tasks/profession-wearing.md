@@ -5,7 +5,7 @@ description: Task record for MCStory 0.5.0, every story and achievement keyed to
 
 # Profession wearing
 
-**Status:** in progress
+**Status:** done, merged through release 0.5.0
 
 ## Goal
 
@@ -35,9 +35,9 @@ achievements to the player account and stops reading MCIdentity.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `plan/profession-wearing` | |
-| 2 | Key stories to the player | `refactor/profession-wearing` | |
-| 3 | Release | `release/0.5.0` | |
+| 1 | Task record | `plan/profession-wearing` | #31 |
+| 2 | Key stories to the player | `refactor/profession-wearing` | #32 |
+| 3 | Release | `release/0.5.0` | #33 |
 
 ## Progress
 
@@ -56,3 +56,9 @@ achievements to the player account and stops reading MCIdentity.
 * Docs: `wiki/information/{accounts,ai-tools,modules}.md`,
   `wiki/guides/{installation,commands}.md` and the project wiki index row.
 * Next: task 3 cuts 0.5.0.
+
+### Task 3, release/0.5.0
+
+* Set `project-version=0.5.0` and added `wiki/logs/0/5/0/CHANGELOG.md`, listed in the
+  project wiki index.
+* The chain merges in order #31 to #33; merging #33 runs Publish, then Release.
