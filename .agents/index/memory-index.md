@@ -18,3 +18,4 @@ description: Index of memory — task records an agent reads to continue work in
 | [`../memory/tasks/gradle-plugin-adoption.md`](../memory/tasks/gradle-plugin-adoption.md) | Record of moving the root build onto the shared `io.github.mcengine.build-logic` convention plugin; closes with release 0.2.2. |
 | [`../memory/tasks/tool-permissions.md`](../memory/tasks/tool-permissions.md) | Record of giving every AI tool a permission node for MCAgents to filter by; closes with release 0.4.0. |
 | [`../memory/tasks/prompt-stories.md`](../memory/tasks/prompt-stories.md) | Record of MCStory 0.3.0: `/story create <prompt>` and the AI tools that let MCStory's agent add or update a story. |
+| [`../memory/tasks/profession-wearing.md`](../memory/tasks/profession-wearing.md) | Record of keying every story and achievement to the player account after MCIdentity moved to profession wearing; closes with release 0.5.0. |
