@@ -1,0 +1,47 @@
+---
+name: profession-wearing
+description: Task record for MCStory 0.5.0, every story and achievement keyed to the player account now that MCIdentity is one character per player wearing a profession.
+---
+
+# Profession wearing
+
+**Status:** in progress
+
+## Goal
+
+MCIdentity 5.0.0 replaced identities with profession wearing: one character per player
+UUID, wearing one profession at a time, and it no longer exposes `getActiveIdentity`. A
+story archive is no longer split per identity, so MCStory keys every player's stories and
+achievements to the player account and stops reading MCIdentity.
+
+## Objective
+
+* Every player resolves to `account_type = player`, `account_uuid` = the player UUID; the
+  `(account_type, account_uuid)` key stays in every table, route and API contract.
+* `IdentitySource`, `MCIdentityBridge`, `PlayerAccounts.identities` and
+  `AccountTypes.IDENTITY` are removed; `AccountBinding` always binds `PlayerAccounts.players()`.
+* Every platform `plugin.yml` declares `softdepend: [MCAgents]`.
+* The build passes; the chain merges in order and Publish and Release are green.
+
+## Decisions taken while the owner was away
+
+| Question | Choice |
+|---|---|
+| Record the worn profession on a story | No. Nothing in the archive reads it; it can be added later as event data. |
+| Legacy identity rows | None kept. Nothing is in production, so no migration or fallback. |
+| Version | `0.5.0`: the `api` loses `AccountTypes.IDENTITY` (pre 1.0, so a minor bump). |
+
+## Tasks
+
+| # | Title | Branch | PR |
+|---|---|---|---|
+| 1 | Task record | `plan/profession-wearing` | |
+| 2 | Key stories to the player | `refactor/profession-wearing` | |
+| 3 | Release | `release/0.5.0` | |
+
+## Progress
+
+### Task 1, plan/profession-wearing
+
+* Added this record and its memory index row.
+* Next: task 2 removes the MCIdentity binding.
