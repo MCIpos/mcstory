@@ -45,3 +45,14 @@ achievements to the player account and stops reading MCIdentity.
 
 * Added this record and its memory index row.
 * Next: task 2 removes the MCIdentity binding.
+
+### Task 2, refactor/profession-wearing
+
+* `AccountBinding.bind` always returns `PlayerAccounts.players()`.
+* Deleted `common/account/IdentitySource` and `bukkit/host/MCIdentityBridge`; removed
+  `PlayerAccounts.identities` and `AccountTypes.IDENTITY`.
+* Every platform `plugin.yml` declares `softdepend: [MCAgents]`.
+* Local run: bukkit 10, common 22, tools 19 tests pass.
+* Docs: `wiki/information/{accounts,ai-tools,modules}.md`,
+  `wiki/guides/{installation,commands}.md` and the project wiki index row.
+* Next: task 3 cuts 0.5.0.
