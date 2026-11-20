@@ -6,6 +6,9 @@
 - Optional: [MCAgents](https://github.com/MCPaimon/mcagents). Without it MCStory still
   archives and serves stories and achievements, but no agent writes new ones. See
   [AI tools and the chronicler](../information/ai-tools.md).
+- Optional: MCMultiverse and MCRealm, soft dependencies with no code binding. Either one,
+  when installed, loads first and creates the shared `accounts` table; without them MCStory
+  creates it. See [storage](../information/storage.md).
 - Optional: an [MCEngine/server-expressjs](https://github.com/MCEngine/server-expressjs)
   deployment, 0.3.0 or later, to share one archive across servers. See
   [storage](../information/storage.md).
