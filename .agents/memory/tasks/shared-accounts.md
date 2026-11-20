@@ -63,3 +63,9 @@ creates the table.
 * Docs: `wiki/information/storage.md`.
 * Local run: the build passes, 53 tests.
 * Next: task 3 adds the soft depends.
+
+### Task 3, chore/softdepend-universe
+
+* Every `plugin.yml` soft depends on MCAgents, MCMultiverse and MCRealm.
+* Docs: `wiki/guides/installation.md`.
+* Next: task 4 cuts 0.6.0.
