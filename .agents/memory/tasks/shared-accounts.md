@@ -1,0 +1,54 @@
+---
+name: shared-accounts
+description: Task record for MCStory 0.6.0, every account with a story or an achievement registered in the shared accounts table, and the MCMultiverse and MCRealm soft depends.
+---
+
+# Shared accounts
+
+**Status:** in progress
+
+## Goal
+
+MCMultiverse and MCRealm keep a shared `accounts` table that every plugin keyed by
+`account_type` + `account_uuid` can register its accounts in. MCStory creates the same table
+with the same statement, registers an account before it writes a story or an achievement
+for it, and points `mcstory_stories` and `mcstory_achievements` at it. Every `plugin.yml`
+soft depends on MCMultiverse and MCRealm, so when either is installed it loads first and
+creates the table.
+
+## Objective
+
+* `accounts` is created with the shared SQLite statement, byte for byte; a unit test pins
+  its SHA-256. SQLite is the only SQL backend MCStory has.
+* An account is inserted into `accounts` if missing before a story or an achievement is
+  written for it.
+* Both tables keep `TEXT` account columns, the shared SQLite type, and gain a composite
+  foreign key to `accounts`; a story about the world keeps a null account.
+* The central backend is untouched; `account_property` is not created.
+* `softdepend` lists MCAgents, MCMultiverse and MCRealm on every platform.
+* The build passes, the Sonar gate passes, the chain merges in order and Publish and
+  Release are green.
+
+## Decisions taken while the owner was away
+
+| Question | Choice |
+|---|---|
+| Version | `0.6.0`: the schema changes, the API does not. |
+| The 0.1.0 in-place migration | Removed. The new foreign keys could not hold the old rows, and nothing is in production. |
+| `ON DELETE` on the foreign keys | None (the default restrict): deleting an account must not delete the archive. |
+
+## Tasks
+
+| # | Title | Branch | PR |
+|---|---|---|---|
+| 1 | Task record | `plan/shared-accounts` | |
+| 2 | Shared accounts table | `feat/shared-accounts` | |
+| 3 | Soft depend on MCMultiverse and MCRealm | `chore/softdepend-universe` | |
+| 4 | Release | `release/0.6.0` | |
+
+## Progress
+
+### Task 1, plan/shared-accounts
+
+* Added this record and its memory index row.
+* Next: task 2 creates the shared table.
