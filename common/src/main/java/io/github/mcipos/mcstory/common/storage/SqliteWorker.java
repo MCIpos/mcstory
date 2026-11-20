@@ -3,6 +3,7 @@ package io.github.mcipos.mcstory.common.storage;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
@@ -27,6 +28,13 @@ final class SqliteWorker {
     /**
      * The JDBC URL of the database file.
      */
+    /** SQLite checks the shared accounts foreign keys only on connections that ask. */
+    private static final Properties FOREIGN_KEYS = new Properties();
+
+    static {
+        FOREIGN_KEYS.setProperty("foreign_keys", "true");
+    }
+
     private final String url;
 
     /**
@@ -61,7 +69,7 @@ final class SqliteWorker {
             return CompletableFuture.supplyAsync(() -> {
                 try {
                     if (connection == null || connection.isClosed()) {
-                        connection = DriverManager.getConnection(url);
+                        connection = DriverManager.getConnection(url, FOREIGN_KEYS);
                     }
                     return work.apply(connection);
                 } catch (SQLException e) {

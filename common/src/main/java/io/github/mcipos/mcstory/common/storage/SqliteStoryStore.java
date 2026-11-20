@@ -57,6 +57,7 @@ public final class SqliteStoryStore implements IStoryStore {
     @Override
     public CompletableFuture<Boolean> saveStory(Story story) {
         return worker.run(c -> {
+            SqliteSchema.ensureAccount(c, story.account());
             try (PreparedStatement insert = c.prepareStatement("INSERT OR IGNORE INTO mcstory_stories ("
                 + StoryRows.STORY_COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?)")) {
                 insert.setString(1, story.id().toString());
@@ -89,6 +90,7 @@ public final class SqliteStoryStore implements IStoryStore {
     @Override
     public CompletableFuture<Boolean> updateStory(Story story) {
         return worker.run(c -> {
+            SqliteSchema.ensureAccount(c, story.account());
             try (PreparedStatement update = c.prepareStatement("UPDATE mcstory_stories SET title = ?, content = ?, "
                 + "account_type = ?, account_uuid = ?, source = ? WHERE id = ?")) {
                 update.setString(1, story.title());
@@ -116,6 +118,7 @@ public final class SqliteStoryStore implements IStoryStore {
     @Override
     public CompletableFuture<AwardResult> award(Achievement achievement) {
         return worker.run(c -> {
+            SqliteSchema.ensureAccount(c, achievement.account());
             try (PreparedStatement insert = c.prepareStatement("INSERT OR IGNORE INTO mcstory_achievements ("
                 + StoryRows.ACHIEVEMENT_COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?)")) {
                 StoryRows.bindAccount(insert, 1, achievement.account());

@@ -1,8 +1,13 @@
 package io.github.mcipos.mcstory.common.storage;
 
+import io.github.mcipos.mcstory.api.model.Account;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -12,11 +17,23 @@ import java.sql.Statement;
  * columns: every story and achievement belongs to an account, an
  * {@code account_type} plus an {@code account_uuid}.
  *
- * <p>A file written by MCStory 0.1.0 keyed both tables by {@code player_uuid}.
- * {@link #create(Connection)} moves such a file to the account layout in one
- * transaction, keeping every row as a {@code player} account.</p>
+ * <p>Both tables reference {@code accounts}, the table MCStory shares with
+ * MCMultiverse, MCRealm and every other plugin keyed by the same pair. Its
+ * statement is {@code schema/accounts/sqlite.sql}, byte-identical to the copy in
+ * every plugin that shares it; a unit test pins its SHA-256.</p>
  */
 final class SqliteSchema {
+
+    /** The class path resource holding the shared {@code accounts} statement. */
+    static final String ACCOUNTS_RESOURCE = "schema/accounts/sqlite.sql";
+
+    private static final String ACCOUNT_FOREIGN_KEY =
+        "FOREIGN KEY (account_type, account_uuid) REFERENCES accounts (account_type, account_uuid)";
+
+    private static final String STORIES_TABLE = "CREATE TABLE IF NOT EXISTS mcstory_stories ("
+        + "id TEXT PRIMARY KEY, title TEXT NOT NULL, content TEXT NOT NULL, "
+        + "account_type TEXT, account_uuid TEXT, source TEXT NOT NULL, created_at INTEGER NOT NULL, "
+        + ACCOUNT_FOREIGN_KEY + ")";
 
     /**
      * The achievements table, keyed so an account holds each key once.
@@ -24,24 +41,34 @@ final class SqliteSchema {
     private static final String ACHIEVEMENTS_TABLE = "CREATE TABLE IF NOT EXISTS mcstory_achievements ("
         + "account_type TEXT NOT NULL, account_uuid TEXT NOT NULL, achievement_key TEXT NOT NULL, "
         + "title TEXT NOT NULL, description TEXT NOT NULL, source TEXT NOT NULL, awarded_at INTEGER NOT NULL, "
-        + "PRIMARY KEY (account_type, account_uuid, achievement_key))";
+        + "PRIMARY KEY (account_type, account_uuid, achievement_key), " + ACCOUNT_FOREIGN_KEY + ")";
+
+    private static final String ENSURE_ACCOUNT =
+        "INSERT OR IGNORE INTO accounts (account_type, account_uuid) VALUES (?, ?)";
 
     private SqliteSchema() {
     }
 
     /**
-     * Moves a 0.1.0 file to the account layout, then creates every table and
-     * index that does not exist yet.
+     * Reads the shared {@code accounts} statement exactly as stored.
      *
-     * @param c The connection.
-     * @throws SQLException When a statement fails.
+     * @return the raw bytes of {@code schema/accounts/sqlite.sql}
      */
+    static byte[] accountsStatement() {
+        try (InputStream in = SqliteSchema.class.getClassLoader().getResourceAsStream(ACCOUNTS_RESOURCE)) {
+            if (in == null) {
+                throw new IllegalStateException("Missing resource " + ACCOUNTS_RESOURCE);
+            }
+            return in.readAllBytes();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     static void create(Connection c) throws SQLException {
-        migratePlayerKeys(c);
         try (Statement statement = c.createStatement()) {
-            statement.executeUpdate("CREATE TABLE IF NOT EXISTS mcstory_stories ("
-                + "id TEXT PRIMARY KEY, title TEXT NOT NULL, content TEXT NOT NULL, "
-                + "account_type TEXT, account_uuid TEXT, source TEXT NOT NULL, created_at INTEGER NOT NULL)");
+            statement.executeUpdate(new String(accountsStatement(), StandardCharsets.UTF_8).trim());
+            statement.executeUpdate(STORIES_TABLE);
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS ix_mcstory_stories_created "
                 + "ON mcstory_stories (created_at)");
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS ix_mcstory_stories_account "
@@ -51,65 +78,20 @@ final class SqliteSchema {
     }
 
     /**
-     * Moves both tables from {@code player_uuid} to {@code account_type} plus
-     * {@code account_uuid} when they still have the 0.1.0 layout. Does nothing
-     * on a new file or one already moved.
+     * Inserts an account into {@code accounts} when it is missing, so the
+     * foreign keys find it. A null account, a story about the world, needs none.
      *
-     * @param c The connection.
-     * @throws SQLException When a statement fails; the transaction is rolled back.
+     * @param c       an open connection
+     * @param account the account, or {@code null}
+     * @throws SQLException when the insert fails
      */
-    private static void migratePlayerKeys(Connection c) throws SQLException {
-        boolean stories = hasColumn(c, "mcstory_stories", "player_uuid");
-        boolean achievements = hasColumn(c, "mcstory_achievements", "player_uuid");
-        if (!stories && !achievements) {
+    static void ensureAccount(Connection c, Account account) throws SQLException {
+        if (account == null) {
             return;
         }
-        boolean autoCommit = c.getAutoCommit();
-        c.setAutoCommit(false);
-        try (Statement statement = c.createStatement()) {
-            if (stories) {
-                statement.executeUpdate("DROP INDEX IF EXISTS ix_mcstory_stories_player");
-                statement.executeUpdate("ALTER TABLE mcstory_stories RENAME COLUMN player_uuid TO account_uuid");
-                statement.executeUpdate("ALTER TABLE mcstory_stories ADD COLUMN account_type TEXT");
-                statement.executeUpdate("UPDATE mcstory_stories SET account_type = 'player' "
-                    + "WHERE account_uuid IS NOT NULL");
-            }
-            if (achievements) {
-                statement.executeUpdate("ALTER TABLE mcstory_achievements RENAME TO mcstory_achievements_v1");
-                statement.executeUpdate(ACHIEVEMENTS_TABLE);
-                statement.executeUpdate("INSERT INTO mcstory_achievements (account_type, account_uuid, "
-                    + "achievement_key, title, description, source, awarded_at) "
-                    + "SELECT 'player', player_uuid, achievement_key, title, description, source, awarded_at "
-                    + "FROM mcstory_achievements_v1");
-                statement.executeUpdate("DROP TABLE mcstory_achievements_v1");
-            }
-            c.commit();
-        } catch (SQLException e) {
-            c.rollback();
-            throw e;
-        } finally {
-            c.setAutoCommit(autoCommit);
-        }
-    }
-
-
-    /**
-     * Reports whether a table exists and has a column.
-     *
-     * @param c      The connection.
-     * @param table  The table.
-     * @param column The column.
-     * @return True when the table has the column.
-     * @throws SQLException When the lookup fails.
-     */
-    private static boolean hasColumn(Connection c, String table, String column) throws SQLException {
-        try (PreparedStatement select = c.prepareStatement(
-            "SELECT 1 FROM pragma_table_info(?) WHERE name = ? COLLATE NOCASE")) {
-            select.setString(1, table);
-            select.setString(2, column);
-            try (ResultSet rows = select.executeQuery()) {
-                return rows.next();
-            }
+        try (PreparedStatement insert = c.prepareStatement(ENSURE_ACCOUNT)) {
+            StoryRows.bindAccount(insert, 1, account);
+            insert.executeUpdate();
         }
     }
 }

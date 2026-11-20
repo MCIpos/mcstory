@@ -102,39 +102,40 @@ class SqliteStoryStoreTest {
     }
 
     @Test
-    void movesA010FileToAccountKeys() throws Exception {
+    void registersEveryAccountOnceInTheSharedTable() throws Exception {
+        store.saveStory(new Story(UUID.randomUUID(), "Gate", "In.", PLAYER, "minecraft", Instant.ofEpochMilli(1_000)))
+            .join();
+        store.saveStory(new Story(UUID.randomUUID(), "Dawn", "Sun.", null, "minecraft", Instant.ofEpochMilli(2_000)))
+            .join();
+        store.award(new Achievement(PLAYER, "gatebreaker", "G", "g", "minecraft", Instant.ofEpochMilli(3_000))).join();
+        store.award(new Achievement(CLAN, "gatebreaker", "G", "g", "clans", Instant.ofEpochMilli(3_000))).join();
         store.shutdown();
-        Path file = dir.resolve("old.db");
-        try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + file);
-             java.sql.Statement s = c.createStatement()) {
-            s.executeUpdate("CREATE TABLE mcstory_stories (id TEXT PRIMARY KEY, title TEXT NOT NULL, "
-                + "content TEXT NOT NULL, player_uuid TEXT, source TEXT NOT NULL, created_at INTEGER NOT NULL)");
-            s.executeUpdate("CREATE INDEX ix_mcstory_stories_player ON mcstory_stories (player_uuid, created_at)");
-            s.executeUpdate("CREATE TABLE mcstory_achievements (player_uuid TEXT NOT NULL, achievement_key TEXT NOT NULL, "
-                + "title TEXT NOT NULL, description TEXT NOT NULL, source TEXT NOT NULL, awarded_at INTEGER NOT NULL, "
-                + "PRIMARY KEY (player_uuid, achievement_key))");
-            s.executeUpdate("INSERT INTO mcstory_stories VALUES ('" + UUID.randomUUID() + "', 'Gate', 'In.', '"
-                + PLAYER_UUID + "', 'minecraft', 2000)");
-            s.executeUpdate("INSERT INTO mcstory_stories VALUES ('" + UUID.randomUUID() + "', 'Dawn', 'Sun.', NULL, "
-                + "'minecraft', 1000)");
-            s.executeUpdate("INSERT INTO mcstory_achievements VALUES ('" + PLAYER_UUID + "', 'gatebreaker', 'G', 'g', "
-                + "'minecraft', 1000)");
+
+        try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + dir.resolve("mcstory.db"));
+             java.sql.Statement s = c.createStatement();
+             java.sql.ResultSet rows = s.executeQuery("SELECT account_type, COUNT(*) FROM accounts "
+                 + "GROUP BY account_type ORDER BY account_type")) {
+            assertTrue(rows.next());
+            assertEquals("clan", rows.getString(1));
+            assertEquals(1, rows.getInt(2));
+            assertTrue(rows.next());
+            assertEquals("player", rows.getString(1));
+            assertEquals(1, rows.getInt(2));
+            assertFalse(rows.next());
         }
+        store = new SqliteStoryStore(dir.resolve("mcstory.db").toString());
+    }
 
-        store = new SqliteStoryStore(file.toString());
-        store.initialize().join();
-
-        List<Story> recent = store.recentStories(10).join();
-        assertEquals(PLAYER, recent.get(0).account());
-        assertEquals(null, recent.get(1).account());
-        assertEquals(1, store.accountStories(PLAYER, 10).join().size());
-        assertEquals(List.of("gatebreaker"), store.achievements(PLAYER).join().stream().map(Achievement::key).toList());
-
-        // A second start finds the new layout and changes nothing.
-        store.shutdown();
-        store = new SqliteStoryStore(file.toString());
-        store.initialize().join();
-        assertEquals(2, store.recentStories(10).join().size());
+    @Test
+    void storiesCannotReferenceAnUnregisteredAccount() throws Exception {
+        String insert = "INSERT INTO mcstory_stories (id, title, content, account_type, account_uuid, source, "
+            + "created_at) VALUES ('" + UUID.randomUUID() + "', 'T', 'C', 'player', '" + UUID.randomUUID()
+            + "', 'minecraft', 1)";
+        try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + dir.resolve("mcstory.db"));
+             java.sql.Statement s = c.createStatement()) {
+            s.execute("PRAGMA foreign_keys = ON");
+            org.junit.jupiter.api.Assertions.assertThrows(java.sql.SQLException.class, () -> s.executeUpdate(insert));
+        }
     }
 
     @Test
