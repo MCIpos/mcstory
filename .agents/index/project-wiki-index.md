@@ -30,3 +30,4 @@ description: Index of the human wiki — the pages a contributor or operator rea
 | [`../../wiki/logs/0/3/0/CHANGELOG.md`](../../wiki/logs/0/3/0/CHANGELOG.md) | Release notes for 0.3.0: `/story create <prompt>` and the tools that let MCStory's agent add or update a story. |
 | [`../../wiki/logs/0/4/0/CHANGELOG.md`](../../wiki/logs/0/4/0/CHANGELOG.md) | Release notes for 0.4.0: a permission node for every AI tool. |
 | [`../../wiki/logs/0/5/0/CHANGELOG.md`](../../wiki/logs/0/5/0/CHANGELOG.md) | Release notes for 0.5.0: every story keyed to the player account, MCIdentity no longer read. |
+| [`../../wiki/logs/0/6/0/CHANGELOG.md`](../../wiki/logs/0/6/0/CHANGELOG.md) | Release notes for 0.6.0: the shared `accounts` table and the MCMultiverse and MCRealm soft depends. |

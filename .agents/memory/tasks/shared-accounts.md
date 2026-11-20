@@ -5,7 +5,7 @@ description: Task record for MCStory 0.6.0, every account with a story or an ach
 
 # Shared accounts
 
-**Status:** in progress
+**Status:** done, merged through release 0.6.0
 
 ## Goal
 
@@ -41,10 +41,10 @@ creates the table.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `plan/shared-accounts` | |
-| 2 | Shared accounts table | `feat/shared-accounts` | |
-| 3 | Soft depend on MCMultiverse and MCRealm | `chore/softdepend-universe` | |
-| 4 | Release | `release/0.6.0` | |
+| 1 | Task record | `plan/shared-accounts` | #34 |
+| 2 | Shared accounts table | `feat/shared-accounts` | #35 |
+| 3 | Soft depend on MCMultiverse and MCRealm | `chore/softdepend-universe` | #36 |
+| 4 | Release | `release/0.6.0` | #37 |
 
 ## Progress
 
@@ -69,3 +69,9 @@ creates the table.
 * Every `plugin.yml` soft depends on MCAgents, MCMultiverse and MCRealm.
 * Docs: `wiki/guides/installation.md`.
 * Next: task 4 cuts 0.6.0.
+
+### Task 4, release/0.6.0
+
+* Set `project-version=0.6.0` and added `wiki/logs/0/6/0/CHANGELOG.md`, listed in the
+  project wiki index.
+* The chain merges in order #34 to #37; merging #37 runs Publish, then Release.
