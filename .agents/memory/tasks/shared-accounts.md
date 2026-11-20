@@ -52,3 +52,14 @@ creates the table.
 
 * Added this record and its memory index row.
 * Next: task 2 creates the shared table.
+
+### Task 2, feat/shared-accounts
+
+* `schema/accounts/sqlite.sql` holds the shared statement byte for byte;
+  `SharedAccountsChecksumTest` pins its SHA-256.
+* `SqliteSchema` creates `accounts`, then both tables with the foreign key, and registers
+  an account before `saveStory`, `updateStory` and `award`; the 0.1.0 migration and its
+  test are gone. `SqliteWorker` opens its connection with `foreign_keys` on.
+* Docs: `wiki/information/storage.md`.
+* Local run: the build passes, 53 tests.
+* Next: task 3 adds the soft depends.
