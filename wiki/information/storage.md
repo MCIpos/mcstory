@@ -15,9 +15,22 @@ thread with one connection, so nothing touches the database from the server thre
 
 An achievement is held once: awarding it again keeps the first award.
 
-A 0.1.0 file, keyed by `player_uuid`, is moved in place on the first start: in one
-transaction the stories' column is renamed and typed `player`, and the achievements
-table is rebuilt with the account key. Nothing is lost and the move runs only once.
+Both tables reference `accounts`, the table MCStory shares with MCMultiverse, MCRealm and
+every other plugin keyed by `account_type` + `account_uuid`, with
+`FOREIGN KEY (account_type, account_uuid) REFERENCES accounts (account_type, account_uuid)`:
+
+```sql
+CREATE TABLE IF NOT EXISTS accounts (account_type TEXT NOT NULL, account_uuid TEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (account_type, account_uuid));
+```
+
+The statement is `common/src/main/resources/schema/accounts/sqlite.sql`, byte-identical to
+the copy in every plugin that shares the table, and `SharedAccountsChecksumTest` pins its
+SHA-256. Whichever plugin starts first creates it; `plugin.yml` soft depends on MCMultiverse
+and MCRealm so that, when installed, they start first. Before a story or an achievement is
+written for an account, the account is inserted into `accounts` if it is missing; a story
+about the world has no account and needs none. The connection turns SQLite's
+`foreign_keys` on. MCStory never creates `account_property`, which belongs to MCMultiverse
+and MCRealm.
 
 ## The central server
 
@@ -39,5 +52,4 @@ ten seconds until it answers; the chronicler waits until it has. The calls, all 
 | `GET` | `/api/mcstory/accounts/{type}/{uuid}/achievements` | One account's achievements |
 
 Redirects are never followed, so the token only ever reaches the configured host. The
-server's migration `009` moves a 0.2.0 archive to account keys the same way the SQLite
-file is moved.
+server keeps its own schema, accounts included.
