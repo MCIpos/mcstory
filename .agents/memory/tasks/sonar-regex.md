@@ -1,6 +1,6 @@
 ---
-name: sonar-regex
-description: Task record for MCStory 0.2.1 — clear the three SonarCloud reliability findings on the regexes in Achievement.toKey by trimming underscores without a regex.
+name: Sonar Regex
+description: Task record for MCStory 0.2.1, clear the three SonarCloud reliability findings on the regexes in Achievement.toKey by trimming underscores without a regex.
 ---
 
 # Sonar regex fix

@@ -1,6 +1,6 @@
 ---
-name: prompt-stories
-description: Task record for MCStory 0.3.0 — /story create <prompt> and an MCAgents tool hand a prompt to MCStory's agent, which adds a new story or updates an existing one and saves it.
+name: Prompt Stories
+description: Task record for MCStory 0.3.0, /story create <prompt> and an MCAgents tool hand a prompt to MCStory's agent, which adds a new story or updates an existing one and saves it.
 ---
 
 # Stories from a prompt

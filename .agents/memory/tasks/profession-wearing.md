@@ -1,5 +1,5 @@
 ---
-name: profession-wearing
+name: Profession Wearing
 description: Task record for MCStory 0.5.0, every story and achievement keyed to the player account now that MCIdentity is one character per player wearing a profession.
 ---
 
