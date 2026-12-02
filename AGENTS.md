@@ -1,32 +1,34 @@
+---
+name: Agent Entry File
+description: Summary of the MCStory repository and navigation to its detailed agent files.
+---
+
 # AGENTS.md
 
-This repository is the **MCStory plugin**: a Gradle multi-project build (`api`, `common`,
-`tools`, `bukkit`, `platforms:*`) that ships one universal jar for SpigotMC, PaperMC and
-FoliaMC. MCStory is the server's historian: it gathers raw events from the server and
-from other plugins, has an MCAgents agent turn them into lore and achievements, and keeps
-that archive in a local database or on the central server (`MCEngine/server-expressjs`).
+MCStory is the server's historian, a plugin for SpigotMC, PaperMC and Folia shipped as one
+universal jar. It gathers raw events from the server and from other plugins, has an
+MCAgents agent turn them into lore and achievements, and keeps that archive in a local
+SQLite database or on the central server (`MCEngine/server-expressjs`).
 
-## Before any work
+## Modules
 
-1. Read this file.
-2. Read the project instructions the owner keeps for every thread (plan, branch, commit,
-   pull request, versioning). They are not copied into this repository.
-3. Read [`.agents/index/root-index.md`](.agents/index/root-index.md) and route from it.
-4. Read [`.agents/index/memory-index.md`](.agents/index/memory-index.md) and load the
-   records whose scope matches the request, so work continues instead of restarting.
+`api` (contracts and models), `common` (accounts, storage, central client, chronicle),
+`tools` (MCAgents AI tools), `bukkit` (shared plugin code), and
+`platforms:{spigotmc,papermc,foliamc,engine}`, where `engine` shades everything into the
+released jar. Details: [repository map](.agents/wiki/context/repository-map.md).
 
-## Standing rules
+## Key boundaries
 
-* The layout, `gradle.properties` keys, Java 25 toolchain and publishing follow
-  `MCOriax/mcidentity`.
-* `api`, `common` and `tools` are pure Java: no Bukkit, Paper, Folia or MCAgents type.
-* MCAgents is a soft dependency bound by reflection, never compiled against: its
-  packages live in another organization's registry.
-* Central-server classes live in `io.github.mcipos.mcstory.common.central`.
-* Every `/story` subcommand and every non-public tool requires a node under
-  `mcipos.mcstory`.
-* Never change `project-version` without the owner's approval. A release ships from a
-  `release/{version}` branch.
-* Working plans live in `.agents/plans/`, which git ignores. Never commit them.
-* Never record an assistant or tool session link in a file, commit, branch or PR.
-* No `INDEX.md` anywhere.
+* No server or MCAgents type in `api`, `common` or `tools`; MCAgents is bound by reflection.
+  See [module boundaries](.agents/rules/module-boundaries.md).
+* Stories and achievements are keyed to accounts in the shared `accounts` table.
+  See [account keys](.agents/rules/accounts.md).
+* Every command and non-public tool has a node. See [permission nodes](.agents/rules/permissions.md).
+
+## Navigation
+
+* [Root index](.agents/index/root-index.md) routes to every index.
+* [Memory index](.agents/index/memory-index.md) lists task records; read it each session.
+
+Branching, commits, pull requests and the plan workflow follow the owner's shared
+conventions and are not restated in this repository.
