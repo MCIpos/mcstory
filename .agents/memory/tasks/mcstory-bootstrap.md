@@ -1,6 +1,6 @@
 ---
-name: mcstory-bootstrap
-description: Task record for the initial MCStory build and its central sync — the agreed plan and one entry per task, through the first release.
+name: MCStory Bootstrap
+description: Task record for the initial MCStory build and its central sync, the agreed plan and one entry per task, through the first release.
 ---
 
 # MCStory bootstrap

@@ -1,5 +1,5 @@
 ---
-name: shared-accounts
+name: Shared Accounts
 description: Task record for MCStory 0.6.0, every account with a story or an achievement registered in the shared accounts table, and the MCMultiverse and MCRealm soft depends.
 ---
 

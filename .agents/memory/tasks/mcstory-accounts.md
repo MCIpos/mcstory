@@ -1,6 +1,6 @@
 ---
-name: mcstory-accounts
-description: Task record for MCStory 0.2.0 — the CODE_PERF clean-up, account keys (account_type + account_uuid) in place of player_uuid, optional MCIdentity, and the wiki rewrite.
+name: MCStory Accounts
+description: Task record for MCStory 0.2.0, the CODE_PERF clean-up, account keys (account_type + account_uuid) in place of player_uuid, optional MCIdentity, and the wiki rewrite.
 ---
 
 # MCStory accounts
