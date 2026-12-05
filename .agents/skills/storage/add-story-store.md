@@ -1,13 +1,24 @@
 ---
 name: Add a Story Store
 description: Steps for adding a database.type backend behind the IStoryStore contract.
+tags:
+  - agents/skill
+  - area/storage
+related:
+  - "[[account-keys]]"
+  - "[[module-boundaries]]"
+updated: 2026-12-05
 ---
 
 # Add a Story Store
 
-Rules this task must keep: [Account Keys](../../rules/accounts.md) (the shared `accounts`
+Rules this task must keep: [[account-keys|Account Keys]] (the shared `accounts`
 table and the central server's table names) and
-[Module Boundaries](../../rules/module-boundaries.md).
+[[module-boundaries|Module Boundaries]].
+
+## When to Use
+
+- Adding a new story store next to the SQLite and central stores.
 
 ## Steps
 
@@ -27,3 +38,8 @@ table and the central server's table names) and
    mirroring `storage/SqliteStoryStoreTest` or `central/CentralStoryStoreTest`.
 6. **Docs.** Add a section to `wiki/information/storage.md` and the type to the `database`
    rows of `wiki/guides/configuration.md`.
+
+## Related
+
+- [[account-keys|Account Keys]]
+- [[module-boundaries|Module Boundaries]]

@@ -1,12 +1,23 @@
 ---
 name: Add a Captured Server Event
 description: Steps for reporting a new server event to the chronicler, switched by its own capture key.
+tags:
+  - agents/skill
+  - area/capture
+related:
+  - "[[account-keys]]"
+  - "[[add-story-store]]"
+updated: 2026-12-05
 ---
 
 # Add a Captured Server Event
 
-Rule this task must keep: [Account Keys](../../rules/accounts.md) (a player's event
+Rule this task must keep: [[account-keys|Account Keys]] (a player's event
 belongs to their `player` account).
+
+## When to Use
+
+- Capturing a new server or plugin event into the chronicle.
 
 ## Steps
 
@@ -25,3 +36,8 @@ belongs to their `player` account).
    `platforms/{spigotmc,papermc,foliamc}/src/main/resources/config.yml`. They must stay
    identical, which `DefaultConfigTest` checks.
 6. **Docs.** Add a row for `capture.<key>` to `wiki/guides/configuration.md`.
+
+## Related
+
+- [[account-keys|Account Keys]]
+- [[add-story-store|Add a Story Store]]
