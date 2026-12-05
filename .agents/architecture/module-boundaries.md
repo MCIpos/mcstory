@@ -1,9 +1,25 @@
 ---
 name: Module Boundaries
-description: What each MCStory module may depend on, and how MCStory binds to MCAgents without compiling against it.
+description: What each mcstory module may depend on, and how mcstory binds to MCAgents without compiling against it.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[repository-map]]"
+  - "[[add-ai-tool]]"
+  - "[[0004-bind-mcagents-by-reflection]]"
+source-paths:
+  - api/
+  - common/
+  - tools/
+  - bukkit/
+  - platforms/
+updated: 2026-12-05
 ---
 
 # Module Boundaries
+
+Pure-Java modules never import a server or MCAgents type.
 
 * `api`, `common` and `tools` are pure Java. They never import a Bukkit, Paper, Folia or
   MCAgents type.
@@ -13,4 +29,4 @@ description: What each MCStory module may depend on, and how MCStory binds to MC
   against it, because MCAgents' packages live in another organization's registry.
 * Central-server classes live in `io.github.mcipos.mcstory.common.central`.
 
-Module contents: [`repository-map.md`](../wiki/context/repository-map.md).
+Module contents: [[repository-map|Repository Map]].

@@ -1,9 +1,22 @@
 ---
 name: Permission Nodes
-description: The rule that every MCStory command and non-public AI tool is guarded by a node under mcipos.mcstory.
+description: The rule that every mcstory command and non-public AI tool is guarded by a node under mcipos.mcstory.
+tags:
+  - agents/domain
+  - area/permissions
+related:
+  - "[[add-subcommand]]"
+  - "[[add-ai-tool]]"
+  - "[[0003-permission-node-per-command-and-tool]]"
+source-paths:
+  - bukkit/
+  - platforms/engine/src/main/resources/plugin.yml
+updated: 2026-12-05
 ---
 
 # Permission Nodes
+
+Every `/story` subcommand and every non-public AI tool has a permission node.
 
 * Every `/story` subcommand requires a node under `mcipos.mcstory.command`. Nodes are
   declared in `bukkit/.../permission/Permissions.java` and in every `plugin.yml`;

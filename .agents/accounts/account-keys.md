@@ -1,9 +1,24 @@
 ---
 name: Account Keys
-description: How MCStory keys every story and achievement to an account, and the shared accounts table it must stay in step with.
+description: How mcstory keys every story and achievement to an account, and the shared accounts table it must stay in step with.
+tags:
+  - agents/domain
+  - area/accounts
+related:
+  - "[[add-story-store]]"
+  - "[[add-event-listener]]"
+  - "[[0002-key-stories-to-accounts]]"
+  - "[[0005-keep-shared-accounts-table-identical]]"
+source-paths:
+  - common/src/main/resources/schema/accounts/sqlite.sql
+  - common/
+  - bukkit/
+updated: 2026-12-05
 ---
 
 # Account Keys
+
+Every story and achievement belongs to an account, an `account_type` plus an `account_uuid`.
 
 * Every story and achievement belongs to an account, an `account_type` plus an
   `account_uuid`. A story with no account is about the server as a whole.
