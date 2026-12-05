@@ -1,9 +1,13 @@
 ---
-name: MCStory Bootstrap
+name: 2026-11-08 MCStory Bootstrap
 description: Task record for the initial MCStory build and its central sync, the agreed plan and one entry per task, through the first release.
+tags:
+  - agents/history
+  - area/bootstrap
+date: 2026-11-08
 ---
 
-# MCStory bootstrap
+# 2026-11-08 MCStory Bootstrap
 
 **Status:** complete
 

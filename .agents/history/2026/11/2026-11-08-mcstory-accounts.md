@@ -1,9 +1,13 @@
 ---
-name: MCStory Accounts
+name: 2026-11-08 MCStory Accounts
 description: Task record for MCStory 0.2.0, the CODE_PERF clean-up, account keys (account_type + account_uuid) in place of player_uuid, optional MCIdentity, and the wiki rewrite.
+tags:
+  - agents/history
+  - area/accounts
+date: 2026-11-08
 ---
 
-# MCStory accounts
+# 2026-11-08 MCStory Accounts
 
 **Status:** done
 
