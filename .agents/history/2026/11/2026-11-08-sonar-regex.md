@@ -1,9 +1,13 @@
 ---
-name: Sonar Regex
+name: 2026-11-08 Sonar Regex
 description: Task record for MCStory 0.2.1, clear the three SonarCloud reliability findings on the regexes in Achievement.toKey by trimming underscores without a regex.
+tags:
+  - agents/history
+  - area/common
+date: 2026-11-08
 ---
 
-# Sonar regex fix
+# 2026-11-08 Sonar Regex
 
 **Status:** done
 

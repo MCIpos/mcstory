@@ -1,9 +1,13 @@
 ---
-name: Profession Wearing
+name: 2026-11-14 Profession Wearing
 description: Task record for MCStory 0.5.0, every story and achievement keyed to the player account now that MCIdentity is one character per player wearing a profession.
+tags:
+  - agents/history
+  - area/accounts
+date: 2026-11-14
 ---
 
-# Profession wearing
+# 2026-11-14 Profession Wearing
 
 **Status:** done, merged through release 0.5.0
 

@@ -1,12 +1,24 @@
 ---
 name: Add an AI Tool
 description: Steps for adding an MCStory tool that MCAgents offers under the mcstory category.
+tags:
+  - agents/skill
+  - area/tools
+related:
+  - "[[module-boundaries]]"
+  - "[[permission-nodes]]"
+  - "[[account-keys]]"
+updated: 2026-12-05
 ---
 
 # Add an AI Tool
 
-Rules this task must keep: [Module Boundaries](../../rules/module-boundaries.md),
-[Permission Nodes](../../rules/permissions.md) and [Account Keys](../../rules/accounts.md).
+Rules this task must keep: [[module-boundaries|Module Boundaries]],
+[[permission-nodes|Permission Nodes]] and [[account-keys|Account Keys]].
+
+## When to Use
+
+- Adding an MCAgents tool for MCStory.
 
 ## Steps
 
@@ -35,3 +47,9 @@ Rules this task must keep: [Module Boundaries](../../rules/module-boundaries.md)
    the name, category and schema once it is in `StoryTools.all`.
 7. **Docs.** Add the tool to the tools and permissions tables in
    `wiki/information/ai-tools.md`.
+
+## Related
+
+- [[module-boundaries|Module Boundaries]]
+- [[permission-nodes|Permission Nodes]]
+- [[account-keys|Account Keys]]

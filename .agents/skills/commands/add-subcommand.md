@@ -1,11 +1,22 @@
 ---
 name: Add a Subcommand
 description: Steps for adding a /story subcommand with its own permission node.
+tags:
+  - agents/skill
+  - area/commands
+related:
+  - "[[permission-nodes]]"
+  - "[[module-boundaries]]"
+updated: 2026-12-05
 ---
 
 # Add a Subcommand
 
-Rule this task must keep: [Permission Nodes](../../rules/permissions.md).
+Rule this task must keep: [[permission-nodes|Permission Nodes]].
+
+## When to Use
+
+- Adding a `/story` subcommand.
 
 ## Steps
 
@@ -23,3 +34,8 @@ Rule this task must keep: [Permission Nodes](../../rules/permissions.md).
    `platforms/*/src/main/resources/plugin.yml` and to the `mcipos.mcstory.*` children.
    `PermissionsTest` fails until the files and `Permissions.ALL` match.
 5. **Docs.** Add a row to the table in `wiki/guides/commands.md`.
+
+## Related
+
+- [[permission-nodes|Permission Nodes]]
+- [[module-boundaries|Module Boundaries]]

@@ -1,9 +1,13 @@
 ---
-name: Gradle Plugin Adoption
+name: 2026-11-08 Gradle Plugin Adoption
 description: Task record for moving mcstory's root build.gradle onto the shared io.github.mcengine.build-logic convention plugin, released as 0.2.2.
+tags:
+  - agents/history
+  - area/gradle
+date: 2026-11-08
 ---
 
-# Gradle plugin adoption
+# 2026-11-08 Gradle Plugin Adoption
 
 **Status:** done
 

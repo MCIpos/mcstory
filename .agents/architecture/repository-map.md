@@ -1,9 +1,28 @@
 ---
 name: Repository Map
-description: Orientation for agents, covering the MCStory layout, the Gradle modules, the build commands, the version carrier and the release workflow.
+description: The mcstory layout, Gradle modules, build commands, version carrier and release workflow.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[module-boundaries]]"
+  - "[[account-keys]]"
+  - "[[permission-nodes]]"
+source-paths:
+  - settings.gradle
+  - build.gradle
+  - gradle.properties
+  - api/
+  - common/
+  - tools/
+  - bukkit/
+  - platforms/
+updated: 2026-12-05
 ---
 
 # Repository Map
+
+Orientation for `mcstory`, a Bukkit-family plugin published as `MCIpos/mcstory`.
 
 MCStory is a Bukkit-family plugin (SpigotMC, PaperMC, Folia) published as
 `MCIpos/mcstory`, group `io.github.mcipos`, root package `io.github.mcipos.mcstory`.
@@ -46,4 +65,4 @@ and adds `tools` to `publishedModules`.
 ## Human docs
 
 Configuration, commands, accounts, storage, AI tools and modules are documented in
-`wiki/`, listed by [`project-wiki-index.md`](../../index/project-wiki-index.md).
+`wiki/information/` and `wiki/guides/`.

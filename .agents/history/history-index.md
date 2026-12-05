@@ -1,0 +1,21 @@
+---
+name: History Index
+description: Reverse-chronological index of all change records for this repository.
+tags:
+  - agents/history
+updated: 2026-12-05
+---
+
+# History Index
+
+## 2026
+
+- 2026-12-05: [[2026-12-05-update-agent-docs|Update Agent Docs]]
+- 2026-11-20: [[2026-11-20-shared-accounts|Shared Accounts]]
+- 2026-11-14: [[2026-11-14-profession-wearing|Profession Wearing]]
+- 2026-11-12: [[2026-11-12-tool-permissions|Tool Permissions]]
+- 2026-11-12: [[2026-11-12-prompt-stories|Prompt Stories]]
+- 2026-11-08: [[2026-11-08-sonar-regex|Sonar Regex]]
+- 2026-11-08: [[2026-11-08-mcstory-bootstrap|MCStory Bootstrap]]
+- 2026-11-08: [[2026-11-08-mcstory-accounts|MCStory Accounts]]
+- 2026-11-08: [[2026-11-08-gradle-plugin-adoption|Gradle Plugin Adoption]]

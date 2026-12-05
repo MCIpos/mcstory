@@ -1,9 +1,13 @@
 ---
-name: Prompt Stories
+name: 2026-11-12 Prompt Stories
 description: Task record for MCStory 0.3.0, /story create <prompt> and an MCAgents tool hand a prompt to MCStory's agent, which adds a new story or updates an existing one and saves it.
+tags:
+  - agents/history
+  - area/tools
+date: 2026-11-12
 ---
 
-# Stories from a prompt
+# 2026-11-12 Prompt Stories
 
 **Status:** done
 

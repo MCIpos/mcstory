@@ -1,9 +1,13 @@
 ---
-name: Shared Accounts
+name: 2026-11-20 Shared Accounts
 description: Task record for MCStory 0.6.0, every account with a story or an achievement registered in the shared accounts table, and the MCMultiverse and MCRealm soft depends.
+tags:
+  - agents/history
+  - area/accounts
+date: 2026-11-20
 ---
 
-# Shared accounts
+# 2026-11-20 Shared Accounts
 
 **Status:** done, merged through release 0.6.0
 
