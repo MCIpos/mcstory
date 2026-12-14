@@ -1,14 +1,10 @@
 ---
-name: Add an AI Tool
+name: add-ai-tool
 description: Steps for adding an MCStory tool that MCAgents offers under the mcstory category.
-tags:
-  - agents/skill
-  - area/tools
-related:
-  - "[[module-boundaries]]"
-  - "[[permission-nodes]]"
-  - "[[account-keys]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/tools
+  related: "module-boundaries permission-nodes account-keys"
+  updated: "2026-12-14"
 ---
 
 # Add an AI Tool

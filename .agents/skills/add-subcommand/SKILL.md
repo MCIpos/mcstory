@@ -1,13 +1,10 @@
 ---
-name: Add a Subcommand
+name: add-subcommand
 description: Steps for adding a /story subcommand with its own permission node.
-tags:
-  - agents/skill
-  - area/commands
-related:
-  - "[[permission-nodes]]"
-  - "[[module-boundaries]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/commands
+  related: "permission-nodes module-boundaries"
+  updated: "2026-12-14"
 ---
 
 # Add a Subcommand

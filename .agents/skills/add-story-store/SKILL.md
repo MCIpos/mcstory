@@ -1,13 +1,10 @@
 ---
-name: Add a Story Store
+name: add-story-store
 description: Steps for adding a database.type backend behind the IStoryStore contract.
-tags:
-  - agents/skill
-  - area/storage
-related:
-  - "[[account-keys]]"
-  - "[[module-boundaries]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/storage
+  related: "account-keys module-boundaries"
+  updated: "2026-12-14"
 ---
 
 # Add a Story Store
