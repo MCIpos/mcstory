@@ -5,8 +5,8 @@ tags:
   - agents/domain
   - area/permissions
 related:
-  - "[[add-subcommand]]"
-  - "[[add-ai-tool]]"
+  - "[Add a Subcommand](../skills/add-subcommand/SKILL.md)"
+  - "[Add an AI Tool](../skills/add-ai-tool/SKILL.md)"
   - "[[0003-permission-node-per-command-and-tool]]"
 source-paths:
   - bukkit/

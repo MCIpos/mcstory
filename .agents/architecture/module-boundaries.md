@@ -6,7 +6,7 @@ tags:
   - area/architecture
 related:
   - "[[repository-map]]"
-  - "[[add-ai-tool]]"
+  - "[Add an AI Tool](../skills/add-ai-tool/SKILL.md)"
   - "[[0004-bind-mcagents-by-reflection]]"
 source-paths:
   - api/

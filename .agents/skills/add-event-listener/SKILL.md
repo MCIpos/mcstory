@@ -1,13 +1,10 @@
 ---
-name: Add a Captured Server Event
+name: add-event-listener
 description: Steps for reporting a new server event to the chronicler, switched by its own capture key.
-tags:
-  - agents/skill
-  - area/capture
-related:
-  - "[[account-keys]]"
-  - "[[add-story-store]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/capture
+  related: "account-keys add-story-store"
+  updated: "2026-12-14"
 ---
 
 # Add a Captured Server Event
@@ -40,4 +37,4 @@ belongs to their `player` account).
 ## Related
 
 - [[account-keys|Account Keys]]
-- [[add-story-store|Add a Story Store]]
+- [Add a Story Store](../add-story-store/SKILL.md)

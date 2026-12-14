@@ -19,5 +19,5 @@ updated: 2026-12-05
 
 - **Where:** `api/`, `platforms/`
 - **Symptom:** Only `common`, `tools` and `bukkit` have test source sets.
-- **Workaround:** See [[build-and-test]].
+- **Workaround:** See [Build and Test mcstory](../skills/build-and-test/SKILL.md).
 - **Evidence:** `api/` and `platforms/*/` have no `src/test` directory.

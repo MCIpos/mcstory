@@ -1,13 +1,10 @@
 ---
-name: Build and Test mcstory
+name: build-and-test
 description: Build every module, run the tests, and produce the universal MCStory jar with the Gradle wrapper.
-tags:
-  - agents/skill
-  - area/gradle
-related:
-  - "[[repository-map]]"
-  - "[[release-workflows]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/gradle
+  related: "repository-map release-workflows"
+  updated: "2026-12-14"
 ---
 
 # Build and Test mcstory
