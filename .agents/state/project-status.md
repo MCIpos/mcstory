@@ -16,7 +16,7 @@ updated: 2026-12-05
 - Stories and achievements keyed by account type and UUID: complete, see [[account-keys]]
 - SQLite store and central-server store: complete, see [[repository-map]]
 - `/story` commands, including `/story create <prompt>`, each behind a permission node: complete, see [[permission-nodes]]
-- MCAgents tools (`RecentStoriesTool`, `MyAchievementsTool`, `GetStoryTool`, `RecordStoryTool`, `UpdateStoryTool`, `CreateStoryTool`, `AwardAchievementTool`): complete, see [[add-ai-tool]]
+- MCAgents tools (`RecentStoriesTool`, `MyAchievementsTool`, `GetStoryTool`, `RecordStoryTool`, `UpdateStoryTool`, `CreateStoryTool`, `AwardAchievementTool`): complete, see [Add an AI Tool](../skills/add-ai-tool/SKILL.md)
 - Chronicle event queue and agent prompts in `common`: complete, see [[repository-map]]
 - Publish and Release GitHub workflows: complete, see [[release-workflows]]
 

@@ -5,8 +5,8 @@ tags:
   - agents/domain
   - area/accounts
 related:
-  - "[[add-story-store]]"
-  - "[[add-event-listener]]"
+  - "[Add a Story Store](../skills/add-story-store/SKILL.md)"
+  - "[Add a Captured Server Event](../skills/add-event-listener/SKILL.md)"
   - "[[0002-key-stories-to-accounts]]"
   - "[[0005-keep-shared-accounts-table-identical]]"
 source-paths:
