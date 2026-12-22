@@ -1,7 +1,6 @@
 package io.github.mcipos.mcstory.tools;
 
-import io.github.mcipos.mcstory.api.model.Account;
-import io.github.mcipos.mcstory.api.model.AccountTypes;
+import io.github.mcengine.mclibs.api.account.Account;
 
 import java.util.Map;
 import java.util.UUID;
@@ -18,13 +17,18 @@ import java.util.concurrent.CompletableFuture;
 final class AccountArguments {
 
     /**
+     * The example of another account type the schema gives.
+     */
+    private static final String CLAN = "clan";
+
+    /**
      * The JSON schema properties for the three arguments, without braces.
      */
     static final String SCHEMA_PROPERTIES =
         "\"player\":{\"type\":\"string\",\"description\":\"A player it is about: exact name or UUID. "
             + "Use this or account_type with account_uuid.\"},"
             + "\"account_type\":{\"type\":\"string\",\"description\":\"Another kind of owner, such as "
-            + AccountTypes.CLAN + ": lower-case snake_case. Give it with account_uuid.\"},"
+            + CLAN + ": lower-case snake_case. Give it with account_uuid.\"},"
             + "\"account_uuid\":{\"type\":\"string\",\"description\":\"That owner's UUID. Give it with "
             + "account_type.\"},";
 
@@ -34,7 +38,7 @@ final class AccountArguments {
     /**
      * Resolves the account the arguments name.
      *
-     * @param port      The server port, which maps a player to their account.
+     * @param port      The server port, which finds a player by name.
      * @param arguments The tool arguments.
      * @return A future holding the account, no account when none was named, or an error.
      */
@@ -51,11 +55,9 @@ final class AccountArguments {
         if (player.isEmpty()) {
             return done(Target.none());
         }
-        return port.resolvePlayer(player).thenCompose(found -> found.isEmpty()
-            ? done(Target.error("No player matches '" + player + "'."))
-            : port.playerAccount(found.get()).thenApply(account -> account
-                .map(Target::of)
-                .orElseGet(() -> Target.error("'" + player + "' has no account to record against right now."))));
+        return port.resolvePlayer(player).thenApply(found -> found
+            .map(id -> Target.of(Account.player(id)))
+            .orElseGet(() -> Target.error("No player matches '" + player + "'.")));
     }
 
     /**

@@ -24,6 +24,8 @@ Pure-Java modules never import a server or MCAgents type.
 * `api`, `common` and `tools` are pure Java. They never import a Bukkit, Paper, Folia or
   MCAgents type.
 * Only `bukkit` and `platforms:engine` compile against a server API.
+* Shared code comes from MCLibs, a hard dependency that is never shaded and never copied
+  here: [[0006-shared-code-from-mclibs]].
 * MCAgents is a soft dependency. MCStory binds to it by reflection
   (`tools/.../MCAgentsToolAdapter`, `bukkit/.../bridge/MCAgentsBridge`) and never compiles
   against it, because MCAgents' packages live in another organization's registry.

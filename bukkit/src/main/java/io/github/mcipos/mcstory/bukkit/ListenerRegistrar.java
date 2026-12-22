@@ -6,7 +6,6 @@ import io.github.mcipos.mcstory.bukkit.listeners.AdvancementListener;
 import io.github.mcipos.mcstory.bukkit.listeners.DeathListener;
 import io.github.mcipos.mcstory.bukkit.listeners.FirstJoinListener;
 import io.github.mcipos.mcstory.common.ArchiveService;
-import io.github.mcipos.mcstory.common.account.PlayerAccounts;
 import io.github.mcipos.mcstory.tools.StoryWriterPort;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.PluginManager;
@@ -31,20 +30,19 @@ final class ListenerRegistrar {
      *
      * @param plugin  The plugin the listeners belong to.
      * @param archive  The archive the listeners report to.
-     * @param accounts Which account a player's events belong to.
      * @param capture  Which events to capture.
      */
-    static void registerListeners(JavaPlugin plugin, ArchiveService archive, PlayerAccounts accounts,
+    static void registerListeners(JavaPlugin plugin, ArchiveService archive,
                                   StoryConfig.Capture capture) {
         PluginManager manager = plugin.getServer().getPluginManager();
         if (capture.advancements()) {
-            manager.registerEvents(new AdvancementListener(archive, accounts), plugin);
+            manager.registerEvents(new AdvancementListener(archive), plugin);
         }
         if (capture.deaths()) {
-            manager.registerEvents(new DeathListener(archive, accounts), plugin);
+            manager.registerEvents(new DeathListener(archive), plugin);
         }
         if (capture.firstJoins()) {
-            manager.registerEvents(new FirstJoinListener(archive, accounts), plugin);
+            manager.registerEvents(new FirstJoinListener(archive), plugin);
         }
     }
 
@@ -53,17 +51,16 @@ final class ListenerRegistrar {
      *
      * @param plugin  The plugin declaring the command.
      * @param archive  The archive the command reads.
-     * @param accounts Which account a player's achievements belong to.
      * @param status   The {@code /story status} lines.
      */
-    static void registerCommand(JavaPlugin plugin, ArchiveService archive, PlayerAccounts accounts,
+    static void registerCommand(JavaPlugin plugin, ArchiveService archive,
                                 Supplier<List<String>> status, StoryWriterPort writer) {
         PluginCommand command = plugin.getCommand("story");
         if (command == null) {
             plugin.getLogger().warning("The story command is missing from plugin.yml.");
             return;
         }
-        StoryCommand executor = new StoryCommand(archive, accounts, status, writer);
+        StoryCommand executor = new StoryCommand(archive, status, writer);
         command.setExecutor(executor);
         command.setTabCompleter(executor);
     }

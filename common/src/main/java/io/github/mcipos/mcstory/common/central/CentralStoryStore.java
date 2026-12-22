@@ -2,7 +2,7 @@ package io.github.mcipos.mcstory.common.central;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import io.github.mcipos.mcstory.api.model.Account;
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;

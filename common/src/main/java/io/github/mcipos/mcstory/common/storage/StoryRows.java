@@ -1,6 +1,6 @@
 package io.github.mcipos.mcstory.common.storage;
 
-import io.github.mcipos.mcstory.api.model.Account;
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.Story;
 

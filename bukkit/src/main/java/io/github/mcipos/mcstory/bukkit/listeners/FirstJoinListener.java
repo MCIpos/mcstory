@@ -1,7 +1,6 @@
 package io.github.mcipos.mcstory.bukkit.listeners;
 
 import io.github.mcipos.mcstory.api.StoryArchive;
-import io.github.mcipos.mcstory.common.account.PlayerAccounts;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -19,19 +18,12 @@ public final class FirstJoinListener implements Listener {
     private final StoryArchive archive;
 
     /**
-     * Which account a player's events belong to.
-     */
-    private final PlayerAccounts accounts;
-
-    /**
      * Creates the listener.
      *
      * @param archive Where the event goes.
-     * @param accounts Which account a player's events belong to.
      */
-    public FirstJoinListener(StoryArchive archive, PlayerAccounts accounts) {
+    public FirstJoinListener(StoryArchive archive) {
         this.archive = archive;
-        this.accounts = accounts;
     }
 
     /**
@@ -45,7 +37,7 @@ public final class FirstJoinListener implements Listener {
         if (player.hasPlayedBefore()) {
             return;
         }
-        ServerEvents.report(archive, accounts, "first_join", player,
+        ServerEvents.report(archive, "first_join", player,
             player.getName() + " arrived on the server for the first time, in " + player.getWorld().getName() + ".");
     }
 }

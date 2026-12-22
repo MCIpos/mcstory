@@ -20,10 +20,10 @@ belongs to their `player` account).
 
 1. **Write the listener.** Add a `public final` class in
    `bukkit/src/main/java/io/github/mcipos/mcstory/bukkit/listeners/` that implements
-   `Listener` and takes the `StoryArchive` and `PlayerAccounts`, modelled on
+   `Listener` and takes the `StoryArchive`, modelled on
    `DeathListener`.
 2. **Report at `MONITOR`.** Handle the event at `EventPriority.MONITOR` and call
-   `ServerEvents.report(archive, accounts, "<type>", player, details)`, which queues the
+   `ServerEvents.report(archive, "<type>", player, details)`, which queues the
    event for the chronicler under the `minecraft` source.
 3. **Add the switch.** Add a boolean component to `StoryConfig.Capture` and read it in
    `StoryConfig.read` as `capture.<key>`, defaulting to `true`.

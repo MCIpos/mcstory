@@ -7,15 +7,15 @@ commands:
     usage: /story <subcommand>
 api-version: '1.20'
 folia-supported: true
+# MCLibs holds the code MCEngine family plugins share.
+depend: [MCLibs]
+# Optional. With MCAgents, its agent writes the stories and other agents get the story tools.
 softdepend:
   - MCAgents
   - MCMultiverse
   - MCRealm
 author: MCIpos
 description: A universal plugin for SpigotMC, PaperMC, and Folia
-
-libraries:
-  - com.google.code.gson:gson:2.13.1
 
 permissions:
   mcipos.mcstory.tool.*:

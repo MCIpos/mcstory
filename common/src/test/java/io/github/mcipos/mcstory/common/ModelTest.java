@@ -1,6 +1,6 @@
 package io.github.mcipos.mcstory.common;
 
-import io.github.mcipos.mcstory.api.model.Account;
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.Story;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
@@ -53,16 +53,5 @@ class ModelTest {
     @Test
     void blankNameIsNoName() {
         assertNull(StoryEvent.now("minecraft", "join", null, "  ", "joined").name());
-    }
-
-    @Test
-    void acceptsOnlyLowerCaseAccountTypes() {
-        UUID id = UUID.randomUUID();
-        assertEquals("player:" + id, Account.player(id).toString());
-        assertEquals("my_guild", new Account("my_guild", id).type());
-        assertThrows(IllegalArgumentException.class, () -> new Account("Clan", id));
-        assertThrows(IllegalArgumentException.class, () -> new Account("1clan", id));
-        assertThrows(IllegalArgumentException.class, () -> new Account("c".repeat(51), id));
-        assertThrows(NullPointerException.class, () -> new Account("clan", null));
     }
 }

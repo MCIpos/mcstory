@@ -1,6 +1,6 @@
 package io.github.mcipos.mcstory.tools;
 
-import io.github.mcipos.mcstory.api.model.Account;
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
@@ -44,15 +44,6 @@ public interface StoryToolPort {
      * @return A future holding the UUID, or empty when nobody matches.
      */
     CompletableFuture<Optional<UUID>> resolvePlayer(String nameOrUuid);
-
-    /**
-     * Maps a player to the account their history is kept under: the player
-     * account, or another account the server keys players by.
-     *
-     * @param playerUuid The player's UUID.
-     * @return A future holding the account, or empty when the player has none right now.
-     */
-    CompletableFuture<Optional<Account>> playerAccount(UUID playerUuid);
 
     /**
      * Archives a story.

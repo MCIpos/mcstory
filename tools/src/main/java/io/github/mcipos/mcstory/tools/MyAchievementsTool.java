@@ -1,5 +1,6 @@
 package io.github.mcipos.mcstory.tools;
 
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 
 import java.util.List;
@@ -66,9 +67,7 @@ public final class MyAchievementsTool implements PluginTool {
         UUID uuid = caller.playerUuid().get();
         return port.isOnlinePlayer(uuid)
             .thenCompose(online -> Boolean.TRUE.equals(online)
-                ? port.playerAccount(uuid).thenCompose(account -> account.isPresent()
-                    ? port.achievements(account.get()).thenApply(MyAchievementsTool::format)
-                    : CompletableFuture.completedFuture(format(List.of())))
+                ? port.achievements(Account.player(uuid)).thenApply(MyAchievementsTool::format)
                 : CompletableFuture.completedFuture(NOT_A_PLAYER))
             .exceptionally(ex -> "Error: Your achievements could not be read right now.");
     }

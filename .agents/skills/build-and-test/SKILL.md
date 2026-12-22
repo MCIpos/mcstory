@@ -17,6 +17,7 @@ Compile all modules, run the tests in `common`, `tools` and `bukkit`, and produc
 
 ## Prerequisites
 
+- The `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables, so Gradle can resolve the MCLibs libraries from GitHub Packages.
 - Network access. The `io.github.mcengine.build-logic` convention plugin comes from the Gradle Plugin Portal.
 
 ## Steps

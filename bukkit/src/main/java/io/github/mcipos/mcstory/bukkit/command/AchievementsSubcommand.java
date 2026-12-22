@@ -1,8 +1,8 @@
 package io.github.mcipos.mcstory.bukkit.command;
 
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcipos.mcstory.api.StoryArchive;
 import io.github.mcipos.mcstory.bukkit.permission.Permissions;
-import io.github.mcipos.mcstory.common.account.PlayerAccounts;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -21,19 +21,12 @@ final class AchievementsSubcommand implements SubCommand {
     private final StoryArchive archive;
 
     /**
-     * Which account a player's achievements belong to.
-     */
-    private final PlayerAccounts accounts;
-
-    /**
      * Creates the subcommand.
      *
      * @param archive  Where the achievements are read from.
-     * @param accounts Which account a player's achievements belong to.
      */
-    AchievementsSubcommand(StoryArchive archive, PlayerAccounts accounts) {
+    AchievementsSubcommand(StoryArchive archive) {
         this.archive = archive;
-        this.accounts = accounts;
     }
 
     @Override
@@ -72,7 +65,7 @@ final class AchievementsSubcommand implements SubCommand {
             }
         }
         String name = target.getName();
-        accounts.of(target.getUniqueId()).thenCompose(archive::achievements).thenAccept(achievements -> {
+        archive.achievements(Account.player(target.getUniqueId())).thenAccept(achievements -> {
             if (achievements.isEmpty()) {
                 sender.sendMessage(Replies.PREFIX + name + " has no achievements yet.");
                 return;

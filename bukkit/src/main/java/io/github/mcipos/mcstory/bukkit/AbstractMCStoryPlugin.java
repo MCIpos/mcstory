@@ -6,11 +6,9 @@ import io.github.mcipos.mcstory.bukkit.bridge.AgentIntegration;
 import io.github.mcipos.mcstory.bukkit.config.AgentsSettings;
 import io.github.mcipos.mcstory.bukkit.config.MCAgentsGlobal;
 import io.github.mcipos.mcstory.bukkit.config.StoryConfig;
-import io.github.mcipos.mcstory.bukkit.host.AccountBinding;
 import io.github.mcipos.mcstory.bukkit.scheduler.PlatformScheduler;
 import io.github.mcipos.mcstory.bukkit.scheduler.Schedulers;
 import io.github.mcipos.mcstory.common.ArchiveService;
-import io.github.mcipos.mcstory.common.account.PlayerAccounts;
 import io.github.mcipos.mcstory.common.chronicle.EventQueue;
 import io.github.mcipos.mcstory.common.storage.StoryStores;
 import org.bukkit.plugin.ServicePriority;
@@ -30,8 +28,7 @@ import java.util.concurrent.CompletableFuture;
  * <p>
  * The listener and command wiring lives in {@link ListenerRegistrar}, the
  * {@code /story status} lines in {@link StatusReport}, storage start-up in
- * {@link StoryStorage}, the account binding in
- * {@link AccountBinding}, and the MCAgents side (tools and the chronicler) in
+ * {@link StoryStorage}, and the MCAgents side (tools and the chronicler) in
  * {@link AgentIntegration}.
  * </p>
  */
@@ -51,12 +48,6 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
      * The archive service; null until enabled.
      */
     private ArchiveService archive;
-
-    /**
-     * Which account a player's stories and achievements belong to; null
-     * until enabled.
-     */
-    private PlayerAccounts accounts;
 
     /**
      * The MCAgents tools and the chronicler; null until enabled.
@@ -103,15 +94,13 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
 
         archive = new ArchiveService(store, new EventQueue(config.chronicle().queueCapacity()));
         getServer().getServicesManager().register(StoryArchive.class, archive, this, ServicePriority.Normal);
-        // A player's stories belong to the player account.
-        accounts = AccountBinding.bind(this);
-        ListenerRegistrar.registerListeners(this, archive, accounts, config.capture());
-        ListenerRegistrar.registerCommand(this, archive, accounts, this::statusLines, this::writeStory);
+        ListenerRegistrar.registerListeners(this, archive, config.capture());
+        ListenerRegistrar.registerCommand(this, archive, this::statusLines, this::writeStory);
         storage.start(store, StoryStores.normalize(config.databaseType()));
 
         // Optional: expose the story tools to MCAgents and run the chronicler
         // when it is installed. Reflective, so MCStory runs unchanged without it.
-        agentIntegration = AgentIntegration.start(this, archive, accounts);
+        agentIntegration = AgentIntegration.start(this, archive);
         getLogger().info("MCStory has been enabled!");
     }
 
@@ -212,7 +201,7 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
      * @return The lines.
      */
     protected List<String> statusLines() {
-        return StatusReport.lines(config.databaseType(), storage.isReady(), archive, accounts, getAgentsModel(),
+        return StatusReport.lines(config.databaseType(), storage.isReady(), archive, getAgentsModel(),
             agentIntegration);
     }
 }

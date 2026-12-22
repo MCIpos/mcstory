@@ -8,12 +8,11 @@ related:
   - "[Add a Story Store](../skills/add-story-store/SKILL.md)"
   - "[Add a Captured Server Event](../skills/add-event-listener/SKILL.md)"
   - "[[0002-key-stories-to-accounts]]"
-  - "[[0005-keep-shared-accounts-table-identical]]"
+  - "[[0006-shared-code-from-mclibs]]"
 source-paths:
-  - common/src/main/resources/schema/accounts/sqlite.sql
   - common/
   - bukkit/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Account Keys
@@ -22,13 +21,13 @@ Every story and achievement belongs to an account, an `account_type` plus an `ac
 
 * Every story and achievement belongs to an account, an `account_type` plus an
   `account_uuid`. A story with no account is about the server as a whole.
-* A player always resolves to `player` plus the player UUID (`bukkit/.../host/AccountBinding`).
+* A player always resolves to `player` plus the player UUID (`Account.player`).
   MCStory does not read MCIdentity.
 * `mcstory_stories` and `mcstory_achievements` reference the shared `accounts` table,
   which MCStory shares with MCMultiverse, MCRealm and other plugins keyed the same way.
-* `common/src/main/resources/schema/accounts/sqlite.sql` must stay byte-identical to the
-  copy in every plugin that shares it. `SharedAccountsChecksumTest` pins its SHA-256, so
-  never edit it alone.
+* `Account`, `AccountTypes` and `SharedAccounts`, which creates the `accounts` table and
+  registers an account before a row references it, come from MCLibs. Never write the
+  table's columns here: [[0006-shared-code-from-mclibs]].
 * The SQLite table and column names match the central server's.
 
 Account types and the storage layout for humans: `wiki/information/accounts.md` and

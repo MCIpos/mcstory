@@ -1,5 +1,7 @@
 package io.github.mcipos.mcstory.api.model;
 
+import io.github.mcengine.mclibs.api.account.Account;
+
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Objects;

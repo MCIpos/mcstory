@@ -1,6 +1,6 @@
 package io.github.mcipos.mcstory.tools;
 
-import io.github.mcipos.mcstory.api.model.Account;
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
@@ -41,11 +41,6 @@ final class FakePort implements StoryToolPort {
     public CompletableFuture<Optional<UUID>> resolvePlayer(String nameOrUuid) {
         boolean steve = Set.of("Steve", STEVE.toString()).contains(nameOrUuid);
         return CompletableFuture.completedFuture(steve ? Optional.of(STEVE) : Optional.empty());
-    }
-
-    @Override
-    public CompletableFuture<Optional<Account>> playerAccount(UUID playerUuid) {
-        return CompletableFuture.completedFuture(Optional.of(Account.player(playerUuid)));
     }
 
     @Override
