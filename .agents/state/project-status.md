@@ -17,7 +17,7 @@ updated: 2026-12-22
 - SQLite store and central-server store: complete, see [[repository-map]]
 - `/story` commands, including `/story create <prompt>`, each behind a permission node: complete, see [[permission-nodes]]
 - MCAgents tools (`RecentStoriesTool`, `MyAchievementsTool`, `GetStoryTool`, `RecordStoryTool`, `UpdateStoryTool`, `CreateStoryTool`, `AwardAchievementTool`): complete, see [Add an AI Tool](../skills/add-ai-tool/SKILL.md)
-- Chronicle event queue and agent prompts in `common`: complete, see [[repository-map]]
+- Chronicle event queue and agent prompts in `common`, run by `StoryAgent` in `bukkit`: complete, see [[repository-map]]
 - Publish and Release GitHub workflows: complete, see [[release-workflows]]
 
 ## Build and Test Health
@@ -31,8 +31,8 @@ updated: 2026-12-22
 
 - `project-version=0.6.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[repository-map]].
-- Server APIs 26.3, set by the convention plugin: `spigot-api` for `bukkit`, `folia-api` for `platforms/engine`.
-- Runtime library in `plugin.yml`: `gson 2.13.1`. Tests: JUnit `6.1.2`, set by the convention plugin.
+- Server API 26.3, set by the convention plugin: `spigot-api` for `bukkit`.
+- Shared code from MCLibs `0.1.0` (`compileOnly`, `depend`): see [[0006-shared-code-from-mclibs]]. Gson and the SQLite driver come from the server. Tests: JUnit `6.1.2`, set by the convention plugin.
 - Tests exist in `common`, `tools` and `bukkit`; `api` and `platforms/engine` have none.
 
 ## Last Change

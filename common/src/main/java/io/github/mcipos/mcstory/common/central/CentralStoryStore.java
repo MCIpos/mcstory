@@ -1,17 +1,27 @@
 package io.github.mcipos.mcstory.common.central;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import io.github.mcipos.mcstory.api.model.Account;
+import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.common.central.CentralHttpClient;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 import io.github.mcipos.mcstory.api.storage.IStoryStore;
 
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Central server implementation of {@link IStoryStore}.
@@ -32,6 +42,16 @@ import java.util.concurrent.CompletableFuture;
 public final class CentralStoryStore implements IStoryStore {
 
     /**
+     * Logger for failed reads.
+     */
+    private static final Logger LOGGER = Logger.getLogger(CentralStoryStore.class.getName());
+
+    /**
+     * The longest {@link #shutdown()} waits for writes still on their way.
+     */
+    private static final int CLOSE_TIMEOUT_SECONDS = 5;
+
+    /**
      * The path prefix every MCStory endpoint shares.
      */
     static final String PREFIX = "/api/mcstory";
@@ -47,6 +67,11 @@ public final class CentralStoryStore implements IStoryStore {
     private final CentralHttpClient http;
 
     /**
+     * The writes the server has not answered yet.
+     */
+    private final Set<CompletableFuture<?>> pending = ConcurrentHashMap.newKeySet();
+
+    /**
      * Creates a client for the given central server.
      *
      * @param baseUrl        The base URL of the central server, e.g. {@code https://server.com}.
@@ -54,7 +79,7 @@ public final class CentralStoryStore implements IStoryStore {
      * @param timeoutSeconds The connect and request timeout in seconds.
      */
     public CentralStoryStore(String baseUrl, String token, int timeoutSeconds) {
-        this.http = new CentralHttpClient(baseUrl, token, timeoutSeconds);
+        this.http = new CentralHttpClient(baseUrl, token, Duration.ofSeconds(timeoutSeconds));
     }
 
     @Override
@@ -64,7 +89,7 @@ public final class CentralStoryStore implements IStoryStore {
 
     @Override
     public CompletableFuture<Boolean> saveStory(Story story) {
-        return http.send("POST", PREFIX + "/stories", CentralJson.storyBody(story)).thenApply(response -> {
+        return write("POST", PREFIX + "/stories", CentralJson.storyBody(story), response -> {
             if (response.statusCode() == 201) {
                 return true;
             }
@@ -78,40 +103,39 @@ public final class CentralStoryStore implements IStoryStore {
 
     @Override
     public CompletableFuture<Optional<Story>> story(UUID id) {
-        return http.read(PREFIX + "/stories/" + id, Optional.empty(),
+        return read(PREFIX + "/stories/" + id, Optional.empty(),
             json -> Optional.of(CentralJson.story(json.getAsJsonObject().getAsJsonObject("story"))));
     }
 
     @Override
     public CompletableFuture<Boolean> updateStory(Story story) {
-        return http.send("PUT", PREFIX + "/stories/" + story.id(), CentralJson.storyEditBody(story))
-            .thenApply(response -> {
-                if (response.statusCode() == 200) {
-                    return true;
-                }
-                if (response.statusCode() == 404) {
-                    return false;
-                }
-                throw new IllegalStateException("Failed to update the story on the central server: status "
-                    + response.statusCode());
-            });
+        return write("PUT", PREFIX + "/stories/" + story.id(), CentralJson.storyEditBody(story), response -> {
+            if (response.statusCode() == 200) {
+                return true;
+            }
+            if (response.statusCode() == 404) {
+                return false;
+            }
+            throw new IllegalStateException("Failed to update the story on the central server: status "
+                + response.statusCode());
+        });
     }
 
     @Override
     public CompletableFuture<List<Story>> recentStories(int limit) {
-        return http.read(PREFIX + "/stories?limit=" + Math.max(1, limit), List.of(), CentralJson::stories);
+        return read(PREFIX + "/stories?limit=" + Math.max(1, limit), List.of(), CentralJson::stories);
     }
 
     @Override
     public CompletableFuture<List<Story>> accountStories(Account account, int limit) {
-        return http.read(path(account) + "/stories?limit=" + Math.max(1, limit), List.of(),
+        return read(path(account) + "/stories?limit=" + Math.max(1, limit), List.of(),
             CentralJson::stories);
     }
 
     @Override
     public CompletableFuture<AwardResult> award(Achievement achievement) {
         String path = path(achievement.account()) + "/achievements/" + achievement.key();
-        return http.send("PUT", path, CentralJson.achievementBody(achievement)).thenApply(response -> {
+        return write("PUT", path, CentralJson.achievementBody(achievement), response -> {
             int status = response.statusCode();
             if (status != 200 && status != 201) {
                 throw new IllegalStateException("Failed to award the achievement on the central server: status "
@@ -125,7 +149,42 @@ public final class CentralStoryStore implements IStoryStore {
 
     @Override
     public CompletableFuture<List<Achievement>> achievements(Account account) {
-        return http.read(path(account) + "/achievements", List.of(), CentralJson::achievements);
+        return read(path(account) + "/achievements", List.of(), CentralJson::achievements);
+    }
+
+    /**
+     * Reads a resource, answering with a neutral value when the server has none
+     * or cannot be read.
+     *
+     * @param path     The API path.
+     * @param fallback The neutral value.
+     * @param parser   Turns the reply into the value.
+     * @param <T>      The value type.
+     * @return A future holding the value.
+     */
+    private <T> CompletableFuture<T> read(String path, T fallback, Function<JsonElement, T> parser) {
+        return http.read(path, fallback, parser).exceptionally(ex -> {
+            LOGGER.log(Level.WARNING, "Could not read " + path, ex);
+            return fallback;
+        });
+    }
+
+    /**
+     * Sends a change, which {@link #shutdown()} waits for.
+     *
+     * @param method The HTTP method.
+     * @param path   The API path.
+     * @param body   The JSON body.
+     * @param reply  Turns the response into the result, or throws.
+     * @param <T>    The result type.
+     * @return A future holding the result.
+     */
+    private <T> CompletableFuture<T> write(String method, String path, JsonObject body,
+                                           Function<HttpResponse<String>, T> reply) {
+        CompletableFuture<T> write = http.send(method, path, body).thenApply(reply);
+        pending.add(write);
+        write.whenComplete((result, ex) -> pending.remove(write));
+        return write;
     }
 
     /**
@@ -144,8 +203,18 @@ public final class CentralStoryStore implements IStoryStore {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Closing the client drops every request, so writes on their way get a
+     * few seconds to be answered first.</p>
+     */
     @Override
     public void shutdown() {
+        CompletableFuture.allOf(pending.toArray(CompletableFuture[]::new))
+            .completeOnTimeout(null, CLOSE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .exceptionally(ex -> null)
+            .join();
         http.close();
     }
 }

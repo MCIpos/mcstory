@@ -4,7 +4,7 @@ description: The accounts table statement stays byte-identical to the copy in ev
 tags:
   - agents/decision
 date: 2026-11-20
-status: accepted
+status: superseded
 related:
   - "[[account-keys]]"
 ---
@@ -20,6 +20,8 @@ MCMultiverse, MCRealm and other plugins keyed by `account_type` and `account_uui
 Create `accounts` from `common/src/main/resources/schema/accounts/sqlite.sql`, register an account before writing a story or achievement, and reference it from `mcstory_stories` and `mcstory_achievements`. Every `plugin.yml` soft depends on MCMultiverse and MCRealm. Released as 0.6.0.
 
 ## Consequences
+
+Superseded by [[0006-shared-code-from-mclibs]]: MCLibs ships the statement and checks it.
 
 `SharedAccountsChecksumTest` pins the SHA-256 of the statement, so it must never be edited alone.
 

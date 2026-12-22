@@ -1,6 +1,6 @@
 package io.github.mcipos.mcstory.common.storage;
 
-import io.github.mcipos.mcstory.api.model.Account;
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
@@ -136,6 +136,22 @@ class SqliteStoryStoreTest {
             s.execute("PRAGMA foreign_keys = ON");
             org.junit.jupiter.api.Assertions.assertThrows(java.sql.SQLException.class, () -> s.executeUpdate(insert));
         }
+    }
+
+    @Test
+    void shutdownFinishesTheSchemaAndQueuedWritesFirst() {
+        String file = dir.resolve("closing.db").toString();
+        SqliteStoryStore closing = new SqliteStoryStore(file);
+        Story story = new Story(UUID.randomUUID(), "Gate", "In.", PLAYER, "minecraft", Instant.ofEpochMilli(1_000));
+        var created = closing.initialize();
+        var saved = closing.saveStory(story);
+        closing.shutdown();
+        assertTrue(created.isDone() && saved.isDone());
+        assertTrue(saved.join());
+
+        SqliteStoryStore reopened = new SqliteStoryStore(file);
+        assertEquals(Optional.of(story), reopened.story(story.id()).join());
+        reopened.shutdown();
     }
 
     @Test

@@ -1,5 +1,7 @@
 package io.github.mcipos.mcstory.bukkit.config;
 
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
 import org.bukkit.configuration.ConfigurationSection;
 
 /**
@@ -63,6 +65,6 @@ public record StoryConfig(boolean enabled, String databaseType, Chronicle chroni
                 config.getBoolean("capture.advancements", true),
                 config.getBoolean("capture.deaths", true),
                 config.getBoolean("capture.first_joins", true)),
-            AgentsSettings.read(config));
+            AgentsConfig.read(config));
     }
 }

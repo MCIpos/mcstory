@@ -7,7 +7,9 @@ import java.util.Properties;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -21,13 +23,15 @@ import java.util.logging.Logger;
 final class SqliteWorker {
 
     /**
+     * The longest {@link #close()} waits for queued work.
+     */
+    private static final int CLOSE_TIMEOUT_SECONDS = 5;
+
+    /**
      * Logger for a failed close.
      */
     private static final Logger LOGGER = Logger.getLogger(SqliteWorker.class.getName());
 
-    /**
-     * The JDBC URL of the database file.
-     */
     /** SQLite checks the shared accounts foreign keys only on connections that ask. */
     private static final Properties FOREIGN_KEYS = new Properties();
 
@@ -35,12 +39,16 @@ final class SqliteWorker {
         FOREIGN_KEYS.setProperty("foreign_keys", "true");
     }
 
+    /**
+     * The JDBC URL of the database file.
+     */
     private final String url;
 
     /**
      * The thread every piece of work runs on.
      */
-    private final ExecutorService thread = DaemonExecutors.single("MCStory-SQLite");
+    private final ExecutorService thread = Executors.newSingleThreadExecutor(
+        Thread.ofPlatform().daemon().name("MCStory-SQLite").factory());
 
     /**
      * The open connection; touched only on {@link #thread}.
@@ -82,7 +90,8 @@ final class SqliteWorker {
     }
 
     /**
-     * Closes the connection after the queued work and stops the thread.
+     * Closes the connection after the queued work, waiting a few seconds for it,
+     * and stops the thread.
      */
     void close() {
         if (thread.isShutdown()) {
@@ -98,6 +107,14 @@ final class SqliteWorker {
             }
             connection = null;
         });
-        DaemonExecutors.stop(thread);
+        thread.shutdown();
+        try {
+            if (!thread.awaitTermination(CLOSE_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                thread.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            thread.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 }

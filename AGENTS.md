@@ -16,8 +16,8 @@ updated: 2026-12-22
 ## Tech Stack
 
 - Java 25 toolchain, Gradle wrapper, the `io.github.mcengine.build-logic` convention plugin, Shadow for the engine jar.
-- Server API 26.3: `spigot-api` for `bukkit`, `folia-api` for `platforms/engine`.
-- SQLite store, central-server store, `gson` loaded by the server from `plugin.yml`.
+- Server API 26.3: `spigot-api` for `bukkit`.
+- SQLite store, central-server store, Gson and the SQLite driver from the server.
 - JUnit tests in `common`, `tools` and `bukkit`.
 
 ## Repository Map
@@ -25,22 +25,23 @@ updated: 2026-12-22
 | Path | Purpose |
 |------|---------|
 | `api/` | Contracts and model records (`StoryArchive`, `IStoryStore`). |
-| `common/` | Accounts, storage, central client, chronicle. |
+| `common/` | Storage, central store, chronicle. |
 | `tools/` | MCAgents AI tools. |
-| `bukkit/` | `/story` commands, listeners, config, permissions, scheduler, MCAgents bridge. |
-| `platforms/engine/` | The entry point, `plugin.yml`, `config.yml` and the released jar. |
+| `bukkit/` | The plugin on every server: entry point, `/story` commands, listeners, config, permissions, MCAgents tools and agent. |
+| `platforms/engine/` | `plugin.yml`, `config.yml` and the released jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |
 
 ## Key Boundaries
 
-- No server or MCAgents type in `api`, `common` or `tools`; MCAgents is bound by reflection: [Module Boundaries](.agents/architecture/module-boundaries.md).
+- No server or MCAgents type in `api`, `common` or `tools`; shared code comes from MCLibs, never shaded or copied: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Stories and achievements are keyed to accounts in the shared `accounts` table: [Account Keys](.agents/accounts/account-keys.md).
 - Every command and non-public tool has a permission node: [Permission Nodes](.agents/permissions/permission-nodes.md).
 
 ## External Integrations
 
-- MCAgents (optional, reflection) and MCMultiverse and MCRealm (soft dependencies sharing the `accounts` table): [Module Boundaries](.agents/architecture/module-boundaries.md), [Account Keys](.agents/accounts/account-keys.md).
+- MCLibs (required) provides the account key, the shared `accounts` table, the central client, the scheduler and the agent contract: [Decision 0006](.agents/decisions/0006-shared-code-from-mclibs.md).
+- MCAgents (optional, through the MCLibs `AgentService`), and MCMultiverse and MCRealm (soft dependencies sharing the `accounts` table): [Module Boundaries](.agents/architecture/module-boundaries.md), [Account Keys](.agents/accounts/account-keys.md).
 - The central server (`MCEngine/server-expressjs`) as an alternative store, in `io.github.mcipos.mcstory.common.central`: [Repository Map](.agents/architecture/repository-map.md).
 - MCEngine shared workflows and the `io.github.mcengine.build-logic` Gradle plugin: [Release Workflows](.agents/ci/release-workflows.md).
 

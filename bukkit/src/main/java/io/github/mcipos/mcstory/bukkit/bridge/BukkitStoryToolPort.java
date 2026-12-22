@@ -1,14 +1,13 @@
 package io.github.mcipos.mcstory.bukkit.bridge;
 
-import io.github.mcipos.mcstory.api.model.Account;
+import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 import io.github.mcipos.mcstory.api.storage.IStoryStore;
 import io.github.mcipos.mcstory.bukkit.permission.Permissions;
-import io.github.mcipos.mcstory.common.account.PlayerAccounts;
 import io.github.mcipos.mcstory.tools.StoryToolPort;
-import io.github.mcipos.mcstory.tools.ToolCaller;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -39,21 +38,14 @@ public final class BukkitStoryToolPort implements StoryToolPort {
     private final IStoryStore store;
 
     /**
-     * Which account a player's achievements belong to.
-     */
-    private final PlayerAccounts accounts;
-
-    /**
      * Creates the port.
      *
      * @param plugin   The owning plugin.
      * @param store    Where the archive is kept.
-     * @param accounts Which account a player's achievements belong to.
      */
-    public BukkitStoryToolPort(Plugin plugin, IStoryStore store, PlayerAccounts accounts) {
+    public BukkitStoryToolPort(Plugin plugin, IStoryStore store) {
         this.plugin = plugin;
         this.store = store;
-        this.accounts = accounts;
     }
 
     /**
@@ -92,14 +84,6 @@ public final class BukkitStoryToolPort implements StoryToolPort {
             Player player = Bukkit.getPlayerExact(value);
             return CompletableFuture.completedFuture(Optional.ofNullable(player).map(Player::getUniqueId));
         }
-    }
-
-    @Override
-    public CompletableFuture<Optional<Account>> playerAccount(UUID playerUuid) {
-        if (playerUuid == null) {
-            return CompletableFuture.completedFuture(Optional.empty());
-        }
-        return accounts.of(playerUuid).thenApply(Optional::of);
     }
 
     @Override

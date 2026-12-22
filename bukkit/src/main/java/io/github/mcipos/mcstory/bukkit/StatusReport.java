@@ -1,8 +1,8 @@
 package io.github.mcipos.mcstory.bukkit;
 
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import io.github.mcipos.mcstory.bukkit.bridge.AgentIntegration;
-import io.github.mcipos.mcstory.common.ArchiveService;
-import io.github.mcipos.mcstory.common.account.PlayerAccounts;
+import io.github.mcipos.mcstory.common.chronicle.EventQueue;
 import io.github.mcipos.mcstory.common.storage.StoryStores;
 
 import java.util.ArrayList;
@@ -10,9 +10,6 @@ import java.util.List;
 
 /**
  * Builds the {@code /story status} lines from the plugin's current parts.
- *
- * <p><strong>Internal.</strong> Package-private, used by
- * {@link AbstractMCStoryPlugin}.</p>
  */
 final class StatusReport {
 
@@ -24,26 +21,17 @@ final class StatusReport {
      *
      * @param databaseType The configured backend.
      * @param storageReady Whether storage has answered.
-     * @param archive      The archive service, or null while disabled.
-     * @param accounts     Which account players resolve to, or null while disabled.
-     * @param model        The resolved agent model, blank when none.
-     * @param integration  The MCAgents integration, or null when not started.
+     * @param queue        The events waiting for the chronicler.
+     * @param integration  The MCAgents integration.
      * @return The lines, in display order.
      */
-    static List<String> lines(String databaseType, boolean storageReady, ArchiveService archive,
-                              PlayerAccounts accounts, String model, AgentIntegration integration) {
+    static List<String> lines(String databaseType, boolean storageReady, EventQueue queue,
+                              AgentIntegration integration) {
         List<String> lines = new ArrayList<>();
         lines.add("Storage: " + StoryStores.normalize(databaseType) + (storageReady ? " (ready)" : " (connecting)"));
-        if (archive != null) {
-            lines.add("Events waiting: " + archive.queue().size() + ", dropped: " + archive.queue().dropped());
-        }
-        if (accounts != null) {
-            lines.add("Player accounts: " + accounts.type());
-        }
-        lines.add("Agent model: " + (model.isBlank() ? "none" : model));
-        if (integration != null) {
-            lines.addAll(integration.statusLines());
-        }
+        lines.add("Events waiting: " + queue.size() + ", dropped: " + queue.dropped());
+        lines.add("Player accounts: " + AccountTypes.PLAYER);
+        lines.addAll(integration.statusLines());
         return lines;
     }
 }

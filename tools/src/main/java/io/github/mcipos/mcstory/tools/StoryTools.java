@@ -1,10 +1,15 @@
 package io.github.mcipos.mcstory.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 /**
  * The MCStory tool set: its MCAgents category, the tools by role, and the
@@ -27,6 +32,11 @@ public final class StoryTools {
      * The source a story gets when the AI names none.
      */
     public static final String DEFAULT_SOURCE = "mcstory";
+
+    /**
+     * The start of the node of a tool that only reads; the tool's name follows.
+     */
+    public static final String READ_PERMISSION_PREFIX = "mcipos.mcstory.tool.";
 
     /**
      * The node a player needs before an agent acting for them may write the
@@ -68,7 +78,7 @@ public final class StoryTools {
      * @param writer The story writer behind {@code mcstory_create_story}.
      * @return The tools.
      */
-    public static List<PluginTool> all(StoryToolPort port, StoryWriterPort writer) {
+    public static List<AgentTool> all(StoryToolPort port, StoryWriterPort writer) {
         return List.of(new RecordStoryTool(port), new UpdateStoryTool(port), new CreateStoryTool(port, writer),
             new AwardAchievementTool(port), new RecentStoriesTool(port), new GetStoryTool(port),
             new MyAchievementsTool(port));
@@ -81,7 +91,7 @@ public final class StoryTools {
      * @param port The server port.
      * @return The story writers and readers.
      */
-    public static List<PluginTool> writer(StoryToolPort port) {
+    public static List<AgentTool> writer(StoryToolPort port) {
         return List.of(new RecordStoryTool(port), new UpdateStoryTool(port), new RecentStoriesTool(port),
             new GetStoryTool(port));
     }
@@ -92,7 +102,7 @@ public final class StoryTools {
      * @param port The server port.
      * @return The writing tools, plus the recent-stories reader for context.
      */
-    public static List<PluginTool> chronicler(StoryToolPort port) {
+    public static List<AgentTool> chronicler(StoryToolPort port) {
         return List.of(new RecordStoryTool(port), new AwardAchievementTool(port), new RecentStoriesTool(port));
     }
 
@@ -104,25 +114,28 @@ public final class StoryTools {
      */
     static Optional<UUID> storyId(Map<String, Object> arguments) {
         try {
-            return Optional.of(UUID.fromString(Arguments.text(arguments, "story_id")));
+            return Optional.of(UUID.fromString(ToolArguments.text(arguments, "story_id")));
         } catch (IllegalArgumentException e) {
             return Optional.empty();
         }
     }
 
     /**
-     * Checks that a caller may write, answering with the refusal when not.
+     * Runs a write when the caller may write, and answers with the refusal when not.
      *
      * @param port   The server port.
      * @param caller The caller.
-     * @return A future holding the refusal, or empty when the write may go ahead.
+     * @param write  The write.
+     * @return A future holding the write's answer, or the refusal.
      */
-    static CompletableFuture<Optional<String>> requireWrite(StoryToolPort port, ToolCaller caller) {
+    static CompletableFuture<String> ifMayWrite(StoryToolPort port, ToolCaller caller,
+                                                Supplier<CompletableFuture<String>> write) {
         if (caller == null || (!caller.isServer() && caller.playerUuid().isEmpty())) {
-            return CompletableFuture.completedFuture(Optional.of(WRITE_DENIED));
+            return CompletableFuture.completedFuture(WRITE_DENIED);
         }
         return port.mayWrite(caller)
-            .thenApply(allowed -> Boolean.TRUE.equals(allowed) ? Optional.<String>empty() : Optional.of(WRITE_DENIED))
-            .exceptionally(ex -> Optional.of(WRITE_DENIED));
+            .exceptionally(ex -> false)
+            .thenCompose(allowed -> Boolean.TRUE.equals(allowed) ? write.get()
+                : CompletableFuture.completedFuture(WRITE_DENIED));
     }
 }

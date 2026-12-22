@@ -1,15 +1,14 @@
 package io.github.mcipos.mcstory.bukkit.chronicle;
 
-import io.github.mcipos.mcstory.bukkit.bridge.MCAgentsBridge;
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.common.text.ErrorText;
 import io.github.mcipos.mcstory.common.chronicle.StoryRequestPrompt;
-import io.github.mcipos.mcstory.tools.PluginTool;
 import io.github.mcipos.mcstory.tools.StoryWriterPort;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
-import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 /**
@@ -30,19 +29,14 @@ public final class StoryWriter implements StoryWriterPort {
     private final Logger logger;
 
     /**
-     * The binding to MCAgents.
+     * MCStory's agent.
      */
-    private final MCAgentsBridge bridge;
+    private final StoryAgent agent;
 
     /**
      * The tools the agent writes with.
      */
-    private final List<PluginTool> tools;
-
-    /**
-     * Resolves the model and key at the moment a request runs.
-     */
-    private final Supplier<Chronicler.AgentTarget> target;
+    private final List<AgentTool> tools;
 
     /**
      * Whether storage is ready.
@@ -58,17 +52,15 @@ public final class StoryWriter implements StoryWriterPort {
      * Creates the writer.
      *
      * @param logger       The plugin logger.
-     * @param bridge       The binding to MCAgents.
+     * @param agent        MCStory's agent.
      * @param tools        The tools the agent writes with.
-     * @param target       Resolves the model and key.
      * @param storageReady Whether storage is ready.
      */
-    public StoryWriter(Logger logger, MCAgentsBridge bridge, List<PluginTool> tools,
-                       Supplier<Chronicler.AgentTarget> target, BooleanSupplier storageReady) {
+    public StoryWriter(Logger logger, StoryAgent agent, List<AgentTool> tools,
+                       BooleanSupplier storageReady) {
         this.logger = logger;
-        this.bridge = bridge;
+        this.agent = agent;
         this.tools = List.copyOf(tools);
-        this.target = target;
         this.storageReady = storageReady;
     }
 
@@ -83,28 +75,20 @@ public final class StoryWriter implements StoryWriterPort {
         if (!storageReady.getAsBoolean()) {
             return refuse("Storage is still connecting; try again shortly.");
         }
-        if (!bridge.isAvailable()) {
-            return refuse(MCAgentsBridge.PLUGIN_NAME + " is not available.");
+        if (!agent.isAvailable()) {
+            return refuse(StoryAgent.PROVIDER + " is not available.");
         }
-        Chronicler.AgentTarget resolved = target.get();
-        if (!resolved.usable()) {
+        if (!agent.isConfigured()) {
             return refuse("No AI model or OpenRouter key is configured.");
         }
         if (!running.compareAndSet(false, true)) {
             return refuse("The agent is already writing a story; try again when it is done.");
         }
-        CompletableFuture<String> answer;
-        try {
-            answer = bridge.prompt(resolved.model(), resolved.token(), prompt, tools);
-        } catch (RuntimeException e) {
-            running.set(false);
-            return CompletableFuture.failedFuture(e);
-        }
-        return answer.handle((text, ex) -> {
+        return agent.prompt(prompt, tools).handle((text, ex) -> {
             running.set(false);
             if (ex != null) {
                 logger.warning("The agent could not write the requested story: " + ex.getMessage());
-                throw new IllegalStateException("The agent could not write it: " + rootMessage(ex), ex);
+                throw new IllegalStateException("The agent could not write it: " + ErrorText.of(ex), ex);
             }
             String line = (text == null || text.isBlank()) ? "The agent finished without a reply." : text.strip();
             logger.info("Story request: " + line);
@@ -129,19 +113,5 @@ public final class StoryWriter implements StoryWriterPort {
      */
     private static CompletableFuture<String> refuse(String reason) {
         return CompletableFuture.failedFuture(new IllegalStateException(reason));
-    }
-
-    /**
-     * Finds the innermost message of a failure.
-     *
-     * @param ex The failure.
-     * @return Its deepest message.
-     */
-    private static String rootMessage(Throwable ex) {
-        Throwable cause = ex;
-        while (cause.getCause() != null && cause.getCause() != cause) {
-            cause = cause.getCause();
-        }
-        return cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
     }
 }

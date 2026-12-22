@@ -21,9 +21,11 @@ Every `/story` subcommand and every non-public AI tool has a permission node.
 * Every `/story` subcommand requires a node under `mcipos.mcstory.command`. Nodes are
   declared in `bukkit/.../permission/Permissions.java` and in `plugin.yml`;
   `PermissionsTest` checks that they match.
-* Every AI tool has a node. `PluginTool#getPermission()` defaults to
+* Every AI tool has a node. A read tool names
   `mcipos.mcstory.tool.<tool_name>`. Tools that write stories or award achievements use
   `mcipos.mcstory.agent.write`.
+* `ToolPermissionTest` locks every tool node, and `PermissionsTest` checks that `plugin.yml`
+  declares them.
 * A new node is added to `plugin.yml` in the same change.
 
 The node table for operators is in `wiki/guides/commands.md` and

@@ -1,12 +1,11 @@
 package io.github.mcipos.mcstory.bukkit.chronicle;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
-import io.github.mcipos.mcstory.bukkit.bridge.MCAgentsBridge;
-import io.github.mcipos.mcstory.bukkit.scheduler.PlatformTask;
-import io.github.mcipos.mcstory.bukkit.scheduler.Schedulers;
 import io.github.mcipos.mcstory.common.chronicle.ChroniclePrompt;
 import io.github.mcipos.mcstory.common.chronicle.EventQueue;
-import io.github.mcipos.mcstory.tools.PluginTool;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -14,7 +13,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
-import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 /**
@@ -34,11 +32,6 @@ import java.util.logging.Logger;
 public final class Chronicler {
 
     /**
-     * The placeholder MCAgents ships for "no key".
-     */
-    static final String TOKEN_PLACEHOLDER = "openrouter_api_key";
-
-    /**
      * The plugin logger.
      */
     private final Logger logger;
@@ -49,19 +42,14 @@ public final class Chronicler {
     private final EventQueue queue;
 
     /**
-     * The binding to MCAgents.
+     * MCStory's agent.
      */
-    private final MCAgentsBridge bridge;
+    private final StoryAgent agent;
 
     /**
      * The tools the agent writes with.
      */
-    private final List<PluginTool> tools;
-
-    /**
-     * Resolves the model and key at the moment a batch runs.
-     */
-    private final Supplier<AgentTarget> target;
+    private final List<AgentTool> tools;
 
     /**
      * Whether storage is ready.
@@ -98,19 +86,17 @@ public final class Chronicler {
      *
      * @param logger       The plugin logger.
      * @param queue        Where raw events wait.
-     * @param bridge       The binding to MCAgents.
+     * @param agent        MCStory's agent.
      * @param tools        The tools the agent writes with.
-     * @param target       Resolves the model and key.
      * @param storageReady Whether storage is ready.
      * @param batchSize    The most events per batch.
      */
-    public Chronicler(Logger logger, EventQueue queue, MCAgentsBridge bridge, List<PluginTool> tools,
-                      Supplier<AgentTarget> target, BooleanSupplier storageReady, int batchSize) {
+    public Chronicler(Logger logger, EventQueue queue, StoryAgent agent, List<AgentTool> tools,
+                      BooleanSupplier storageReady, int batchSize) {
         this.logger = logger;
         this.queue = queue;
-        this.bridge = bridge;
+        this.agent = agent;
         this.tools = List.copyOf(tools);
-        this.target = target;
         this.storageReady = storageReady;
         this.batchSize = batchSize;
     }
@@ -118,11 +104,12 @@ public final class Chronicler {
     /**
      * Starts the timer.
      *
+     * @param scheduler       The server's scheduling.
      * @param intervalSeconds Seconds between batches.
      */
-    public void start(int intervalSeconds) {
+    public void start(PlatformScheduler scheduler, int intervalSeconds) {
         long period = intervalSeconds * 1_000L;
-        task = Schedulers.runAsyncAtFixedRate(this::tick, period, period);
+        task = scheduler.runAsyncTimer(this::tick, period, period);
     }
 
     /**
@@ -152,8 +139,7 @@ public final class Chronicler {
         if (queue.size() == 0 || running.get()) {
             return;
         }
-        AgentTarget resolved = target.get();
-        String idle = idleReason(resolved);
+        String idle = idleReason();
         if (idle != null) {
             if (!idle.equals(lastIdleReason)) {
                 logger.info("Not writing stories yet: " + idle + ". Events stay queued.");
@@ -170,7 +156,7 @@ public final class Chronicler {
             running.set(false);
             return;
         }
-        bridge.prompt(resolved.model(), resolved.token(), ChroniclePrompt.build(batch), tools)
+        agent.prompt(ChroniclePrompt.build(batch), tools)
             .whenComplete((answer, ex) -> {
                 if (ex != null) {
                     retryOnce(batch, ex);
@@ -204,45 +190,18 @@ public final class Chronicler {
     /**
      * Says why no batch can be written now.
      *
-     * @param resolved The model and key.
      * @return The reason, or null when a batch can be written.
      */
-    private String idleReason(AgentTarget resolved) {
+    private String idleReason() {
         if (!storageReady.getAsBoolean()) {
             return "storage is still connecting";
         }
-        if (!bridge.isAvailable()) {
-            return MCAgentsBridge.PLUGIN_NAME + " is not available";
+        if (!agent.isAvailable()) {
+            return StoryAgent.PROVIDER + " is not available";
         }
-        if (!resolved.usable()) {
+        if (!agent.isConfigured()) {
             return "no AI model or OpenRouter key is configured";
         }
         return null;
-    }
-
-    /**
-     * The model and key the chronicler's agent runs on.
-     *
-     * @param model The OpenRouter model; blank when none is configured.
-     * @param token The OpenRouter API key; blank when none is configured.
-     */
-    public record AgentTarget(String model, String token) {
-
-        /**
-         * Treats a missing value or MCAgents' key placeholder as blank.
-         */
-        public AgentTarget {
-            model = model == null ? "" : model.trim();
-            token = (token == null || TOKEN_PLACEHOLDER.equalsIgnoreCase(token.trim())) ? "" : token.trim();
-        }
-
-        /**
-         * Reports whether the agent can be prompted with these.
-         *
-         * @return True when both are set.
-         */
-        public boolean usable() {
-            return !model.isEmpty() && !token.isEmpty();
-        }
     }
 }
