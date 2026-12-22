@@ -1,36 +1,7 @@
-plugins {
-    id 'java-library'
-}
-
+// Pure Java. The server provides the SQLite driver and plugin.yml's libraries Gson.
 dependencies {
     compileOnly project(':api')
     compileOnly 'com.google.code.gson:gson:2.13.1'
 
-    testImplementation project(':api')
-    testImplementation 'com.google.code.gson:gson:2.13.1'
     testImplementation 'org.xerial:sqlite-jdbc:3.50.3.0'
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.0'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.0'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-
-test {
-    useJUnitPlatform()
-}
-
-base {
-    archivesName = "${rootProject.name}-common"
-}
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-
-            pom {
-                name = "${rootProject.name}-${project.name}"
-                description = "MCIpos Plugin Common"
-            }
-        }
-    }
 }

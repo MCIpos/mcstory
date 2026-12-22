@@ -40,6 +40,5 @@ migration does the same for the shared archive.
 ./gradlew build
 ```
 
-The universal jar is `platforms/engine/build/libs/MCStory-{version}.jar`. Set
-`ENGINE_PLUGIN_JAR_PATH` to a server's `plugins/` folder to have the build copy it there.
+The universal jar is `platforms/engine/build/libs/MCStory-{version}.jar`.
 The modules are described in [modules](../information/modules.md).

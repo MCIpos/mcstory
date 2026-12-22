@@ -4,7 +4,7 @@ description: Steps for reporting a new server event to the chronicler, switched 
 metadata:
   tags: agents/skill area/capture
   related: "account-keys add-story-store"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add a Captured Server Event
@@ -29,9 +29,8 @@ belongs to their `player` account).
    `StoryConfig.read` as `capture.<key>`, defaulting to `true`.
 4. **Register it.** In `ListenerRegistrar.registerListeners`, register the listener when
    the new `capture` value is on.
-5. **Ship the key.** Add `<key>: true` under `capture` in the three
-   `platforms/{spigotmc,papermc,foliamc}/src/main/resources/config.yml`. They must stay
-   identical, which `DefaultConfigTest` checks.
+5. **Ship the key.** Add `<key>: true` under `capture` in
+   `platforms/engine/src/main/resources/config.yml`.
 6. **Docs.** Add a row for `capture.<key>` to `wiki/guides/configuration.md`.
 
 ## Related

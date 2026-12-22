@@ -21,7 +21,7 @@ Apply `io.github.mcengine.build-logic` in the root `build.gradle`, which adds `t
 
 ## Consequences
 
-`settings.gradle` resolves the plugin from GitHub Packages, so builds need `GITHUB_ACTOR` and `GITHUB_TOKEN`.
+- The build adopts new conventions by raising the plugin version. Since 0.3.0 the plugin comes from the Gradle Plugin Portal and also supplies the module dependencies, JUnit, the POMs and the shaded jar: [[2026-12-22-optimize-plugin]].
 
 ## Evidence
 

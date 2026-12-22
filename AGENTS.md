@@ -3,7 +3,7 @@ name: Agent Entry File
 description: Entry point for AI agents working in mcstory. Summarizes the repository and links to detailed docs, skills, current state, and history.
 tags:
   - agents/entry
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Agent Entry File
@@ -28,8 +28,7 @@ updated: 2026-12-05
 | `common/` | Accounts, storage, central client, chronicle. |
 | `tools/` | MCAgents AI tools. |
 | `bukkit/` | `/story` commands, listeners, config, permissions, scheduler, MCAgents bridge. |
-| `platforms/{spigotmc,papermc,foliamc}/` | One entry point per server. |
-| `platforms/engine/` | Shades every module into the released jar. |
+| `platforms/engine/` | The entry point, `plugin.yml`, `config.yml` and the released jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |
 

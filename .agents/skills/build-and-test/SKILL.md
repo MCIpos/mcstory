@@ -4,7 +4,7 @@ description: Build every module, run the tests, and produce the universal MCStor
 metadata:
   tags: agents/skill area/gradle
   related: "repository-map release-workflows"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Build and Test mcstory
@@ -17,12 +17,11 @@ Compile all modules, run the tests in `common`, `tools` and `bukkit`, and produc
 
 ## Prerequisites
 
-- The `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables, so `settings.gradle` can resolve the `io.github.mcengine.build-logic` convention plugin from GitHub Packages.
-- The optional `ENGINE_PLUGIN_JAR_PATH` environment variable, to also copy the jar to a server folder.
+- Network access. The `io.github.mcengine.build-logic` convention plugin comes from the Gradle Plugin Portal.
 
 ## Steps
 
-1. Build everything and run the tests. The build finishes with `exportJar`.
+1. Build everything and run the tests.
    ```bash
    ./gradlew build
    ```
@@ -30,15 +29,11 @@ Compile all modules, run the tests in `common`, `tools` and `bukkit`, and produc
    ```bash
    ./gradlew :platforms:engine:shadowJar
    ```
-3. Copy the jar to the root `build/` directory, and to `ENGINE_PLUGIN_JAR_PATH` when set.
-   ```bash
-   ./gradlew :platforms:engine:exportJar
-   ```
 
 ## Verification
 
 - `./gradlew build` ends with `BUILD SUCCESSFUL`.
-- The jar is named `MCStory-{version}.jar`, where `{version}` is `project-version` in `gradle.properties`.
+- The jar is in `platforms/engine/build/libs/`, named `MCStory-{version}.jar`, where `{version}` is `project-version` in `gradle.properties`.
 
 ## Related
 

@@ -1,4 +1,4 @@
-package io.github.mcipos.mcstory.foliamc.scheduler;
+package io.github.mcipos.mcstory.engine;
 
 import io.github.mcipos.mcstory.bukkit.scheduler.PlatformScheduler;
 import io.github.mcipos.mcstory.bukkit.scheduler.PlatformTask;

@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcstory repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Project Status
@@ -24,16 +24,16 @@ updated: 2026-12-05
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | not run | 2026-12-05 |
-| Universal jar | `./gradlew :platforms:engine:shadowJar` | not run | 2026-12-05 |
+| Build and tests | `./gradlew build` | passed | 2026-12-22 |
+| Universal jar | `./gradlew :platforms:engine:shadowJar` | passed | 2026-12-22 |
 
 ## Versions and Environment
 
 - `project-version=0.6.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[repository-map]].
-- Server APIs 26.3: `spigot-api 26.3-R0.1-SNAPSHOT` in `bukkit/build.gradle`, `folia-api 26.3.build.5-alpha` in `platforms/foliamc/build.gradle`.
-- Runtime library in `plugin.yml`: `gson 2.13.1`. Tests: JUnit `6.1.0`.
-- Tests exist in `common`, `tools` and `bukkit`; `api` and the platform modules have none.
+- Server APIs 26.3, set by the convention plugin: `spigot-api` for `bukkit`, `folia-api` for `platforms/engine`.
+- Runtime library in `plugin.yml`: `gson 2.13.1`. Tests: JUnit `6.1.2`, set by the convention plugin.
+- Tests exist in `common`, `tools` and `bukkit`; `api` and `platforms/engine` have none.
 
 ## Last Change
 

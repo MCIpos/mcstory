@@ -14,7 +14,7 @@ source-paths:
   - tools/
   - bukkit/
   - platforms/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Module Boundaries
@@ -23,7 +23,7 @@ Pure-Java modules never import a server or MCAgents type.
 
 * `api`, `common` and `tools` are pure Java. They never import a Bukkit, Paper, Folia or
   MCAgents type.
-* Only `bukkit` and the `platforms:*` modules compile against a server API.
+* Only `bukkit` and `platforms:engine` compile against a server API.
 * MCAgents is a soft dependency. MCStory binds to it by reflection
   (`tools/.../MCAgentsToolAdapter`, `bukkit/.../bridge/MCAgentsBridge`) and never compiles
   against it, because MCAgents' packages live in another organization's registry.

@@ -4,47 +4,26 @@ import io.github.mcipos.mcstory.bukkit.config.AgentsSettings.Modality;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Proves the shipped {@code config.yml} copies are one file, and that it
- * ships every agent value as {@code global}.
+ * Proves the shipped {@code config.yml} is off, on SQLite, and defers every
+ * agent value to {@code global}.
  */
 class DefaultConfigTest {
 
     /**
-     * The platform modules that ship a {@code config.yml}.
+     * The shipped file, from this module's directory.
      */
-    private static final List<String> PLATFORMS = List.of("spigotmc", "papermc", "foliamc");
-
-    /**
-     * Finds a platform's copy from this module's directory.
-     *
-     * @param platform The platform module.
-     * @return The path.
-     */
-    private static Path copy(String platform) {
-        return Path.of("..", "platforms", platform, "src", "main", "resources", "config.yml");
-    }
-
-    @Test
-    void everyPlatformShipsTheSameFile() throws IOException {
-        String first = Files.readString(copy(PLATFORMS.get(0)));
-        for (String platform : PLATFORMS) {
-            assertEquals(first, Files.readString(copy(platform)), platform);
-        }
-    }
+    private static final Path CONFIG = Path.of("..", "platforms", "engine", "src", "main", "resources", "config.yml");
 
     @Test
     void shipsDisabledOnSqliteWithEveryAgentValueGlobal() {
-        StoryConfig config = StoryConfig.read(YamlConfiguration.loadConfiguration(copy("papermc").toFile()));
+        StoryConfig config = StoryConfig.read(YamlConfiguration.loadConfiguration(CONFIG.toFile()));
 
         assertFalse(config.enabled());
         assertEquals("sqlite", config.databaseType());

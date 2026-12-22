@@ -4,7 +4,7 @@ description: Steps for adding an MCStory tool that MCAgents offers under the mcs
 metadata:
   tags: agents/skill area/tools
   related: "module-boundaries permission-nodes account-keys"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add an AI Tool
@@ -35,7 +35,7 @@ Rules this task must keep: [[module-boundaries|Module Boundaries]],
    with MCAgents. Add it to `StoryTools.writer` or `StoryTools.chronicler` only when
    MCStory's own agents need it.
 5. **Declare the node.** For a read tool, add `mcipos.mcstory.tool.<name>` with
-   `default: true` to all four `platforms/*/src/main/resources/plugin.yml`, both as its own
+   `default: true` to `platforms/engine/src/main/resources/plugin.yml`, both as its own
    entry and as a child of `mcipos.mcstory.tool.*`. `PermissionsTest` requires the `true`
    default.
 6. **Test.** Cover the tool in `StoryToolsTest` (or `StoryEditToolsTest` for a tool that
