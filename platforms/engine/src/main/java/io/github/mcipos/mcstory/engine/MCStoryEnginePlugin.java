@@ -3,7 +3,6 @@ package io.github.mcipos.mcstory.engine;
 import io.github.mcipos.mcstory.bukkit.AbstractMCStoryPlugin;
 import io.github.mcipos.mcstory.bukkit.scheduler.BukkitPlatformScheduler;
 import io.github.mcipos.mcstory.bukkit.scheduler.PlatformScheduler;
-import io.github.mcipos.mcstory.foliamc.scheduler.FoliaPlatformScheduler;
 
 /**
  * Universal entry point.

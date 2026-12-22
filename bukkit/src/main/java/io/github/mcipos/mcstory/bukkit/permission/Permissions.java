@@ -3,8 +3,8 @@ package io.github.mcipos.mcstory.bukkit.permission;
 import java.util.List;
 
 /**
- * Every permission node MCStory checks. Each is declared in all four
- * {@code plugin.yml} files, which {@code PermissionsTest} verifies.
+ * Every permission node MCStory checks. Each is declared in
+ * {@code plugin.yml}, which {@code PermissionsTest} verifies.
  */
 public final class Permissions {
 

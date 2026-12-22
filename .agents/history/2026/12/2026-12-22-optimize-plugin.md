@@ -25,3 +25,10 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 | 4 | Release 0.7.0 | `release/0.7.0` | version, changelog, human docs |
 
 ## Progress
+
+### Task 1: build/convention-plugin
+
+- `io.github.mcengine.build-logic` 0.3.0 comes from the Gradle Plugin Portal and supplies what each module build file configured before. `api` and `platforms/engine` have none left.
+- `platforms/spigotmc`, `platforms/papermc` and `platforms/foliamc` are gone. Only the engine jar was ever released. Their `config.yml`, which was three identical files, and the Folia scheduler moved to `platforms/engine`.
+- `exportJar` and `ENGINE_PLUGIN_JAR_PATH` are gone; the GitHub release ships the jar.
+- `./gradlew build` passes, and the engine jar holds the same resources and classes as before apart from the removed entry points.

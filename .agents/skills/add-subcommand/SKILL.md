@@ -4,7 +4,7 @@ description: Steps for adding a /story subcommand with its own permission node.
 metadata:
   tags: agents/skill area/commands
   related: "permission-nodes module-boundaries"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add a Subcommand
@@ -27,9 +27,9 @@ Rule this task must keep: [[permission-nodes|Permission Nodes]].
 3. **List it.** Add the handler to the `all` list in the `StoryCommand` constructor, in
    help order. Pass any new dependency in through `StoryCommand` and
    `ListenerRegistrar.registerCommand`.
-4. **Declare the node.** Add it, with its default, to the `permissions` section of all four
-   `platforms/*/src/main/resources/plugin.yml` and to the `mcipos.mcstory.*` children.
-   `PermissionsTest` fails until the files and `Permissions.ALL` match.
+4. **Declare the node.** Add it, with its default, to the `permissions` section of
+   `platforms/engine/src/main/resources/plugin.yml` and to the `mcipos.mcstory.*` children.
+   `PermissionsTest` fails until the file and `Permissions.ALL` match.
 5. **Docs.** Add a row to the table in `wiki/guides/commands.md`.
 
 ## Related

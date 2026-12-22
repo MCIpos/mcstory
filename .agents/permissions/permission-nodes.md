@@ -11,7 +11,7 @@ related:
 source-paths:
   - bukkit/
   - platforms/engine/src/main/resources/plugin.yml
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Permission Nodes
@@ -19,12 +19,12 @@ updated: 2026-12-05
 Every `/story` subcommand and every non-public AI tool has a permission node.
 
 * Every `/story` subcommand requires a node under `mcipos.mcstory.command`. Nodes are
-  declared in `bukkit/.../permission/Permissions.java` and in every `plugin.yml`;
+  declared in `bukkit/.../permission/Permissions.java` and in `plugin.yml`;
   `PermissionsTest` checks that they match.
 * Every AI tool has a node. `PluginTool#getPermission()` defaults to
   `mcipos.mcstory.tool.<tool_name>`. Tools that write stories or award achievements use
   `mcipos.mcstory.agent.write`.
-* A new node is added to every `plugin.yml` in the same change.
+* A new node is added to `plugin.yml` in the same change.
 
 The node table for operators is in `wiki/guides/commands.md` and
 `wiki/information/ai-tools.md`.
