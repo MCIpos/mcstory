@@ -32,9 +32,9 @@ import java.util.logging.Logger;
  * call, and every call stays asynchronous on the client's executor, so the
  * game thread is never blocked.</p>
  *
- * <p>Failure semantics match the local store: reads resolve to an empty list,
- * after logging; {@link #initialize()}, {@link #saveStory}, {@link #updateStory}
- * and {@link #award} complete exceptionally so the caller can react. A story
+ * <p>Failure semantics match the local store: list reads resolve to an
+ * empty list, after logging; {@link #initialize()}, {@link #story}, {@link #saveStory},
+ * {@link #updateStory} and {@link #award} complete exceptionally so the caller can react. A story
  * whose id the server already holds answers false rather than failing, and so
  * does an update of a story it does not hold ({@code 404}, which is also what a
  * server older than server-expressjs 0.5.0 answers).</p>
@@ -103,7 +103,7 @@ public final class CentralStoryStore implements IStoryStore {
 
     @Override
     public CompletableFuture<Optional<Story>> story(UUID id) {
-        return read(PREFIX + "/stories/" + id, Optional.empty(),
+        return http.read(PREFIX + "/stories/" + id, Optional.empty(),
             json -> Optional.of(CentralJson.story(json.getAsJsonObject().getAsJsonObject("story"))));
     }
 

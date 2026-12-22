@@ -81,9 +81,6 @@ public final class SqliteStoryStore implements IStoryStore {
                     return rows.next() ? Optional.of(StoryRows.story(rows)) : Optional.<Story>empty();
                 }
             }
-        }).exceptionally(ex -> {
-            LOGGER.log(Level.WARNING, "Could not read a story", ex);
-            return Optional.empty();
         });
     }
 

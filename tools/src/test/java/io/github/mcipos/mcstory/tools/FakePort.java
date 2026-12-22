@@ -26,6 +26,7 @@ final class FakePort implements StoryToolPort {
     final List<Story> stories = new ArrayList<>();
     final Map<String, Achievement> achievements = new LinkedHashMap<>();
     boolean steveMayWrite;
+    boolean unreadable;
 
     @Override
     public CompletableFuture<Boolean> mayWrite(ToolCaller caller) {
@@ -52,6 +53,9 @@ final class FakePort implements StoryToolPort {
 
     @Override
     public CompletableFuture<Optional<Story>> story(UUID id) {
+        if (unreadable) {
+            return CompletableFuture.failedFuture(new IllegalStateException("offline"));
+        }
         return CompletableFuture.completedFuture(stories.stream().filter(s -> s.id().equals(id)).findFirst());
     }
 

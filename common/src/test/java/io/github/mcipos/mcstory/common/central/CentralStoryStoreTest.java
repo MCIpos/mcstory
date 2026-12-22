@@ -127,6 +127,8 @@ class CentralStoryStoreTest {
                 () -> wrong.saveStory(Story.create("t", "c", null, "s")).join());
             assertInstanceOf(IllegalStateException.class, failed.getCause());
             assertTrue(wrong.recentStories(5).join().isEmpty());
+            // An unreadable story is not a missing one.
+            assertThrows(CompletionException.class, () -> wrong.story(UUID.randomUUID()).join());
         } finally {
             wrong.shutdown();
         }
