@@ -9,7 +9,7 @@ date: 2026-12-22
 
 # Optimize Plugin
 
-**Status:** in progress
+**Status:** done, merged through release 0.7.0
 
 ## Goal
 
@@ -47,3 +47,8 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 
 - `IStoryStore#story` fails when the read failed, in both stores. It answered "empty", so `mcstory_get_story` and `mcstory_update_story` told the AI that no story has that id. Tests in both stores failed before.
 - The list reads still answer an empty list on failure: [[known-issues#^list-read-failure]].
+
+### Task 4: release/0.7.0
+
+- `project-version` is 0.7.0, with `wiki/logs/0/7/0/CHANGELOG.md`. A minor version while the major is 0: the plugin needs MCLibs, and library classes are gone.
+- `./gradlew build` passes. Not run on a live server.

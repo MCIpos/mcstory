@@ -8,7 +8,7 @@ server or the world as a whole.
 
 A type is lower-case, starts with a letter, and holds only `a-z`, `0-9` and `_`, at most
 50 characters (`^[a-z][a-z0-9_]{0,49}$`, the same on the central server). Two are
-named in `AccountTypes`:
+used so far:
 
 | Type | UUID | Used by |
 |---|---|---|
@@ -33,12 +33,13 @@ written.
 ## Feeding MCStory from another plugin
 
 Soft-depend on `MCStory`, compile against `io.github.mcipos:mcstory-api` from
-`https://maven.pkg.github.com/MCIpos/mcstory`, and submit events through the
+`https://maven.pkg.github.com/MCIpos/mcstory` and `io.github.mcengine:plugin-libs-api`, which
+holds `Account`, from `https://maven.pkg.github.com/MCEngine/plugin-libs`, and submit events through the
 `StoryArchive` service:
 
 ```java
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcipos.mcstory.api.StoryArchive;
-import io.github.mcipos.mcstory.api.model.Account;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
 
 StoryArchive archive = Bukkit.getServicesManager().load(StoryArchive.class);

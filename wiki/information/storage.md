@@ -23,9 +23,8 @@ every other plugin keyed by `account_type` + `account_uuid`, with
 CREATE TABLE IF NOT EXISTS accounts (account_type TEXT NOT NULL, account_uuid TEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (account_type, account_uuid));
 ```
 
-The statement is `common/src/main/resources/schema/accounts/sqlite.sql`, byte-identical to
-the copy in every plugin that shares the table, and `SharedAccountsChecksumTest` pins its
-SHA-256. Whichever plugin starts first creates it; `plugin.yml` soft depends on MCMultiverse
+The statement comes from the MCLibs plugin, so it is the same in every plugin that shares the
+table. Whichever plugin starts first creates it; `plugin.yml` soft depends on MCMultiverse
 and MCRealm so that, when installed, they start first. Before a story or an achievement is
 written for an account, the account is inserted into `accounts` if it is missing; a story
 about the world has no account and needs none. The connection turns SQLite's
@@ -50,6 +49,8 @@ ten seconds until it answers; the chronicler waits until it has. The calls, all 
 | `GET` | `/api/mcstory/accounts/{type}/{uuid}/stories?limit=` | One account's stories |
 | `PUT` | `/api/mcstory/accounts/{type}/{uuid}/achievements/{key}` | Awarding an achievement once |
 | `GET` | `/api/mcstory/accounts/{type}/{uuid}/achievements` | One account's achievements |
+
+When MCStory stops, it waits up to five seconds for writes the server has not answered.
 
 Redirects are never followed, so the token only ever reaches the configured host. The
 server keeps its own schema, accounts included.

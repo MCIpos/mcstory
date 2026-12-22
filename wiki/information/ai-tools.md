@@ -1,8 +1,8 @@
 # AI tools and the chronicler
 
-MCStory works with [MCAgents](https://github.com/MCPaimon/mcagents) when it is installed.
-It is bound by reflection, so MCStory runs unchanged without it; `plugin.yml` lists it as a
-soft dependency so it enables first.
+MCStory works with [MCAgents](https://github.com/MCPaimon/mcagents) 7.0.0 or newer when it
+is installed, and runs without it; `plugin.yml` lists it as a soft dependency so it enables
+first. The two meet through the agent contract of the MCLibs plugin.
 
 ## The tools
 
@@ -62,15 +62,16 @@ later.
 
 ## Known limit
 
-MCAgents has no way to unregister a tool. After MCStory is reloaded on its own, the old
-tools answer with an error until MCAgents restarts.
+MCAgents has no way to unregister a tool. While MCStory is switched off, its tools stay listed
+and answer with an error. When MCStory starts again it replaces them. MCStory registers its
+tools only when it starts, so restart the server after reloading MCAgents on its own.
 
 ## Permissions
 
-Every tool has a permission node. MCAgents 6.9.0 and later only offer a player the
+Every tool has a permission node. MCAgents only offers a player the
 tools they are OP for or hold the node of, so nobody spends tokens on a tool they cannot
-use, and they check the node again when the tool runs. The server caller is never
-restricted. Older MCAgents versions ignore the nodes.
+use, and it checks the node again when the tool runs. The server caller is never
+restricted.
 
 | Tool | Node | Default |
 |---|---|---|
