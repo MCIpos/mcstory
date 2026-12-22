@@ -14,9 +14,9 @@ import java.util.concurrent.CompletableFuture;
  * Where MCStory keeps its archive. Every call is asynchronous and never blocks
  * the calling thread.
  *
- * <p>Failure semantics: {@link #initialize()} and the writes complete
- * exceptionally so the caller can react; reads resolve to an empty list on
- * failure, after logging, and {@link #story(UUID)} to empty.</p>
+ * <p>Failure semantics: {@link #initialize()}, {@link #story(UUID)} and the
+ * writes complete exceptionally so the caller can react; the list reads resolve
+ * to an empty list on failure, after logging.</p>
  */
 public interface IStoryStore {
 
@@ -39,7 +39,7 @@ public interface IStoryStore {
      * Reads one story.
      *
      * @param id The story's id.
-     * @return A future holding the story, or empty when none has the id or the read failed.
+     * @return A future holding the story, or empty when none has the id; it fails when the read did.
      */
     CompletableFuture<Optional<Story>> story(UUID id);
 

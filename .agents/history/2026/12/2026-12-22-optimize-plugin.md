@@ -42,3 +42,8 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - One entry point is left, `MCStoryPlugin` in `bukkit`; `platforms/engine` holds only resources.
 - The MCLibs HTTP client closes without waiting, so `CentralStoryStore` waits up to five seconds for writes on their way, as `SqliteWorker` does.
 - The old `agents.model` key is no longer read.
+
+### Task 3: fix/story-read
+
+- `IStoryStore#story` fails when the read failed, in both stores. It answered "empty", so `mcstory_get_story` and `mcstory_update_story` told the AI that no story has that id. Tests in both stores failed before.
+- The list reads still answer an empty list on failure: [[known-issues#^list-read-failure]].

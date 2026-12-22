@@ -86,6 +86,15 @@ class StoryEditToolsTest {
     }
 
     @Test
+    void anUnreadableArchiveIsNotAMissingStory() {
+        port.unreadable = true;
+        Map<String, Object> args = Map.of("story_id", held.id().toString(), "title", "x");
+        assertEquals("Error: The story archive could not be read right now.",
+            new GetStoryTool(port).execute(args, SERVER).join());
+        assertEquals(StoryTools.WRITE_FAILED, new UpdateStoryTool(port).execute(args, SERVER).join());
+    }
+
+    @Test
     void createStoryHandsThePromptToTheWriterForWritersOnly() {
         java.util.List<String> asked = new java.util.ArrayList<>();
         CreateStoryTool tool = new CreateStoryTool(port, request -> {

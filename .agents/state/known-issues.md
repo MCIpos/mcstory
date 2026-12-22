@@ -15,6 +15,13 @@ updated: 2026-12-22
 - **Workaround:** Use `central` for a shared archive.
 - **Evidence:** [[2026-11-08-mcstory-bootstrap]]
 
+## A failed list read looks like an empty list ^list-read-failure
+
+- **Where:** `IStoryStore#recentStories`, `accountStories` and `achievements`, both stores
+- **Symptom:** When the archive cannot be read, `/story recent`, `/story achievements` and the matching AI tools answer that there is nothing yet. The failure is only in the server log.
+- **Workaround:** Check the log and `/story status`. The empty list is part of the `IStoryStore` contract; changing it also changes what plugins calling `StoryArchive` see.
+- **Evidence:** the `exceptionally` handlers in `SqliteStoryStore` and `CentralStoryStore`
+
 ## No tests in api and the engine module ^limited-test-coverage
 
 - **Where:** `api/`, `platforms/engine/`

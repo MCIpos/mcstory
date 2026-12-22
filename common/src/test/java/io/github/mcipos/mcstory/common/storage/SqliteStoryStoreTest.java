@@ -155,6 +155,18 @@ class SqliteStoryStoreTest {
     }
 
     @Test
+    void aStoryThatCannotBeReadIsAFailureNotAMissingStory() {
+        // Never initialized, so the table the query names does not exist.
+        SqliteStoryStore broken = new SqliteStoryStore(dir.resolve("broken.db").toString());
+        try {
+            org.junit.jupiter.api.Assertions.assertThrows(java.util.concurrent.CompletionException.class,
+                () -> broken.story(UUID.randomUUID()).join());
+        } finally {
+            broken.shutdown();
+        }
+    }
+
+    @Test
     void factoryBuildsSqliteAndRefusesUnknownTypes() {
         IllegalArgumentException unknown = org.junit.jupiter.api.Assertions.assertThrows(
             IllegalArgumentException.class, () -> StoryStores.create("oracle", java.util.Map.of()));
