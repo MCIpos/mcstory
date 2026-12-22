@@ -25,7 +25,7 @@
 `global` uses the value MCAgents is configured with, read at runtime from the same key
 under `agents` in `plugins/MCAgents/config.yml`, so the whole server shares one key and
 one model per modality. Any other value is used as written. MCStory's agent writes with
-the `text` model. A `model` key left over from an older file is read as the text model.
+the `text` model.
 
 Where the archive is kept, and what the central server must run, is described in
 [storage](../information/storage.md).

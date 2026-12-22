@@ -10,7 +10,7 @@ updated: 2026-12-22
 
 ## In Progress
 
-- [ ] Optimize the plugin and release 0.7.0: evidence: [[2026-12-22-optimize-plugin]]
+- None. Every task record in [[history-index]] is closed.
 
 ## Planned
 
