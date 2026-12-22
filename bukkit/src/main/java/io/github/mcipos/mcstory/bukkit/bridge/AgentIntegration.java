@@ -1,35 +1,37 @@
 package io.github.mcipos.mcstory.bukkit.bridge;
 
-import io.github.mcipos.mcstory.bukkit.AbstractMCStoryPlugin;
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcipos.mcstory.bukkit.chronicle.Chronicler;
+import io.github.mcipos.mcstory.bukkit.chronicle.StoryAgent;
 import io.github.mcipos.mcstory.bukkit.chronicle.StoryWriter;
 import io.github.mcipos.mcstory.bukkit.config.StoryConfig;
 import io.github.mcipos.mcstory.common.ArchiveService;
 import io.github.mcipos.mcstory.tools.StoryTools;
+import org.bukkit.plugin.Plugin;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
- * Everything MCStory does with MCAgents, started and stopped as one: binding,
- * registering the tools for every agent, and the chronicler.
+ * Everything MCStory does with MCAgents, started and stopped as one: the tools
+ * offered to every agent, the chronicler and the story writer.
  *
- * <p>Safe degradation: without MCAgents one warning is logged, nothing is
- * registered, and the archive, the listeners and {@code /story} keep working;
- * events wait in the queue and {@code /story create} answers that MCAgents is
- * not available.</p>
+ * <p>Safe degradation: without MCAgents nothing is registered, and the archive,
+ * the listeners and {@code /story} keep working; events wait in the queue and
+ * {@code /story create} answers that MCAgents is not available.</p>
  */
 public final class AgentIntegration {
 
     /**
-     * The binding to MCAgents.
+     * MCStory's own agent.
      */
-    private final MCAgentsBridge bridge;
+    private final StoryAgent agent;
 
     /**
-     * The tool names MCAgents accepted.
+     * How many tools MCAgents took.
      */
-    private final List<String> registered;
+    private final int registered;
 
     /**
      * The chronicler; null when {@code chronicle.enabled} is false.
@@ -41,46 +43,41 @@ public final class AgentIntegration {
      */
     private final StoryWriter writer;
 
-    /**
-     * Creates the integration.
-     *
-     * @param bridge     The binding.
-     * @param registered The tool names MCAgents accepted.
-     * @param chronicler The chronicler, or null.
-     * @param writer     The story writer.
-     */
-    private AgentIntegration(MCAgentsBridge bridge, List<String> registered, Chronicler chronicler,
-                             StoryWriter writer) {
-        this.bridge = bridge;
+    private AgentIntegration(StoryAgent agent, int registered, Chronicler chronicler, StoryWriter writer) {
+        this.agent = agent;
         this.registered = registered;
         this.chronicler = chronicler;
         this.writer = writer;
     }
 
     /**
-     * Binds to MCAgents, registers the tools and starts the chronicler.
+     * Registers the tools with MCAgents and starts the chronicler.
      *
-     * @param plugin  The plugin.
-     * @param archive  The archive service.
+     * @param plugin       The plugin.
+     * @param archive      The archive service.
+     * @param config       The configuration.
+     * @param storageReady Whether storage is ready.
      * @return The running integration.
      */
-    public static AgentIntegration start(AbstractMCStoryPlugin plugin, ArchiveService archive) {
-        MCAgentsBridge bridge = new MCAgentsBridge(plugin.getLogger());
+    public static AgentIntegration start(Plugin plugin, ArchiveService archive, StoryConfig config,
+                                         BooleanSupplier storageReady) {
+        StoryAgent agent = new StoryAgent(() -> AgentServices.find(plugin), config.agents());
         BukkitStoryToolPort port = new BukkitStoryToolPort(plugin, archive.store());
-        StoryWriter writer = new StoryWriter(plugin.getLogger(), bridge, StoryTools.writer(port),
-            () -> new Chronicler.AgentTarget(plugin.getAgentsModel(), plugin.getAgentsToken()),
-            plugin::isStorageReady);
-        List<String> registered = bridge.bind() ? bridge.register(StoryTools.all(port, writer)) : List.of();
+        StoryWriter writer = new StoryWriter(plugin.getLogger(), agent, StoryTools.writer(port), storageReady);
 
-        StoryConfig.Chronicle settings = plugin.getStoryConfig().chronicle();
+        List<AgentTool> tools = StoryTools.all(port, writer);
+        AgentServices.find(plugin).ifPresent(service ->
+            service.registerCategory(StoryTools.CATEGORY_ID, StoryTools.CATEGORY_DESCRIPTION));
+        int registered = AgentServices.register(plugin, tools) ? tools.size() : 0;
+
+        StoryConfig.Chronicle settings = config.chronicle();
         Chronicler chronicler = null;
         if (settings.enabled()) {
-            chronicler = new Chronicler(plugin.getLogger(), archive.queue(), bridge, StoryTools.chronicler(port),
-                () -> new Chronicler.AgentTarget(plugin.getAgentsModel(), plugin.getAgentsToken()),
-                plugin::isStorageReady, settings.batchSize());
+            chronicler = new Chronicler(plugin.getLogger(), archive.queue(), agent, StoryTools.chronicler(port),
+                storageReady, settings.batchSize());
             chronicler.start(settings.intervalSeconds());
         }
-        return new AgentIntegration(bridge, registered, chronicler, writer);
+        return new AgentIntegration(agent, registered, chronicler, writer);
     }
 
     /**
@@ -108,12 +105,12 @@ public final class AgentIntegration {
      * @return The lines.
      */
     public List<String> statusLines() {
-        List<String> lines = new ArrayList<>();
-        lines.add(MCAgentsBridge.PLUGIN_NAME + ": " + (bridge.isAvailable() ? "bound" : "not available")
-            + ", tools registered: " + registered.size());
-        lines.add("Chronicler: " + (chronicler == null ? "off"
-            : chronicler.isRunning() ? "writing a batch" : "waiting"));
-        lines.add("Story requests: " + (writer.isRunning() ? "writing one" : "idle"));
-        return lines;
+        String model = agent.model();
+        return List.of(
+            "Agent model: " + (model.isBlank() ? "none" : model),
+            StoryAgent.PROVIDER + ": " + (agent.isAvailable() ? "bound" : "not available")
+                + ", tools registered: " + registered,
+            "Chronicler: " + (chronicler == null ? "off" : chronicler.isRunning() ? "writing a batch" : "waiting"),
+            "Story requests: " + (writer.isRunning() ? "writing one" : "idle"));
     }
 }

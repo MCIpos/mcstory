@@ -1,13 +1,19 @@
 package io.github.mcipos.mcstory.bukkit.chronicle;
 
+import io.github.mcengine.mclibs.api.agent.AgentReply;
+import io.github.mcengine.mclibs.api.agent.AgentRequest;
+import io.github.mcengine.mclibs.api.agent.AgentService;
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
-import io.github.mcipos.mcstory.bukkit.bridge.MCAgentsBridge;
 import io.github.mcipos.mcstory.common.chronicle.ChroniclePrompt;
 import io.github.mcipos.mcstory.common.chronicle.EventQueue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
 
@@ -15,7 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -32,27 +37,32 @@ class ChroniclerTest {
     private static final StoryEvent THIRD = StoryEvent.now("minecraft", "death", null, null, "third");
 
     private final EventQueue queue = new EventQueue(10);
-    private final MCAgentsBridge bridge = mock(MCAgentsBridge.class);
+    private final AgentService service = mock(AgentService.class);
+    private Optional<AgentService> running = Optional.of(service);
     private boolean storageReady = true;
-    private String key = "key";
     private Chronicler chronicler;
 
     @BeforeEach
     void setUp() {
-        when(bridge.isAvailable()).thenReturn(true);
-        chronicler = new Chronicler(Logger.getLogger("ChroniclerTest"), queue, bridge, List.of(),
-            () -> new Chronicler.AgentTarget("some/model", key), () -> storageReady, 2);
+        when(service.model(any())).thenReturn("some/model");
+        when(service.token()).thenReturn("key");
+        StoryAgent agent = new StoryAgent(() -> running, new AgentsSettings(null, null));
+        chronicler = new Chronicler(Logger.getLogger("ChroniclerTest"), queue, agent, List.of(), () -> storageReady, 2);
         queue.offer(FIRST);
         queue.offer(SECOND);
     }
 
-    private void answerWith(CompletableFuture<String> answer) {
-        when(bridge.prompt(any(), any(), any(), any())).thenReturn(answer);
+    private void answerWith(CompletableFuture<AgentReply> answer) {
+        when(service.send(any())).thenReturn(answer);
+    }
+
+    private static AgentReply reply(String text) {
+        return new AgentReply(text, 0, 0, 0);
     }
 
     @Test
     void writesOneBatchAtATime() {
-        CompletableFuture<String> answer = new CompletableFuture<>();
+        CompletableFuture<AgentReply> answer = new CompletableFuture<>();
         answerWith(answer);
         queue.offer(THIRD);
 
@@ -60,10 +70,15 @@ class ChroniclerTest {
         assertTrue(chronicler.isRunning());
         chronicler.tick();
         assertEquals(1, queue.size());
-        verify(bridge).prompt(eq("some/model"), eq("key"), eq(ChroniclePrompt.build(List.of(FIRST, SECOND))),
-            eq(List.of()));
+        ArgumentCaptor<AgentRequest> sent = ArgumentCaptor.forClass(AgentRequest.class);
+        verify(service).send(sent.capture());
+        assertEquals(ToolCaller.SERVER, sent.getValue().caller());
+        assertEquals("some/model", sent.getValue().model());
+        assertEquals("key", sent.getValue().token());
+        assertEquals(ChroniclePrompt.build(List.of(FIRST, SECOND)), sent.getValue().prompt());
+        assertEquals(List.of(), sent.getValue().tools());
 
-        answer.complete("Recorded one story.");
+        answer.complete(reply("Recorded one story."));
         assertFalse(chronicler.isRunning());
         chronicler.tick();
         assertEquals(0, queue.size());
@@ -76,16 +91,25 @@ class ChroniclerTest {
         chronicler.tick();
         storageReady = true;
 
-        when(bridge.isAvailable()).thenReturn(false);
+        running = Optional.empty();
         chronicler.tick();
-        when(bridge.isAvailable()).thenReturn(true);
+        running = Optional.of(service);
 
-        key = "openrouter_api_key";
+        when(service.token()).thenReturn("");
         chronicler.tick();
 
         assertEquals(2, queue.size());
         assertFalse(chronicler.isRunning());
-        verify(bridge, never()).prompt(any(), any(), any(), any());
+        verify(service, never()).send(any());
+    }
+
+    @Test
+    void anAgentThatThrowsDoesNotBlockTheNextBatch() {
+        when(service.send(any())).thenThrow(new IllegalStateException("closed"));
+
+        chronicler.tick();
+        assertFalse(chronicler.isRunning());
+        assertEquals(2, queue.size());
     }
 
     @Test
@@ -106,7 +130,7 @@ class ChroniclerTest {
     void aBatchWrittenOnTheSecondTryIsNotDropped() {
         answerWith(CompletableFuture.failedFuture(new IllegalStateException("503")));
         chronicler.tick();
-        answerWith(CompletableFuture.completedFuture("Recorded."));
+        answerWith(CompletableFuture.completedFuture(reply("Recorded.")));
         chronicler.tick();
 
         assertEquals(0, queue.size());

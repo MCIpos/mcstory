@@ -1,5 +1,7 @@
 package io.github.mcipos.mcstory.tools;
 
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
 import io.github.mcipos.mcstory.api.model.Story;
 
 import java.util.List;
@@ -10,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
  * Reads the newest stories in the archive. Read-only and open to every caller:
  * the archive is the server's public history.
  */
-public final class RecentStoriesTool implements PluginTool {
+public final class RecentStoriesTool extends StoryTool {
 
     /**
      * The name the AI calls this tool by.
@@ -27,10 +29,15 @@ public final class RecentStoriesTool implements PluginTool {
      */
     static final int MAX_LIMIT = 20;
 
-    /**
-     * The server port.
-     */
-    private final StoryToolPort port;
+    private static final String DESCRIPTION =
+        "Read the newest stories in the server's story archive, newest first, to retell the server's "
+        + "history, to keep new lore consistent with it, or to find the id of a story to update.";
+
+    private static final String SCHEMA =
+        "{\"type\":\"object\",\"properties\":{"
+        + "\"limit\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":" + MAX_LIMIT
+        + ",\"description\":\"How many stories to read; " + DEFAULT_LIMIT + " when left out.\"}"
+        + "},\"additionalProperties\":false}";
 
     /**
      * Creates the tool.
@@ -38,36 +45,12 @@ public final class RecentStoriesTool implements PluginTool {
      * @param port The server port.
      */
     public RecentStoriesTool(StoryToolPort port) {
-        this.port = port;
-    }
-
-    @Override
-    public String getName() {
-        return NAME;
-    }
-
-    @Override
-    public String getDescription() {
-        return "Read the newest stories in the server's story archive, newest first, to retell the server's "
-            + "history, to keep new lore consistent with it, or to find the id of a story to update.";
-    }
-
-    @Override
-    public String getParametersJsonSchema() {
-        return "{\"type\":\"object\",\"properties\":{"
-            + "\"limit\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":" + MAX_LIMIT
-            + ",\"description\":\"How many stories to read; " + DEFAULT_LIMIT + " when left out.\"}"
-            + "},\"additionalProperties\":false}";
-    }
-
-    @Override
-    public List<String> getCategories() {
-        return StoryTools.CATEGORIES;
+        super(port, NAME, StoryTools.READ_PERMISSION_PREFIX + NAME, DESCRIPTION, SCHEMA);
     }
 
     @Override
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
-        int limit = Arguments.integer(arguments, "limit", DEFAULT_LIMIT, 1, MAX_LIMIT);
+        int limit = ToolArguments.integer(arguments, "limit", DEFAULT_LIMIT, 1, MAX_LIMIT);
         return port.recentStories(limit)
             .thenApply(RecentStoriesTool::format)
             .exceptionally(ex -> "Error: The story archive could not be read right now.");

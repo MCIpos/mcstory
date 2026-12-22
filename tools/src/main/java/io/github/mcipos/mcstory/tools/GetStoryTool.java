@@ -1,6 +1,7 @@
 package io.github.mcipos.mcstory.tools;
 
-import java.util.List;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
@@ -8,17 +9,21 @@ import java.util.concurrent.CompletableFuture;
  * Reads one story in full by its id. Read-only and open to every caller: the
  * archive is the server's public history.
  */
-public final class GetStoryTool implements PluginTool {
+public final class GetStoryTool extends StoryTool {
 
     /**
      * The name the AI calls this tool by.
      */
     public static final String NAME = "mcstory_get_story";
 
-    /**
-     * The server port.
-     */
-    private final StoryToolPort port;
+    private static final String DESCRIPTION =
+        "Read one story from the server's story archive in full, by the id "
+        + RecentStoriesTool.NAME + " shows, for example before updating it.";
+
+    private static final String SCHEMA =
+        "{\"type\":\"object\",\"properties\":{"
+        + "\"story_id\":{\"type\":\"string\",\"description\":\"The story's id, a UUID.\"}"
+        + "},\"required\":[\"story_id\"],\"additionalProperties\":false}";
 
     /**
      * Creates the tool.
@@ -26,30 +31,7 @@ public final class GetStoryTool implements PluginTool {
      * @param port The server port.
      */
     public GetStoryTool(StoryToolPort port) {
-        this.port = port;
-    }
-
-    @Override
-    public String getName() {
-        return NAME;
-    }
-
-    @Override
-    public String getDescription() {
-        return "Read one story from the server's story archive in full, by the id "
-            + RecentStoriesTool.NAME + " shows, for example before updating it.";
-    }
-
-    @Override
-    public String getParametersJsonSchema() {
-        return "{\"type\":\"object\",\"properties\":{"
-            + "\"story_id\":{\"type\":\"string\",\"description\":\"The story's id, a UUID.\"}"
-            + "},\"required\":[\"story_id\"],\"additionalProperties\":false}";
-    }
-
-    @Override
-    public List<String> getCategories() {
-        return StoryTools.CATEGORIES;
+        super(port, NAME, StoryTools.READ_PERMISSION_PREFIX + NAME, DESCRIPTION, SCHEMA);
     }
 
     @Override

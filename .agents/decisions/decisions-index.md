@@ -11,6 +11,6 @@ updated: 2026-12-22
 - 0001 accepted: [[0001-adopt-mcengine-convention-plugin|Adopt the MCEngine Convention Plugin]]
 - 0002 accepted: [[0002-key-stories-to-accounts|Key Stories and Achievements to Accounts]]
 - 0003 accepted: [[0003-permission-node-per-command-and-tool|One Permission Node per Command and Tool]]
-- 0004 accepted: [[0004-bind-mcagents-by-reflection|Bind MCAgents by Reflection]]
+- 0004 superseded by 0006: [[0004-bind-mcagents-by-reflection|Bind MCAgents by Reflection]]
 - 0005 superseded by 0006: [[0005-keep-shared-accounts-table-identical|Keep the Shared accounts Table Identical]]
 - 0006 accepted: [[0006-shared-code-from-mclibs|Shared Code from MCLibs]]

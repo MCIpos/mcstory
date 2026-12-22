@@ -1,10 +1,10 @@
 package io.github.mcipos.mcstory.bukkit;
 
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcipos.mcstory.api.StoryArchive;
 import io.github.mcipos.mcstory.api.storage.IStoryStore;
 import io.github.mcipos.mcstory.bukkit.bridge.AgentIntegration;
-import io.github.mcipos.mcstory.bukkit.config.AgentsSettings;
-import io.github.mcipos.mcstory.bukkit.config.MCAgentsGlobal;
 import io.github.mcipos.mcstory.bukkit.config.StoryConfig;
 import io.github.mcipos.mcstory.bukkit.scheduler.PlatformScheduler;
 import io.github.mcipos.mcstory.bukkit.scheduler.Schedulers;
@@ -14,8 +14,6 @@ import io.github.mcipos.mcstory.common.storage.StoryStores;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Shared bootstrap for every platform plugin entry point.
@@ -40,11 +38,6 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
     private final StoryStorage storage = new StoryStorage(this);
 
     /**
-     * {@code config.yml}, read on enable.
-     */
-    private volatile StoryConfig config;
-
-    /**
      * The archive service; null until enabled.
      */
     private ArchiveService archive;
@@ -63,7 +56,7 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
 
     /**
      * Boots the plugin: reads the configuration, opens storage, and registers
-     * the archive service, the listeners and the command.
+     * the archive service, the listeners, the AI tools and the command.
      */
     @Override
     public void onEnable() {
@@ -72,7 +65,7 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
         // Only config.yml is written up front: the enable flag lives in it,
         // and a disabled plugin never creates its database.
         saveDefaultConfig();
-        config = StoryConfig.read(getConfig());
+        StoryConfig config = StoryConfig.read(getConfig());
         if (!config.enabled()) {
             getLogger().warning("Plugin is disabled in config.yml. Disabling...");
             getServer().getPluginManager().disablePlugin(this);
@@ -80,8 +73,8 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
         }
 
         AgentsSettings agents = config.agents();
-        getLogger().info("AI agent model: " + (agents.globalModel(AgentsSettings.Modality.TEXT)
-            ? "global (MCAgents)" : agents.model(AgentsSettings.Modality.TEXT)));
+        getLogger().info("AI agent model: " + (agents.globalModel(Modality.TEXT)
+            ? "global (MCAgents)" : agents.model(Modality.TEXT)));
 
         IStoryStore store;
         try {
@@ -95,18 +88,20 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
         archive = new ArchiveService(store, new EventQueue(config.chronicle().queueCapacity()));
         getServer().getServicesManager().register(StoryArchive.class, archive, this, ServicePriority.Normal);
         ListenerRegistrar.registerListeners(this, archive, config.capture());
-        ListenerRegistrar.registerCommand(this, archive, this::statusLines, this::writeStory);
         storage.start(store, StoryStores.normalize(config.databaseType()));
 
-        // Optional: expose the story tools to MCAgents and run the chronicler
-        // when it is installed. Reflective, so MCStory runs unchanged without it.
-        agentIntegration = AgentIntegration.start(this, archive);
+        AgentIntegration integration = AgentIntegration.start(this, archive, config, storage::isReady);
+        agentIntegration = integration;
+        EventQueue queue = archive.queue();
+        ListenerRegistrar.registerCommand(this, archive,
+            () -> StatusReport.lines(config.databaseType(), storage.isReady(), queue, integration),
+            integration.writer());
         getLogger().info("MCStory has been enabled!");
     }
 
     /**
-     * Shuts the plugin down: stops the retries, withdraws the service, and
-     * closes storage.
+     * Shuts the plugin down: stops the chronicler and the retries, withdraws
+     * the service, and closes storage.
      */
     @Override
     public void onDisable() {
@@ -121,87 +116,5 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
             archive = null;
         }
         getLogger().info("MCStory has been disabled!");
-    }
-
-    /**
-     * Gets the configuration read on enable.
-     *
-     * @return The configuration, or null before enable.
-     */
-    public StoryConfig getStoryConfig() {
-        return config;
-    }
-
-    /**
-     * Gets the archive service.
-     *
-     * @return The service, or null while disabled.
-     */
-    public ArchiveService getArchive() {
-        return archive;
-    }
-
-    /**
-     * Reports whether storage has been initialized.
-     *
-     * @return True once the store answered.
-     */
-    public boolean isStorageReady() {
-        return storage.isReady();
-    }
-
-    /**
-     * Gets the {@code agents} block as configured, with {@code global} values
-     * left unresolved.
-     *
-     * @return The agents settings read on enable.
-     */
-    public AgentsSettings getAgentsSettings() {
-        return config == null ? new AgentsSettings(null, null) : config.agents();
-    }
-
-    /**
-     * Gets the AI model this plugin's agent work runs on: {@code agents.text},
-     * or MCAgents' own when it is {@code global}.
-     *
-     * @return The model id, blank when it is global and MCAgents has none.
-     */
-    public String getAgentsModel() {
-        return getAgentsSettings().resolveModel(AgentsSettings.Modality.TEXT, new MCAgentsGlobal());
-    }
-
-    /**
-     * Gets the OpenRouter API key this plugin's agent work runs on:
-     * {@code agents.token}, or MCAgents' own when it is {@code global}.
-     *
-     * @return The key, blank when it is global and MCAgents has none.
-     */
-    public String getAgentsToken() {
-        return getAgentsSettings().resolveToken(new MCAgentsGlobal());
-    }
-
-    /**
-     * Asks MCStory's agent for a story, for {@code /story create <prompt>}.
-     *
-     * @param request What the story should be.
-     * @return A future holding the agent's answer, failing with a message fit to
-     *         show when the agent cannot run.
-     */
-    public CompletableFuture<String> writeStory(String request) {
-        AgentIntegration integration = agentIntegration;
-        if (integration == null) {
-            return CompletableFuture.failedFuture(new IllegalStateException("MCStory is not running."));
-        }
-        return integration.writer().write(request);
-    }
-
-    /**
-     * Builds the {@code /story status} lines.
-     *
-     * @return The lines.
-     */
-    protected List<String> statusLines() {
-        return StatusReport.lines(config.databaseType(), storage.isReady(), archive, getAgentsModel(),
-            agentIntegration);
     }
 }

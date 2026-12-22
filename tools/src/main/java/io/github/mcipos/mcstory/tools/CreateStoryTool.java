@@ -1,6 +1,8 @@
 package io.github.mcipos.mcstory.tools;
 
-import java.util.List;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
+
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -11,17 +13,23 @@ import java.util.concurrent.CompletionException;
  * existing one. Writing: for the server, operators, and holders of
  * {@code mcipos.mcstory.agent.write}.
  */
-public final class CreateStoryTool implements PluginTool {
+public final class CreateStoryTool extends StoryTool {
 
     /**
      * The name the AI calls this tool by.
      */
     public static final String NAME = "mcstory_create_story";
 
-    /**
-     * The server port.
-     */
-    private final StoryToolPort port;
+    private static final String DESCRIPTION =
+        "Ask MCStory's chronicler to write a story from a request, such as 'tell how Steve founded the "
+        + "village' or 'add the siege to the story of the old fort'. It reads the archive, then adds a new "
+        + "story or updates the one the request is about, and answers with what it saved.";
+
+    private static final String SCHEMA =
+        "{\"type\":\"object\",\"properties\":{"
+        + "\"prompt\":{\"type\":\"string\",\"description\":\"What the story should be, in the operator's "
+        + "words.\"}"
+        + "},\"required\":[\"prompt\"],\"additionalProperties\":false}";
 
     /**
      * The story writer.
@@ -35,53 +43,14 @@ public final class CreateStoryTool implements PluginTool {
      * @param writer The story writer.
      */
     public CreateStoryTool(StoryToolPort port, StoryWriterPort writer) {
-        this.port = port;
+        super(port, NAME, StoryTools.WRITE_PERMISSION, DESCRIPTION, SCHEMA);
         this.writer = writer;
     }
 
     @Override
-    public String getName() {
-        return NAME;
-    }
-
-    @Override
-    public String getDescription() {
-        return "Ask MCStory's chronicler to write a story from a request, such as 'tell how Steve founded the "
-            + "village' or 'add the siege to the story of the old fort'. It reads the archive, then adds a new "
-            + "story or updates the one the request is about, and answers with what it saved.";
-    }
-
-    @Override
-    public String getParametersJsonSchema() {
-        return "{\"type\":\"object\",\"properties\":{"
-            + "\"prompt\":{\"type\":\"string\",\"description\":\"What the story should be, in the operator's "
-            + "words.\"}"
-            + "},\"required\":[\"prompt\"],\"additionalProperties\":false}";
-    }
-
-    @Override
-    public List<String> getCategories() {
-        return StoryTools.CATEGORIES;
-    }
-
-    /**
-     * Gates the tool on the node its own action already requires, so a player
-     * without it is never offered the tool.
-     *
-     * @return the node.
-     */
-    @Override
-    public String getPermission() {
-        return StoryTools.WRITE_PERMISSION;
-    }
-
-    @Override
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
-        return StoryTools.requireWrite(port, caller).thenCompose(denied -> {
-            if (denied.isPresent()) {
-                return CompletableFuture.completedFuture(denied.get());
-            }
-            String prompt = Arguments.text(arguments, "prompt");
+        return StoryTools.ifMayWrite(port, caller, () -> {
+            String prompt = ToolArguments.text(arguments, "prompt");
             if (prompt.isEmpty()) {
                 return CompletableFuture.completedFuture("Error: 'prompt' must say what the story should be.");
             }

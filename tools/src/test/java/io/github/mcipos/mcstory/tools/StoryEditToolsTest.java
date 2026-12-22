@@ -1,6 +1,7 @@
 package io.github.mcipos.mcstory.tools;
 
 import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcipos.mcstory.api.model.Story;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

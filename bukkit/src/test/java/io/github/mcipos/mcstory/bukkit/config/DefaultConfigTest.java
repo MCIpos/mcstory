@@ -1,6 +1,6 @@
 package io.github.mcipos.mcstory.bukkit.config;
 
-import io.github.mcipos.mcstory.bukkit.config.AgentsSettings.Modality;
+import io.github.mcengine.mclibs.api.agent.Modality;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 

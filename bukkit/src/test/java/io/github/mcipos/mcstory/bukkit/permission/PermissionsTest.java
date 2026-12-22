@@ -1,5 +1,8 @@
 package io.github.mcipos.mcstory.bukkit.permission;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcipos.mcstory.tools.StoryToolPort;
+import io.github.mcipos.mcstory.tools.StoryTools;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
@@ -8,14 +11,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 /**
- * Proves every node {@link Permissions} names is declared, and only those,
- * in {@code plugin.yml}, and that the wildcard grants them all.
+ * Proves {@code plugin.yml} declares every node {@link Permissions} and the AI
+ * tools name, and only those, and that the wildcards grant them.
  */
 class PermissionsTest {
 
@@ -33,7 +38,7 @@ class PermissionsTest {
     /**
      * The prefix of the AI tool nodes, which MCAgents reads and every player holds by default.
      */
-    private static final String TOOL_PREFIX = "mcipos.mcstory.tool.";
+    private static final String TOOL_PREFIX = StoryTools.READ_PERMISSION_PREFIX;
 
     @Test
     void theDescriptorDeclaresExactlyTheCheckedNodes() throws Exception {
@@ -46,12 +51,15 @@ class PermissionsTest {
 
         Set<String> declared = new HashSet<>(permissions.getKeys(false));
         declared.remove(WILDCARD);
-        for (String node : declared) {
-            if (node.startsWith(TOOL_PREFIX)) {
-                assertEquals("true", permissions.getString(node + "/default"), node);
-            }
+        Set<String> toolNodes = StoryTools.all(mock(StoryToolPort.class), request -> null).stream()
+            .map(AgentTool::getPermission)
+            .filter(node -> node.startsWith(TOOL_PREFIX))
+            .collect(Collectors.toSet());
+        assertEquals(toolNodes, permissions.getConfigurationSection(TOOL_PREFIX + "*/children").getKeys(false));
+        for (String node : toolNodes) {
+            assertEquals("true", permissions.getString(node + "/default"), node);
         }
-        declared.removeIf(node -> node.startsWith(TOOL_PREFIX));
+        assertTrue(declared.removeAll(toolNodes) && declared.remove(TOOL_PREFIX + "*"));
         assertEquals(Set.copyOf(Permissions.ALL), declared);
 
         ConfigurationSection children = permissions.getConfigurationSection(WILDCARD + "/children");

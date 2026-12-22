@@ -1,6 +1,7 @@
 package io.github.mcipos.mcstory.tools;
 
 import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
 
 import java.util.Map;
 import java.util.UUID;
@@ -43,9 +44,9 @@ final class AccountArguments {
      * @return A future holding the account, no account when none was named, or an error.
      */
     static CompletableFuture<Target> resolve(StoryToolPort port, Map<String, Object> arguments) {
-        String player = Arguments.text(arguments, "player");
-        String type = Arguments.text(arguments, "account_type");
-        String uuid = Arguments.text(arguments, "account_uuid");
+        String player = ToolArguments.text(arguments, "player");
+        String type = ToolArguments.text(arguments, "account_type");
+        String uuid = ToolArguments.text(arguments, "account_uuid");
         if (!type.isEmpty() || !uuid.isEmpty()) {
             if (!player.isEmpty()) {
                 return done(Target.error("Give either 'player' or 'account_type' with 'account_uuid', not both."));

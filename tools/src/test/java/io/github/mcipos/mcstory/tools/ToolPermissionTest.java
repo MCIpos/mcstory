@@ -1,52 +1,30 @@
 package io.github.mcipos.mcstory.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
-import java.lang.reflect.Proxy;
-import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Proves every tool names a permission node and that MCAgents can read it
- * through the adapter's proxy.
+ * Locks the node of every tool: server owners grant and deny them by name.
  */
 class ToolPermissionTest {
 
-    /** Stand-in for the part of MCAgents' AITool the node is read through. */
-    public interface SampleAITool {
-        String getName();
-
-        String getPermission();
-    }
-
-    private static PluginTool sampleTool() {
-        return (PluginTool) Proxy.newProxyInstance(PluginTool.class.getClassLoader(), new Class<?>[] {PluginTool.class},
-                (InvocationHandler) (proxy, method, args) -> {
-                    if (method.isDefault()) {
-                        return InvocationHandler.invokeDefault(proxy, method, args);
-                    }
-                    return "getName".equals(method.getName()) ? "sample_tool" : null;
-                });
-    }
-
     @Test
-    void aToolWithoutItsOwnNodeGetsThePluginPrefix() {
-        assertEquals(PluginTool.PERMISSION_PREFIX + "sample_tool", sampleTool().getPermission());
-    }
+    void everyToolKeepsItsNode() {
+        Map<String, String> nodes = StoryTools.all(new FakePort(), request -> null).stream()
+            .collect(Collectors.toMap(AgentTool::getName, AgentTool::getPermission));
 
-    @Test
-    void theAdapterAnswersGetPermission() throws Exception {
-        Method create = Arrays.stream(MCAgentsToolAdapter.class.getMethods())
-                .filter(m -> Modifier.isStatic(m.getModifiers()))
-                .filter(m -> Arrays.equals(m.getParameterTypes(), new Class<?>[] {Class.class, PluginTool.class}))
-                .findFirst().orElseThrow();
-
-        SampleAITool aiTool = (SampleAITool) create.invoke(null, SampleAITool.class, sampleTool());
-
-        assertEquals(PluginTool.PERMISSION_PREFIX + "sample_tool", aiTool.getPermission());
+        assertEquals(Map.of(
+            "mcstory_get_recent_stories", "mcipos.mcstory.tool.mcstory_get_recent_stories",
+            "mcstory_get_story", "mcipos.mcstory.tool.mcstory_get_story",
+            "mcstory_get_my_achievements", "mcipos.mcstory.tool.mcstory_get_my_achievements",
+            "mcstory_record_story", "mcipos.mcstory.agent.write",
+            "mcstory_update_story", "mcipos.mcstory.agent.write",
+            "mcstory_create_story", "mcipos.mcstory.agent.write",
+            "mcstory_award_achievement", "mcipos.mcstory.agent.write"), nodes);
     }
 }
