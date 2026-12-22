@@ -1,9 +1,9 @@
 package io.github.mcipos.mcstory.bukkit.chronicle;
 
 import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
-import io.github.mcipos.mcstory.bukkit.scheduler.PlatformTask;
-import io.github.mcipos.mcstory.bukkit.scheduler.Schedulers;
 import io.github.mcipos.mcstory.common.chronicle.ChroniclePrompt;
 import io.github.mcipos.mcstory.common.chronicle.EventQueue;
 
@@ -104,11 +104,12 @@ public final class Chronicler {
     /**
      * Starts the timer.
      *
+     * @param scheduler       The server's scheduling.
      * @param intervalSeconds Seconds between batches.
      */
-    public void start(int intervalSeconds) {
+    public void start(PlatformScheduler scheduler, int intervalSeconds) {
         long period = intervalSeconds * 1_000L;
-        task = Schedulers.runAsyncAtFixedRate(this::tick, period, period);
+        task = scheduler.runAsyncTimer(this::tick, period, period);
     }
 
     /**

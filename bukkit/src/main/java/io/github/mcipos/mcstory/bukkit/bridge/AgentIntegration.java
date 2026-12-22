@@ -2,6 +2,7 @@ package io.github.mcipos.mcstory.bukkit.bridge;
 
 import io.github.mcengine.mclibs.api.agent.AgentTool;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcipos.mcstory.bukkit.chronicle.Chronicler;
 import io.github.mcipos.mcstory.bukkit.chronicle.StoryAgent;
 import io.github.mcipos.mcstory.bukkit.chronicle.StoryWriter;
@@ -54,13 +55,14 @@ public final class AgentIntegration {
      * Registers the tools with MCAgents and starts the chronicler.
      *
      * @param plugin       The plugin.
+     * @param scheduler    The server's scheduling.
      * @param archive      The archive service.
      * @param config       The configuration.
      * @param storageReady Whether storage is ready.
      * @return The running integration.
      */
-    public static AgentIntegration start(Plugin plugin, ArchiveService archive, StoryConfig config,
-                                         BooleanSupplier storageReady) {
+    public static AgentIntegration start(Plugin plugin, PlatformScheduler scheduler, ArchiveService archive,
+                                         StoryConfig config, BooleanSupplier storageReady) {
         StoryAgent agent = new StoryAgent(() -> AgentServices.find(plugin), config.agents());
         BukkitStoryToolPort port = new BukkitStoryToolPort(plugin, archive.store());
         StoryWriter writer = new StoryWriter(plugin.getLogger(), agent, StoryTools.writer(port), storageReady);
@@ -75,7 +77,7 @@ public final class AgentIntegration {
         if (settings.enabled()) {
             chronicler = new Chronicler(plugin.getLogger(), archive.queue(), agent, StoryTools.chronicler(port),
                 storageReady, settings.batchSize());
-            chronicler.start(settings.intervalSeconds());
+            chronicler.start(scheduler, settings.intervalSeconds());
         }
         return new AgentIntegration(agent, registered, chronicler, writer);
     }

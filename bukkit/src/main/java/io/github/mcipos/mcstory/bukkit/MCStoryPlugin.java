@@ -2,35 +2,23 @@ package io.github.mcipos.mcstory.bukkit;
 
 import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.api.agent.Modality;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcipos.mcstory.api.StoryArchive;
 import io.github.mcipos.mcstory.api.storage.IStoryStore;
 import io.github.mcipos.mcstory.bukkit.bridge.AgentIntegration;
 import io.github.mcipos.mcstory.bukkit.config.StoryConfig;
-import io.github.mcipos.mcstory.bukkit.scheduler.PlatformScheduler;
-import io.github.mcipos.mcstory.bukkit.scheduler.Schedulers;
 import io.github.mcipos.mcstory.common.ArchiveService;
 import io.github.mcipos.mcstory.common.chronicle.EventQueue;
 import io.github.mcipos.mcstory.common.storage.StoryStores;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
-
 /**
- * Shared bootstrap for every platform plugin entry point.
- * <p>
- * This class holds the enable and disable order, which is identical across
- * SpigotMC, PaperMC, and Folia. Each platform module supplies only its
- * scheduler via {@link #createScheduler()} and extends this class with a
- * concrete entry point.
- * </p>
- * <p>
- * The listener and command wiring lives in {@link ListenerRegistrar}, the
- * {@code /story status} lines in {@link StatusReport}, storage start-up in
- * {@link StoryStorage}, and the MCAgents side (tools and the chronicler) in
- * {@link AgentIntegration}.
- * </p>
+ * MCStory's entry point on SpigotMC, PaperMC and Folia: the enable and disable
+ * order of its parts.
  */
-public abstract class AbstractMCStoryPlugin extends JavaPlugin {
+public final class MCStoryPlugin extends JavaPlugin {
 
     /**
      * Brings storage up and tracks whether it has finished.
@@ -48,20 +36,11 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
     private AgentIntegration agentIntegration;
 
     /**
-     * Supplies the platform specific scheduler installed during {@link #onEnable()}.
-     *
-     * @return the scheduler implementation for this platform.
-     */
-    protected abstract PlatformScheduler createScheduler();
-
-    /**
      * Boots the plugin: reads the configuration, opens storage, and registers
      * the archive service, the listeners, the AI tools and the command.
      */
     @Override
     public void onEnable() {
-        Schedulers.set(createScheduler());
-
         // Only config.yml is written up front: the enable flag lives in it,
         // and a disabled plugin never creates its database.
         saveDefaultConfig();
@@ -88,9 +67,10 @@ public abstract class AbstractMCStoryPlugin extends JavaPlugin {
         archive = new ArchiveService(store, new EventQueue(config.chronicle().queueCapacity()));
         getServer().getServicesManager().register(StoryArchive.class, archive, this, ServicePriority.Normal);
         ListenerRegistrar.registerListeners(this, archive, config.capture());
-        storage.start(store, StoryStores.normalize(config.databaseType()));
+        PlatformScheduler scheduler = PlatformSchedulers.create(this);
+        storage.start(scheduler, store, StoryStores.normalize(config.databaseType()));
 
-        AgentIntegration integration = AgentIntegration.start(this, archive, config, storage::isReady);
+        AgentIntegration integration = AgentIntegration.start(this, scheduler, archive, config, storage::isReady);
         agentIntegration = integration;
         EventQueue queue = archive.queue();
         ListenerRegistrar.registerCommand(this, archive,

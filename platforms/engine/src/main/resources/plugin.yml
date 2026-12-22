@@ -1,6 +1,6 @@
 name: ${name}
 version: ${version}
-main: io.github.mcipos.mcstory.engine.MCStoryEnginePlugin
+main: io.github.mcipos.mcstory.bukkit.MCStoryPlugin
 commands:
   story:
     description: Read the server's stories and achievements, or have the agent write one

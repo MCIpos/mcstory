@@ -1,4 +1,4 @@
 /**
- * The shared Bukkit-family bootstrap every platform entry point extends.
+ * The plugin on SpigotMC, PaperMC and Folia: its entry point and start-up.
  */
 package io.github.mcipos.mcstory.bukkit;

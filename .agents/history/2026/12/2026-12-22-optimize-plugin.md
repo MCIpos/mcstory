@@ -32,3 +32,13 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `platforms/spigotmc`, `platforms/papermc` and `platforms/foliamc` are gone. Only the engine jar was ever released. Their `config.yml`, which was three identical files, and the Folia scheduler moved to `platforms/engine`.
 - `exportJar` and `ENGINE_PLUGIN_JAR_PATH` are gone; the GitHub release ships the jar.
 - `./gradlew build` passes, and the engine jar holds the same resources and classes as before apart from the removed entry points.
+
+### Task 2: refactor/single-responsibility
+
+- `ChroniclerTest` came first: it locks when a batch is taken, retried once and dropped, which had no test.
+- MCLibs replaces the account key and the `accounts` statement, which was byte-identical, the central HTTP client, the schedulers, the `agents` settings, the tool mirror with its reflective adapter, and `MCAgentsBridge`: [[0006-shared-code-from-mclibs]].
+- `PlayerAccounts` and `AccountBinding` are gone: they had one implementation, and `Account.player` says the same.
+- `StoryAgent` holds what the chronicler and the story writer both did, and `StoryTool` what the seven tools repeated. Tool names and permission nodes are unchanged; `ToolPermissionTest` and `PermissionsTest` lock them.
+- One entry point is left, `MCStoryPlugin` in `bukkit`; `platforms/engine` holds only resources.
+- The MCLibs HTTP client closes without waiting, so `CentralStoryStore` waits up to five seconds for writes on their way, as `SqliteWorker` does.
+- The old `agents.model` key is no longer read.

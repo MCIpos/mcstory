@@ -1,8 +1,8 @@
 package io.github.mcipos.mcstory.bukkit;
 
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
 import io.github.mcipos.mcstory.api.storage.IStoryStore;
-import io.github.mcipos.mcstory.bukkit.scheduler.PlatformTask;
-import io.github.mcipos.mcstory.bukkit.scheduler.Schedulers;
 import io.github.mcipos.mcstory.common.storage.StoryStores;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * only delays the archive instead of leaving it half set up.
  *
  * <p><strong>Internal.</strong> Package-private, owned by
- * {@link AbstractMCStoryPlugin}.</p>
+ * {@link MCStoryPlugin}.</p>
  */
 final class StoryStorage {
 
@@ -79,11 +79,12 @@ final class StoryStorage {
     /**
      * Initializes the store now and keeps retrying until it succeeds.
      *
-     * @param store The store.
-     * @param type  The configured type, for log messages.
+     * @param scheduler The server's scheduling.
+     * @param store     The store.
+     * @param type      The configured type, for log messages.
      */
-    void start(IStoryStore store, String type) {
-        retryTask = Schedulers.runAsyncAtFixedRate(() -> attempt(store, type), RETRY_PERIOD_MILLIS,
+    void start(PlatformScheduler scheduler, IStoryStore store, String type) {
+        retryTask = scheduler.runAsyncTimer(() -> attempt(store, type), RETRY_PERIOD_MILLIS,
             RETRY_PERIOD_MILLIS);
         attempt(store, type);
     }
@@ -115,7 +116,8 @@ final class StoryStorage {
                 ready = true;
                 cancelRetries();
                 plugin.getLogger().info("Connected to " + type + " storage.");
-            } else {
+            } else if (retryTask != null) {
+                // Closing the store fails an attempt still running; that needs no warning.
                 plugin.getLogger().warning("Failed to initialize the " + type + " storage: " + ex.getMessage()
                     + ". Retrying in 10 seconds...");
             }
