@@ -23,7 +23,8 @@ table and the central server's table names) and
    `common/src/main/java/io/github/mcipos/mcstory/common/storage/`, or `common/central` for
    a remote service, implementing every method of `api/.../storage/IStoryStore`. Every
    method returns a `CompletableFuture`, so do the work on the store's own thread (see
-   `SqliteWorker` and `DaemonExecutors`), and reuse `StoryRows` for SQL row mapping.
+   `SqliteWorker`), let `shutdown()` finish queued work within a few seconds, and reuse
+   `StoryRows` for SQL row mapping.
 2. **Register it.** Add a case to the `switch` in `StoryStores.create`, reading its
    settings from the `options` map with `required`, and add the type to
    `StoryStores.SUPPORTED`.

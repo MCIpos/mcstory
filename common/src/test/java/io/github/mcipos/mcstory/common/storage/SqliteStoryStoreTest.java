@@ -139,6 +139,22 @@ class SqliteStoryStoreTest {
     }
 
     @Test
+    void shutdownFinishesTheSchemaAndQueuedWritesFirst() {
+        String file = dir.resolve("closing.db").toString();
+        SqliteStoryStore closing = new SqliteStoryStore(file);
+        Story story = new Story(UUID.randomUUID(), "Gate", "In.", PLAYER, "minecraft", Instant.ofEpochMilli(1_000));
+        var created = closing.initialize();
+        var saved = closing.saveStory(story);
+        closing.shutdown();
+        assertTrue(created.isDone() && saved.isDone());
+        assertTrue(saved.join());
+
+        SqliteStoryStore reopened = new SqliteStoryStore(file);
+        assertEquals(Optional.of(story), reopened.story(story.id()).join());
+        reopened.shutdown();
+    }
+
+    @Test
     void factoryBuildsSqliteAndRefusesUnknownTypes() {
         IllegalArgumentException unknown = org.junit.jupiter.api.Assertions.assertThrows(
             IllegalArgumentException.class, () -> StoryStores.create("oracle", java.util.Map.of()));

@@ -23,6 +23,8 @@ import java.util.UUID;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -44,6 +46,7 @@ class CentralStoryStoreTest {
     private final List<JsonObject> stories = new CopyOnWriteArrayList<>();
     private final Map<String, JsonObject> achievements = new ConcurrentHashMap<>();
     private final List<String> requests = new CopyOnWriteArrayList<>();
+    private volatile long replyDelayMillis;
     private HttpServer server;
     private CentralStoryStore store;
 
@@ -130,6 +133,15 @@ class CentralStoryStoreTest {
     }
 
     @Test
+    void shutdownWaitsForAWriteOnItsWay() {
+        replyDelayMillis = 300;
+        var saved = store.saveStory(Story.create("The Gate", "Steve went in.", PLAYER, "minecraft"));
+        store.shutdown();
+        assertTrue(saved.isDone());
+        assertTrue(saved.join());
+    }
+
+    @Test
     void theFactoryBuildsItFromTheCentralServerBlock() {
         var built = StoryStores.create("central", Map.of("url", "http://127.0.0.1:1", "timeout_seconds", "x"));
         try {
@@ -141,6 +153,7 @@ class CentralStoryStoreTest {
     }
 
     private void route(HttpExchange exchange) throws IOException {
+        LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(replyDelayMillis));
         String method = exchange.getRequestMethod();
         String path = exchange.getRequestURI().getPath();
         String query = exchange.getRequestURI().getRawQuery();
