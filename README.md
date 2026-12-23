@@ -13,3 +13,11 @@ server. It needs the [MCLibs](https://github.com/MCEngine/plugin-libs) plugin.
 - [Accounts](wiki/information/accounts.md), [storage](wiki/information/storage.md),
   [AI tools](wiki/information/ai-tools.md) and [modules](wiki/information/modules.md)
 - [Release notes](wiki/logs)
+
+## License
+
+MCStory is open core. You may use, change and sell it under the
+[MCIpos Open Core License](LICENSE), which is the MIT License with one added condition: if
+you build on it, fork it, distribute it or sell it, say where the original comes from and
+link to <https://github.com/MCIpos/mcstory>.
+[Read what this means](https://mcengine.github.io/license/).
