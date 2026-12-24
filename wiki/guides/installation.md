@@ -3,7 +3,7 @@
 ## Requirements
 
 - A SpigotMC, PaperMC or Folia server on Java 25.
-- [MCLibs](https://github.com/MCEngine/plugin-libs), 0.5.0 or newer. It holds the code the
+- [MCLibs](https://github.com/MCEngine/plugin-libs), 0.7.0 or newer. It holds the code the
   MCEngine family plugins share.
 - Optional: [MCAgents](https://github.com/MCPaimon/mcagents), 7.0.0 or newer. Without it MCStory still
   archives and serves stories and achievements, but no agent writes new ones. See
