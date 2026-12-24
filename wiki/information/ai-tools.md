@@ -57,8 +57,7 @@ ask itself.
 
 One request runs at a time; another one meanwhile, or one made while MCAgents is missing, no
 model or key resolves, or storage is still connecting, is refused with the reason rather than
-queued. With `database.type: central`, updating a story needs server-expressjs 0.5.0 or
-later.
+queued.
 
 ## Known limit
 

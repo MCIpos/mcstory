@@ -3,7 +3,7 @@
 ## Requirements
 
 - A SpigotMC, PaperMC or Folia server on Java 25.
-- [MCLibs](https://github.com/MCEngine/plugin-libs), 0.1.0 or newer. It holds the code the
+- [MCLibs](https://github.com/MCEngine/plugin-libs), 0.4.0 or newer. It holds the code the
   MCEngine family plugins share.
 - Optional: [MCAgents](https://github.com/MCPaimon/mcagents), 7.0.0 or newer. Without it MCStory still
   archives and serves stories and achievements, but no agent writes new ones. See
@@ -11,8 +11,8 @@
 - Optional: MCMultiverse and MCRealm, soft dependencies with no code binding. Either one,
   when installed, loads first and creates the shared `accounts` table; without them MCStory
   creates it. See [storage](../information/storage.md).
-- Optional: an [MCEngine/server-expressjs](https://github.com/MCEngine/server-expressjs)
-  deployment, 0.3.0 or later, to share one archive across servers. See
+- Optional: an [MCEngine/server-axum](https://github.com/MCEngine/server-axum)
+  deployment, 1.0.0 or newer, to share one archive across servers. See
   [storage](../information/storage.md).
 
 MCStory does not load without MCLibs. It starts with any of the others missing.

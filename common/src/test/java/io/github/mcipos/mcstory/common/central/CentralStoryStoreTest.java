@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Runs the central store against a small stand-in of {@code /api/mcstory}
- * that answers the way MCEngine/server-expressjs does.
+ * that answers the way MCEngine/server-axum does.
  */
 class CentralStoryStoreTest {
 

@@ -34,8 +34,8 @@ and MCRealm.
 ## The central server
 
 With `database.type: central`, the archive lives on an
-[MCEngine/server-expressjs](https://github.com/MCEngine/server-expressjs) deployment, 0.5.0
-or later (0.3.0 serves everything but reading and updating one story), instead of a local file, so every game server on the network writes into and
+[MCEngine/server-axum](https://github.com/MCEngine/server-axum) deployment, 1.0.0
+or newer, instead of a local file, so every game server on the network writes into and
 reads from one archive. MCStory checks the server's `/health` on enable and retries every
 ten seconds until it answers; the chronicler waits until it has. The calls, all with
 `Authorization: Bearer {central_server.token}`:
