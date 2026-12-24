@@ -36,8 +36,7 @@ import java.util.logging.Logger;
  * empty list, after logging; {@link #initialize()}, {@link #story}, {@link #saveStory},
  * {@link #updateStory} and {@link #award} complete exceptionally so the caller can react. A story
  * whose id the server already holds answers false rather than failing, and so
- * does an update of a story it does not hold ({@code 404}, which is also what a
- * server older than server-expressjs 0.5.0 answers).</p>
+ * does an update of a story it does not hold ({@code 404}).</p>
  */
 public final class CentralStoryStore implements IStoryStore {
 
@@ -75,7 +74,7 @@ public final class CentralStoryStore implements IStoryStore {
      * Creates a client for the given central server.
      *
      * @param baseUrl        The base URL of the central server, e.g. {@code https://server.com}.
-     * @param token          The bearer token matching the server's {@code SERVER_API_TOKEN}.
+     * @param token          The bearer token matching the server's {@code MCCENTRAL_SERVER_API_KEY}.
      * @param timeoutSeconds The connect and request timeout in seconds.
      */
     public CentralStoryStore(String baseUrl, String token, int timeoutSeconds) {

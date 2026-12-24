@@ -16,7 +16,7 @@ updated: 2026-12-22
 ## Tech Stack
 
 - Java 25 toolchain, Gradle wrapper, the `io.github.mcengine.build-logic` convention plugin, Shadow for the engine jar.
-- Server API 26.3: `spigot-api` for `bukkit`.
+- Server API 26.4: `spigot-api` for `bukkit`.
 - SQLite store, central-server store, Gson and the SQLite driver from the server.
 - JUnit tests in `common`, `tools` and `bukkit`.
 
@@ -44,7 +44,7 @@ updated: 2026-12-22
 
 - MCLibs (required) provides the account key, the shared `accounts` table, the central client, the scheduler and the agent contract: [Decision 0006](.agents/decisions/0006-shared-code-from-mclibs.md).
 - MCAgents (optional, through the MCLibs `AgentService`), and MCMultiverse and MCRealm (soft dependencies sharing the `accounts` table): [Module Boundaries](.agents/architecture/module-boundaries.md), [Account Keys](.agents/accounts/account-keys.md).
-- The central server (`MCEngine/server-expressjs`) as an alternative store, in `io.github.mcipos.mcstory.common.central`: [Repository Map](.agents/architecture/repository-map.md).
+- The central server (`MCEngine/server-axum`) as an alternative store, in `io.github.mcipos.mcstory.common.central`: [Repository Map](.agents/architecture/repository-map.md).
 - MCEngine shared workflows and the `io.github.mcengine.build-logic` Gradle plugin: [Release Workflows](.agents/ci/release-workflows.md).
 
 ## Documentation
