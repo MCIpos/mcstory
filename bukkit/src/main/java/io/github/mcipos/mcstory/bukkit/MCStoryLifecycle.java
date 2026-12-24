@@ -49,15 +49,8 @@ final class MCStoryLifecycle {
      * the API, the listeners, the AI tools and the command.
      */
     void start() {
-        // Only config.yml is written up front: the enable flag lives in it,
-        // and a disabled plugin never creates its database.
         plugin.saveDefaultConfig();
         StoryConfig config = StoryConfig.read(plugin.getConfig());
-        if (!config.enabled()) {
-            plugin.getLogger().warning("Plugin is disabled in config.yml. Disabling...");
-            plugin.getServer().getPluginManager().disablePlugin(plugin);
-            return;
-        }
 
         AgentsSettings agents = config.agents();
         plugin.getLogger().info("AI agent model: " + (agents.globalModel(Modality.TEXT)

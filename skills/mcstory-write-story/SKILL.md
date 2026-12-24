@@ -125,7 +125,7 @@ scheduler of the entity. Never call `join()` or `get()` on a game thread.
 
 ## Without MCStory
 
-`save` gives null and `rewrite` gives false. The provider is missing while `enable` is `false` in `plugins/MCStory/config.yml`, which is the default.
+`save` gives null and `rewrite` gives false.
 
 ## Verification
 

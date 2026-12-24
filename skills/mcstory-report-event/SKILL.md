@@ -104,7 +104,7 @@ public final class ClanChronicle {
 
 ## Without MCStory
 
-`warWon` returns false. The provider is missing while `enable` is `false` in `plugins/MCStory/config.yml`, which is the default.
+`warWon` returns false.
 
 ## Verification
 
