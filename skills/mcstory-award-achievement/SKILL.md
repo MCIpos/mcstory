@@ -49,7 +49,7 @@ repositories {
 dependencies {
     compileOnly 'io.github.mcipos:mcstory-api:0.9.0'
     compileOnly 'io.github.mcipos:mcstory-common:0.9.0'
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.4.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
 }
 ```
 

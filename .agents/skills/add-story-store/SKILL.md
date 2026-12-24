@@ -15,7 +15,7 @@ Rules this task must keep:
 - Table and column names (`mcstory_stories`, `mcstory_achievements`) match the central server's.
 - `common` is pure Java: no server type. MCLibs libraries are `compileOnly` and never shaded.
 - Failures: a list read gives an empty list after logging; `initialize`, `story`, `saveStory`, `updateStory` and `award` fail their future.
-- Only `MCStoryPlugin` and `MCStoryProvider` hold the store. Do not add a store getter.
+- Only `MCStoryLifecycle` and `MCStoryProvider` hold the store. Do not add a store getter.
 
 ## When to Use
 

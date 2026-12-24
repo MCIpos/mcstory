@@ -18,7 +18,7 @@ import java.util.function.Supplier;
  * Wires the {@code /story} command and the event listeners on enable.
  *
  * <p><strong>Internal.</strong> Package-private, called once by
- * {@link MCStoryPlugin}.</p>
+ * {@link MCStoryLifecycle}.</p>
  */
 final class ListenerRegistrar {
 

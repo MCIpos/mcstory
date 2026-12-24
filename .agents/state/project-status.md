@@ -34,9 +34,9 @@ updated: 2026-12-24
 - `project-version=0.9.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[repository-map]].
 - Server API 26.4, set by the convention plugin: `spigot-api` for `bukkit`.
-- Shared code from MCLibs `0.4.0` (`compileOnly`, `depend`): see [[0006-shared-code-from-mclibs]]. Gson and the SQLite driver come from the server. Tests: JUnit `6.1.3`, set by the convention plugin.
+- Shared code from MCLibs `0.5.0` (`compileOnly`, `depend`): see [[0006-shared-code-from-mclibs]]. Gson and the SQLite driver come from the server. Tests: JUnit `6.1.3`, set by the convention plugin.
 - Tests exist in `common`, `tools` and `bukkit`; `api` and `platforms/engine` have none.
 
 ## Last Change
 
-- [[2026-12-24-minecraft-26-4|Minecraft 26.4]]
+- [[2026-12-24-version-check|Plugin Class and Version Check]]
