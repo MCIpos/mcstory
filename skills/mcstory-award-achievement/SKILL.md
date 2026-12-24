@@ -47,8 +47,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcipos:mcstory-api:0.10.1'
-    compileOnly 'io.github.mcipos:mcstory-common:0.10.1'
+    compileOnly 'io.github.mcipos:mcstory-api:0.11.0'
+    compileOnly 'io.github.mcipos:mcstory-common:0.11.0'
     compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
 }
 ```
