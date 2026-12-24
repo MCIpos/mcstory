@@ -74,7 +74,7 @@ public final class CentralStoryStore implements IStoryStore {
      * Creates a client for the given central server.
      *
      * @param baseUrl        The base URL of the central server, e.g. {@code https://server.com}.
-     * @param token          The bearer token matching the server's {@code MCCENTRAL_SERVER_API_KEY}.
+     * @param token          An issued key of the server, or its master key.
      * @param timeoutSeconds The connect and request timeout in seconds.
      */
     public CentralStoryStore(String baseUrl, String token, int timeoutSeconds) {

@@ -92,18 +92,20 @@ public final class StoryTools {
      * @return The story writers and readers.
      */
     public static List<AgentTool> writer(StoryToolPort port) {
-        return List.of(new RecordStoryTool(port), new UpdateStoryTool(port), new RecentStoriesTool(port),
+        return List.of(new RecordStoryTool(port, false), new UpdateStoryTool(port, false), new RecentStoriesTool(port),
             new GetStoryTool(port));
     }
 
     /**
-     * Builds the tools MCStory's own chronicler writes with.
+     * Builds the tools MCStory's own chronicler writes one batch with. No person
+     * is there to confirm a call; the batch limits what they can do.
      *
-     * @param port The server port.
+     * @param batch The batch.
      * @return The writing tools, plus the recent-stories reader for context.
      */
-    public static List<AgentTool> chronicler(StoryToolPort port) {
-        return List.of(new RecordStoryTool(port), new AwardAchievementTool(port), new RecentStoriesTool(port));
+    public static List<AgentTool> chronicler(ChronicleBatch batch) {
+        return List.of(new RecordStoryTool(batch, false), new AwardAchievementTool(batch, false),
+            new RecentStoriesTool(batch));
     }
 
     /**

@@ -43,7 +43,7 @@ public final class CreateStoryTool extends StoryTool {
      * @param writer The story writer.
      */
     public CreateStoryTool(StoryToolPort port, StoryWriterPort writer) {
-        super(port, NAME, StoryTools.WRITE_PERMISSION, DESCRIPTION, SCHEMA);
+        super(port, NAME, StoryTools.WRITE_PERMISSION, DESCRIPTION, SCHEMA, true);
         this.writer = writer;
     }
 

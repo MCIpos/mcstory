@@ -43,12 +43,22 @@ public final class UpdateStoryTool extends StoryTool {
         + "},\"required\":[\"story_id\"],\"additionalProperties\":false}";
 
     /**
-     * Creates the tool.
+     * Creates the tool for every agent: a person confirms each call.
      *
      * @param port The server port.
      */
     public UpdateStoryTool(StoryToolPort port) {
-        super(port, NAME, StoryTools.WRITE_PERMISSION, DESCRIPTION, SCHEMA);
+        this(port, true);
+    }
+
+    /**
+     * Creates the tool.
+     *
+     * @param port         The server port.
+     * @param confirmation Whether a person has to confirm each call; false only for MCStory's own agent.
+     */
+    UpdateStoryTool(StoryToolPort port, boolean confirmation) {
+        super(port, NAME, StoryTools.WRITE_PERMISSION, DESCRIPTION, SCHEMA, confirmation);
     }
 
     @Override

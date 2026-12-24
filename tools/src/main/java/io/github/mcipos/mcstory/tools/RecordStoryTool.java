@@ -37,12 +37,22 @@ public final class RecordStoryTool extends StoryTool {
         + "},\"required\":[\"title\",\"content\"],\"additionalProperties\":false}";
 
     /**
-     * Creates the tool.
+     * Creates the tool for every agent: a person confirms each call.
      *
      * @param port The server port.
      */
     public RecordStoryTool(StoryToolPort port) {
-        super(port, NAME, StoryTools.WRITE_PERMISSION, DESCRIPTION, SCHEMA);
+        this(port, true);
+    }
+
+    /**
+     * Creates the tool.
+     *
+     * @param port         The server port.
+     * @param confirmation Whether a person has to confirm each call; false only for MCStory's own agent.
+     */
+    RecordStoryTool(StoryToolPort port, boolean confirmation) {
+        super(port, NAME, StoryTools.WRITE_PERMISSION, DESCRIPTION, SCHEMA, confirmation);
     }
 
     @Override
