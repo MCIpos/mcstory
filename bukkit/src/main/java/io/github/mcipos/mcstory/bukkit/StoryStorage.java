@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * only delays the archive instead of leaving it half set up.
  *
  * <p><strong>Internal.</strong> Package-private, owned by
- * {@link MCStoryPlugin}.</p>
+ * {@link MCStoryLifecycle}.</p>
  */
 final class StoryStorage {
 

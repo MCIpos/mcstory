@@ -36,6 +36,7 @@ updated: 2026-12-22
 ## Key Boundaries
 
 - `common/.../MCStoryProvider` is the whole API and only an API file: each function has at most one guard and one call: [Module Boundaries](.agents/architecture/module-boundaries.md).
+- `MCStoryPlugin` holds only what the server calls and hands it to `MCStoryLifecycle`. Put API in `MCStoryProvider`, never in the plugin class.
 - No server or MCAgents type in `api`, `common` or `tools`; shared code comes from MCLibs, never shaded or copied: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Stories and achievements are keyed to accounts in the shared `accounts` table: [Account Keys](.agents/accounts/account-keys.md).
 - Every command and non-public tool has a permission node: [Permission Nodes](.agents/permissions/permission-nodes.md).

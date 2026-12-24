@@ -25,7 +25,7 @@ Pure-Java modules never import a server or MCAgents type.
   MCAgents type.
 * Only `bukkit` compiles against a server API, `spigot-api`, and uses only what SpigotMC,
   PaperMC and Folia all provide.
-* Timed work goes through the MCLibs `PlatformScheduler` that `MCStoryPlugin` creates.
+* Timed work goes through the MCLibs `PlatformScheduler` that `MCStoryLifecycle` creates.
 * Shared code comes from MCLibs, a hard dependency that is never shaded and never copied
   here: [[0006-shared-code-from-mclibs]].
 * MCAgents is a soft dependency. The tools implement the MCLibs `AgentTool`, and
@@ -40,7 +40,7 @@ Pure-Java modules never import a server or MCAgents type.
 * Each function has at most one guard and one call. Logic goes to a class next to it, such as `ReadLimit`.
 * One Javadoc per function: what it does, what the future holds, when it fails, threads.
 * No getter for the store or the queue: the chronicler and `/story status` get them by constructor.
-* Commands, listeners and AI tools call the provider. `MCStoryPlugin` registers it with the services manager.
+* Commands, listeners and AI tools call the provider. `MCStoryLifecycle` registers it with the services manager.
 * `MCStoryProviderTest` fails when the file holds a loop, stream, lock, thread or static instance.
 
 Module contents: [[repository-map|Repository Map]].
