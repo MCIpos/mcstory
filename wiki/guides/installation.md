@@ -41,5 +41,5 @@ token with `read:packages`) first.
 ./gradlew build
 ```
 
-The universal jar is `platforms/engine/build/libs/MCStory-{version}.jar`.
+The universal jar is `build/libs/MCStory-{version}.jar`.
 The modules are described in [modules](../information/modules.md).

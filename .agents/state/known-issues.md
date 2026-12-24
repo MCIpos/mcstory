@@ -22,9 +22,9 @@ updated: 2026-12-24
 - **Workaround:** Check the log and `/story status`. The empty list is part of the `IStoryStore` contract; changing it also changes what plugins calling `MCStoryProvider` see.
 - **Evidence:** the `exceptionally` handlers in `SqliteStoryStore` and `CentralStoryStore`
 
-## No tests in api and the engine module ^limited-test-coverage
+## No tests in api ^limited-test-coverage
 
-- **Where:** `api/`, `platforms/engine/`
+- **Where:** `api/`
 - **Symptom:** Only `common`, `tools` and `bukkit` have test source sets.
 - **Workaround:** See [Build and Test mcstory](../skills/build-and-test/SKILL.md).
-- **Evidence:** `api/` and `platforms/engine/` have no `src/test` directory.
+- **Evidence:** `api/` has no `src/test` directory.

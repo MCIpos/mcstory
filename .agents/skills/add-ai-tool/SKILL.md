@@ -38,7 +38,7 @@ Rules this task must keep:
    with MCAgents. Add it to `StoryTools.writer` or `StoryTools.chronicler` only when
    MCStory's own agents need it.
 5. **Declare the node.** For a read tool, add `mcipos.mcstory.tool.<name>` with
-   `default: true` to `platforms/engine/src/main/resources/plugin.yml`, both as its own
+   `default: true` to `bukkit/src/main/resources/plugin.yml`, both as its own
    entry and as a child of `mcipos.mcstory.tool.*`. `PermissionsTest` requires both and
    the `true` default.
 6. **Test.** Add the node to `ToolPermissionTest`. Cover the tool in `StoryToolsTest` (or `StoryEditToolsTest` for a tool that
