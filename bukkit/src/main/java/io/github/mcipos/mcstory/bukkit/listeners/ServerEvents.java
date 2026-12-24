@@ -1,7 +1,7 @@
 package io.github.mcipos.mcstory.bukkit.listeners;
 
 import io.github.mcengine.mclibs.api.account.Account;
-import io.github.mcipos.mcstory.api.StoryArchive;
+import io.github.mcipos.mcstory.common.MCStoryProvider;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
 import org.bukkit.entity.Player;
 
@@ -34,7 +34,7 @@ final class ServerEvents {
      * @param player  The player.
      * @param details What happened.
      */
-    static void report(StoryArchive archive, String type, Player player, String details) {
+    static void report(MCStoryProvider archive, String type, Player player, String details) {
         String clipped = details.length() > StoryEvent.DETAILS_MAX
             ? details.substring(0, StoryEvent.DETAILS_MAX) : details;
         archive.submit(StoryEvent.now(SOURCE, type, Account.player(player.getUniqueId()), player.getName(), clipped));

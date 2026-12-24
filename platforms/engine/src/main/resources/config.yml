@@ -37,7 +37,7 @@ chronicle:
   queue_capacity: 500
 
 # Which server events MCStory reports to itself. Other plugins add their own
-# through the StoryArchive service.
+# through the MCStoryProvider service.
 capture:
   advancements: true
   deaths: true

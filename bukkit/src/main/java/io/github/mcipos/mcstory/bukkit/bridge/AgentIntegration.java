@@ -7,7 +7,8 @@ import io.github.mcipos.mcstory.bukkit.chronicle.Chronicler;
 import io.github.mcipos.mcstory.bukkit.chronicle.StoryAgent;
 import io.github.mcipos.mcstory.bukkit.chronicle.StoryWriter;
 import io.github.mcipos.mcstory.bukkit.config.StoryConfig;
-import io.github.mcipos.mcstory.common.ArchiveService;
+import io.github.mcipos.mcstory.common.MCStoryProvider;
+import io.github.mcipos.mcstory.common.chronicle.EventQueue;
 import io.github.mcipos.mcstory.tools.StoryTools;
 import org.bukkit.plugin.Plugin;
 
@@ -56,15 +57,16 @@ public final class AgentIntegration {
      *
      * @param plugin       The plugin.
      * @param scheduler    The server's scheduling.
-     * @param archive      The archive service.
+     * @param archive      The API the tools read and write through.
+     * @param queue        Where raw events wait for the chronicler.
      * @param config       The configuration.
      * @param storageReady Whether storage is ready.
      * @return The running integration.
      */
-    public static AgentIntegration start(Plugin plugin, PlatformScheduler scheduler, ArchiveService archive,
-                                         StoryConfig config, BooleanSupplier storageReady) {
+    public static AgentIntegration start(Plugin plugin, PlatformScheduler scheduler, MCStoryProvider archive,
+                                         EventQueue queue,                                          StoryConfig config, BooleanSupplier storageReady) {
         StoryAgent agent = new StoryAgent(() -> AgentServices.find(plugin), config.agents());
-        BukkitStoryToolPort port = new BukkitStoryToolPort(plugin, archive.store());
+        BukkitStoryToolPort port = new BukkitStoryToolPort(plugin, archive);
         StoryWriter writer = new StoryWriter(plugin.getLogger(), agent, StoryTools.writer(port), storageReady);
 
         List<AgentTool> tools = StoryTools.all(port, writer);
@@ -75,7 +77,7 @@ public final class AgentIntegration {
         StoryConfig.Chronicle settings = config.chronicle();
         Chronicler chronicler = null;
         if (settings.enabled()) {
-            chronicler = new Chronicler(plugin.getLogger(), archive.queue(), agent, StoryTools.chronicler(port),
+            chronicler = new Chronicler(plugin.getLogger(), queue, agent, StoryTools.chronicler(port),
                 storageReady, settings.batchSize());
             chronicler.start(scheduler, settings.intervalSeconds());
         }

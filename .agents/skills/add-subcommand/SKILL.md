@@ -23,7 +23,7 @@ Rule this task must keep: [[permission-nodes|Permission Nodes]].
    `bukkit/src/main/java/io/github/mcipos/mcstory/bukkit/command/` that implements
    `SubCommand`, modelled on `RecentSubcommand`: `name()`, `permission()`, `usage()` and
    `run`. `StoryCommand` checks the node before `run`, so `run` does not. Read the archive
-   through its `StoryArchive` futures and format replies with `Replies`.
+   through its `MCStoryProvider` futures and format replies with `Replies`.
 3. **List it.** Add the handler to the `all` list in the `StoryCommand` constructor, in
    help order. Pass any new dependency in through `StoryCommand` and
    `ListenerRegistrar.registerCommand`.

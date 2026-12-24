@@ -1,6 +1,6 @@
 package io.github.mcipos.mcstory.bukkit.command;
 
-import io.github.mcipos.mcstory.api.StoryArchive;
+import io.github.mcipos.mcstory.common.MCStoryProvider;
 import io.github.mcipos.mcstory.tools.StoryWriterPort;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -32,7 +32,7 @@ public final class StoryCommand implements TabExecutor {
      * @param status   Builds the {@code /story status} lines.
      * @param writer   Writes a story on request, for {@code /story create}.
      */
-    public StoryCommand(StoryArchive archive, Supplier<List<String>> status,
+    public StoryCommand(MCStoryProvider archive, Supplier<List<String>> status,
                         StoryWriterPort writer) {
         List<SubCommand> all = new ArrayList<>();
         all.add(new HelpSubcommand(all));

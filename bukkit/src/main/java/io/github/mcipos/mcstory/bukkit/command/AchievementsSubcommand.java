@@ -1,7 +1,7 @@
 package io.github.mcipos.mcstory.bukkit.command;
 
 import io.github.mcengine.mclibs.api.account.Account;
-import io.github.mcipos.mcstory.api.StoryArchive;
+import io.github.mcipos.mcstory.common.MCStoryProvider;
 import io.github.mcipos.mcstory.bukkit.permission.Permissions;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -18,14 +18,14 @@ final class AchievementsSubcommand implements SubCommand {
     /**
      * Where the achievements are read from.
      */
-    private final StoryArchive archive;
+    private final MCStoryProvider archive;
 
     /**
      * Creates the subcommand.
      *
      * @param archive  Where the achievements are read from.
      */
-    AchievementsSubcommand(StoryArchive archive) {
+    AchievementsSubcommand(MCStoryProvider archive) {
         this.archive = archive;
     }
 

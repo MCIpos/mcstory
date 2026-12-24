@@ -1,6 +1,6 @@
 package io.github.mcipos.mcstory.bukkit.listeners;
 
-import io.github.mcipos.mcstory.api.StoryArchive;
+import io.github.mcipos.mcstory.common.MCStoryProvider;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -15,14 +15,14 @@ public final class DeathListener implements Listener {
     /**
      * Where the event goes.
      */
-    private final StoryArchive archive;
+    private final MCStoryProvider archive;
 
     /**
      * Creates the listener.
      *
      * @param archive Where the event goes.
      */
-    public DeathListener(StoryArchive archive) {
+    public DeathListener(MCStoryProvider archive) {
         this.archive = archive;
     }
 

@@ -14,6 +14,9 @@ server. It needs the [MCLibs](https://github.com/MCEngine/plugin-libs) plugin.
   [AI tools](wiki/information/ai-tools.md) and [modules](wiki/information/modules.md)
 - [Release notes](wiki/logs)
 
+Other plugins use `MCStoryProvider`, the whole API of MCStory in one class, from the Bukkit
+services manager: see [accounts](wiki/information/accounts.md).
+
 ## License
 
 MCStory is open core. You may use, change and sell it under the

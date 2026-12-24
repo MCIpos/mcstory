@@ -1,6 +1,6 @@
 package io.github.mcipos.mcstory.bukkit.listeners;
 
-import io.github.mcipos.mcstory.api.StoryArchive;
+import io.github.mcipos.mcstory.common.MCStoryProvider;
 import org.bukkit.NamespacedKey;
 import org.bukkit.advancement.Advancement;
 import org.bukkit.advancement.AdvancementDisplay;
@@ -18,14 +18,14 @@ public final class AdvancementListener implements Listener {
     /**
      * Where the event goes.
      */
-    private final StoryArchive archive;
+    private final MCStoryProvider archive;
 
     /**
      * Creates the listener.
      *
      * @param archive Where the event goes.
      */
-    public AdvancementListener(StoryArchive archive) {
+    public AdvancementListener(MCStoryProvider archive) {
         this.archive = archive;
     }
 

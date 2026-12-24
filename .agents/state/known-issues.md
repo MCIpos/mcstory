@@ -3,7 +3,7 @@ name: Known Issues
 description: Known bugs, limitations, and technical debt currently present in the repository.
 tags:
   - agents/state
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Known Issues
@@ -19,7 +19,7 @@ updated: 2026-12-22
 
 - **Where:** `IStoryStore#recentStories`, `accountStories` and `achievements`, both stores
 - **Symptom:** When the archive cannot be read, `/story recent`, `/story achievements` and the matching AI tools answer that there is nothing yet. The failure is only in the server log.
-- **Workaround:** Check the log and `/story status`. The empty list is part of the `IStoryStore` contract; changing it also changes what plugins calling `StoryArchive` see.
+- **Workaround:** Check the log and `/story status`. The empty list is part of the `IStoryStore` contract; changing it also changes what plugins calling `MCStoryProvider` see.
 - **Evidence:** the `exceptionally` handlers in `SqliteStoryStore` and `CentralStoryStore`
 
 ## No tests in api and the engine module ^limited-test-coverage
