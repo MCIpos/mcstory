@@ -7,12 +7,11 @@ import org.junit.jupiter.api.Test;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Proves the shipped {@code config.yml} is off, on SQLite, and defers every
- * agent value to {@code global}.
+ * Proves the shipped {@code config.yml} is on SQLite and defers every agent value
+ * to {@code global}.
  */
 class DefaultConfigTest {
 
@@ -22,10 +21,9 @@ class DefaultConfigTest {
     private static final Path CONFIG = Path.of("src", "main", "resources", "config.yml");
 
     @Test
-    void shipsDisabledOnSqliteWithEveryAgentValueGlobal() {
+    void shipsOnSqliteWithEveryAgentValueGlobal() {
         StoryConfig config = StoryConfig.read(YamlConfiguration.loadConfiguration(CONFIG.toFile()));
 
-        assertFalse(config.enabled());
         assertEquals("sqlite", config.databaseType());
         assertTrue(config.chronicle().enabled());
         assertEquals(300, config.chronicle().intervalSeconds());

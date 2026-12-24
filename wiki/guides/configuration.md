@@ -4,7 +4,6 @@
 
 | Key | Default | Meaning |
 |---|---|---|
-| `enable` | `false` | Whether the plugin runs at all. |
 | `database.type` | `sqlite` | Where the archive is kept: `sqlite` or `central`. |
 | `database.sqlite.file` | `mcstory.db` | The SQLite file, inside the plugin folder. |
 | `central_server.url` | `https://server.com` | The central server's base URL, used when `database.type` is `central`. |

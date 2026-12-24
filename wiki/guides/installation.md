@@ -21,11 +21,9 @@ MCStory does not load without MCLibs. It starts with any of the others missing.
 
 1. Put `MCStory-{version}.jar` and the MCLibs jar in `plugins/`. Each is one jar for all three
    platforms.
-2. Start the server once. MCStory writes `plugins/MCStory/config.yml` and stops, because
-   it ships with `enable: false`.
-3. Set `enable: true`, choose a storage backend (see [configuration](configuration.md)),
-   and restart.
-4. Run `/story status` as an operator to check the storage backend, the queue, the
+2. Restart the server. MCStory writes `plugins/MCStory/config.yml` and keeps its archive in a
+   SQLite file. To use the central server, see [configuration](configuration.md).
+3. Run `/story status` as an operator to check the storage backend, the queue, the
    account type players resolve to, and the agent model.
 
 ## Upgrading

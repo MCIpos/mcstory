@@ -128,7 +128,7 @@ scheduler of the entity. Never call `join()` or `get()` on a game thread.
 
 ## Without MCStory
 
-Every function of the example gives an empty result. The provider is missing while `enable` is `false` in `plugins/MCStory/config.yml`, which is the default.
+Every function of the example gives an empty result.
 
 ## Verification
 

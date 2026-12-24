@@ -7,13 +7,12 @@ import org.bukkit.configuration.ConfigurationSection;
 /**
  * {@code config.yml} as typed values, read once on enable.
  *
- * @param enabled        {@code enable}: whether the plugin runs at all.
  * @param databaseType   {@code database.type}, as written.
  * @param chronicle      The {@code chronicle} block.
  * @param capture        The {@code capture} block.
  * @param agents         The {@code agents} block.
  */
-public record StoryConfig(boolean enabled, String databaseType, Chronicle chronicle, Capture capture,
+public record StoryConfig(String databaseType, Chronicle chronicle, Capture capture,
                           AgentsSettings agents) {
 
     /**
@@ -54,7 +53,6 @@ public record StoryConfig(boolean enabled, String databaseType, Chronicle chroni
      */
     public static StoryConfig read(ConfigurationSection config) {
         return new StoryConfig(
-            config.getBoolean("enable", false),
             config.getString("database.type", "sqlite"),
             new Chronicle(
                 config.getBoolean("chronicle.enabled", true),

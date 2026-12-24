@@ -115,7 +115,7 @@ scheduler of the entity. Never call `join()` or `get()` on a game thread. Your p
 
 ## Without MCStory
 
-`firstWin` gives false. The provider is missing while `enable` is `false` in `plugins/MCStory/config.yml`, which is the default.
+`firstWin` gives false.
 
 ## Verification
 

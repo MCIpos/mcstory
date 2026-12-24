@@ -61,7 +61,7 @@ queued.
 
 ## Known limit
 
-MCAgents has no way to unregister a tool. While MCStory is switched off, its tools stay listed
+MCAgents has no way to unregister a tool. While MCStory is not running, its tools stay listed
 and answer with an error. When MCStory starts again it replaces them. MCStory registers its
 tools only when it starts, so restart the server after reloading MCAgents on its own.
 
