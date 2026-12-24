@@ -1,10 +1,12 @@
 package io.github.mcipos.mcstory.bukkit;
 
+import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcipos.mcstory.bukkit.command.StoryCommand;
 import io.github.mcipos.mcstory.bukkit.config.StoryConfig;
 import io.github.mcipos.mcstory.bukkit.listeners.AdvancementListener;
 import io.github.mcipos.mcstory.bukkit.listeners.DeathListener;
 import io.github.mcipos.mcstory.bukkit.listeners.FirstJoinListener;
+import io.github.mcipos.mcstory.bukkit.permission.Permissions;
 import io.github.mcipos.mcstory.common.MCStoryProvider;
 import io.github.mcipos.mcstory.tools.StoryWriterPort;
 import org.bukkit.command.PluginCommand;
@@ -63,5 +65,6 @@ final class ListenerRegistrar {
         StoryCommand executor = new StoryCommand(archive, status, writer);
         command.setExecutor(executor);
         command.setTabCompleter(executor);
+        PluginVersions.enable(plugin, "story", Permissions.COMMAND_VERSION);
     }
 }

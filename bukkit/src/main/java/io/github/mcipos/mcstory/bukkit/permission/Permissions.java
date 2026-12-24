@@ -39,6 +39,11 @@ public final class Permissions {
     public static final String COMMAND_STATUS = "mcipos.mcstory.command.status";
 
     /**
+     * {@code /story version check}: checks for a newer version.
+     */
+    public static final String COMMAND_VERSION = "mcipos.mcstory.command.version";
+
+    /**
      * The AI tools that write to the archive.
      */
     public static final String AGENT_WRITE = "mcipos.mcstory.agent.write";
@@ -47,7 +52,7 @@ public final class Permissions {
      * Every node above, for the descriptor test.
      */
     public static final List<String> ALL = List.of(COMMAND_USE, COMMAND_RECENT, COMMAND_ACHIEVEMENTS,
-        COMMAND_ACHIEVEMENTS_OTHERS, COMMAND_CREATE, COMMAND_STATUS, AGENT_WRITE);
+        COMMAND_ACHIEVEMENTS_OTHERS, COMMAND_CREATE, COMMAND_STATUS, COMMAND_VERSION, AGENT_WRITE);
 
     /**
      * Prevents instantiation: this class holds constants only.

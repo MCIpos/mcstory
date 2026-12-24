@@ -15,6 +15,7 @@ softdepend:
   - MCMultiverse
   - MCRealm
 author: MCIpos
+website: https://github.com/MCIpos/mcstory
 description: A universal plugin for SpigotMC, PaperMC, and Folia
 
 permissions:
@@ -46,6 +47,7 @@ permissions:
       mcipos.mcstory.command.create: true
       mcipos.mcstory.command.status: true
       mcipos.mcstory.agent.write: true
+      mcipos.mcstory.command.version: true
 
   mcipos.mcstory.command.use:
     description: Use /story and /story help
@@ -73,4 +75,8 @@ permissions:
 
   mcipos.mcstory.agent.write:
     description: Let an AI agent acting for you record stories and award achievements
+    default: op
+
+  mcipos.mcstory.command.version:
+    description: Check for a newer version with /story version check
     default: op

@@ -47,5 +47,8 @@ final class HelpSubcommand implements SubCommand {
                 sender.sendMessage("  " + command.usage());
             }
         }
+        if (sender.hasPermission(Permissions.COMMAND_VERSION)) {
+            sender.sendMessage("  /story version check");
+        }
     }
 }
