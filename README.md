@@ -17,6 +17,16 @@ server. It needs the [MCLibs](https://github.com/MCEngine/plugin-libs) plugin.
 Other plugins use `MCStoryProvider`, the whole API of MCStory in one class, from the Bukkit
 services manager: see [accounts](wiki/information/accounts.md).
 
+## Skills
+
+One self-contained guide for each job another plugin has with MCStory:
+
+- [mcstory-award-achievement](skills/mcstory-award-achievement/SKILL.md): award an achievement
+- [mcstory-read-achievements](skills/mcstory-read-achievements/SKILL.md): read achievements
+- [mcstory-read-stories](skills/mcstory-read-stories/SKILL.md): read archived stories
+- [mcstory-report-event](skills/mcstory-report-event/SKILL.md): hand MCStory an event
+- [mcstory-write-story](skills/mcstory-write-story/SKILL.md): save or change a story
+
 ## License
 
 MCStory is open core. You may use, change and sell it under the

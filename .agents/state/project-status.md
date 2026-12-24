@@ -14,6 +14,7 @@ updated: 2026-12-24
 ## Implemented Capabilities
 
 - One API file, `MCStoryProvider`: complete, see [[0007-one-api-file]]
+- Skills for users of the plugin in `skills/`: complete
 - Stories and achievements keyed by account type and UUID: complete, see [[account-keys]]
 - SQLite store and central-server store: complete, see [[repository-map]]
 - `/story` commands, including `/story create <prompt>`, each behind a permission node: complete, see [[permission-nodes]]
@@ -38,4 +39,4 @@ updated: 2026-12-24
 
 ## Last Change
 
-- [[2026-12-24-one-api-file|One API File]]
+- [[2026-12-24-agent-skills|Agent Skills]]
