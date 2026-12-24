@@ -21,6 +21,7 @@ updated: 2026-12-24
 - MCAgents tools (`RecentStoriesTool`, `MyAchievementsTool`, `GetStoryTool`, `RecordStoryTool`, `UpdateStoryTool`, `CreateStoryTool`, `AwardAchievementTool`): complete, see [Add an AI Tool](../skills/add-ai-tool/SKILL.md)
 - Chronicle event queue and agent prompts in `common`, run by `StoryAgent` in `bukkit`: complete, see [[repository-map]]
 - Publish and Release GitHub workflows: complete, see [[release-workflows]]
+- `/story version check` and one check after every server start, through `PluginVersions` of MCLibs.
 
 ## Build and Test Health
 
