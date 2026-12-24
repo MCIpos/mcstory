@@ -29,7 +29,7 @@ as a clan; give one form or the other, never both. A story with neither is about
 
 ## The chronicler
 
-Raw events, from MCStory's own listeners and from other plugins through `StoryArchive`,
+Raw events, from MCStory's own listeners and from other plugins through `MCStoryProvider`,
 wait in a bounded queue. Every `chronicle.interval_seconds` the chronicler takes up to
 `chronicle.batch_size` of them and runs MCStory's own agent as the server, on the text
 model and key the `agents` block resolves to, with three tools: the two writers and the

@@ -3,7 +3,7 @@ name: Decisions Index
 description: Numbered index of the significant technical decisions recorded for this repository.
 tags:
   - agents/decision
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Decisions Index
@@ -14,3 +14,4 @@ updated: 2026-12-22
 - 0004 superseded by 0006: [[0004-bind-mcagents-by-reflection|Bind MCAgents by Reflection]]
 - 0005 superseded by 0006: [[0005-keep-shared-accounts-table-identical|Keep the Shared accounts Table Identical]]
 - 0006 accepted: [[0006-shared-code-from-mclibs|Shared Code from MCLibs]]
+- 0007 accepted: [[0007-one-api-file|One API File]]

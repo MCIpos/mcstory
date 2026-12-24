@@ -5,7 +5,7 @@ import io.github.mcipos.mcstory.bukkit.config.StoryConfig;
 import io.github.mcipos.mcstory.bukkit.listeners.AdvancementListener;
 import io.github.mcipos.mcstory.bukkit.listeners.DeathListener;
 import io.github.mcipos.mcstory.bukkit.listeners.FirstJoinListener;
-import io.github.mcipos.mcstory.common.ArchiveService;
+import io.github.mcipos.mcstory.common.MCStoryProvider;
 import io.github.mcipos.mcstory.tools.StoryWriterPort;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.PluginManager;
@@ -32,7 +32,7 @@ final class ListenerRegistrar {
      * @param archive  The archive the listeners report to.
      * @param capture  Which events to capture.
      */
-    static void registerListeners(JavaPlugin plugin, ArchiveService archive,
+    static void registerListeners(JavaPlugin plugin, MCStoryProvider archive,
                                   StoryConfig.Capture capture) {
         PluginManager manager = plugin.getServer().getPluginManager();
         if (capture.advancements()) {
@@ -53,7 +53,7 @@ final class ListenerRegistrar {
      * @param archive  The archive the command reads.
      * @param status   The {@code /story status} lines.
      */
-    static void registerCommand(JavaPlugin plugin, ArchiveService archive,
+    static void registerCommand(JavaPlugin plugin, MCStoryProvider archive,
                                 Supplier<List<String>> status, StoryWriterPort writer) {
         PluginCommand command = plugin.getCommand("story");
         if (command == null) {

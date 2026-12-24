@@ -1,6 +1,6 @@
 package io.github.mcipos.mcstory.bukkit.command;
 
-import io.github.mcipos.mcstory.api.StoryArchive;
+import io.github.mcipos.mcstory.common.MCStoryProvider;
 import io.github.mcipos.mcstory.bukkit.permission.Permissions;
 import org.bukkit.command.CommandSender;
 
@@ -24,14 +24,14 @@ final class RecentSubcommand implements SubCommand {
     /**
      * Where the stories are read from.
      */
-    private final StoryArchive archive;
+    private final MCStoryProvider archive;
 
     /**
      * Creates the subcommand.
      *
      * @param archive Where the stories are read from.
      */
-    RecentSubcommand(StoryArchive archive) {
+    RecentSubcommand(MCStoryProvider archive) {
         this.archive = archive;
     }
 

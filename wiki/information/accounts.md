@@ -32,19 +32,19 @@ written.
 
 ## Feeding MCStory from another plugin
 
-Soft-depend on `MCStory`, compile against `io.github.mcipos:mcstory-api` from
+Soft-depend on `MCStory`, compile against `io.github.mcipos:mcstory-api` and `io.github.mcipos:mcstory-common` from
 `https://maven.pkg.github.com/MCIpos/mcstory` and `io.github.mcengine:plugin-libs-api`, which
-holds `Account`, from `https://maven.pkg.github.com/MCEngine/plugin-libs`, and submit events through the
-`StoryArchive` service:
+holds `Account`, from `https://maven.pkg.github.com/MCEngine/plugin-libs`, and submit events through
+`MCStoryProvider`:
 
 ```java
 import io.github.mcengine.mclibs.api.account.Account;
-import io.github.mcipos.mcstory.api.StoryArchive;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
+import io.github.mcipos.mcstory.common.MCStoryProvider;
 
-StoryArchive archive = Bukkit.getServicesManager().load(StoryArchive.class);
-if (archive != null) {
-    archive.submit(StoryEvent.now("MyClans", "clan_war_won", new Account("clan", clanUuid),
+MCStoryProvider mcstory = Bukkit.getServicesManager().load(MCStoryProvider.class);
+if (mcstory != null) {
+    mcstory.submit(StoryEvent.now("MyClans", "clan_war_won", new Account("clan", clanUuid),
         clanName, clanName + " took the northern keep after a three-day siege."));
 }
 ```
@@ -53,6 +53,7 @@ if (archive != null) {
 world. `submit` never blocks and is safe from any thread. It returns `false` when the
 queue is full and the event was dropped.
 
-The same service reads the archive: `recentStories(limit)`,
-`accountStories(account, limit)` and `achievements(account)`, each a
-`CompletableFuture` that answers off the main thread.
+The same class reads and writes the archive: `recentStories(limit)`,
+`accountStories(account, limit)`, `achievements(account)`, `story(id)`, `saveStory(story)`,
+`updateStory(story)` and `award(achievement)`, each a `CompletableFuture` that answers off the
+main thread.

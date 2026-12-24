@@ -24,8 +24,8 @@ updated: 2026-12-22
 
 | Path | Purpose |
 |------|---------|
-| `api/` | Contracts and model records (`StoryArchive`, `IStoryStore`). |
-| `common/` | Storage, central store, chronicle. |
+| `api/` | Contracts and model records (`IStoryStore`). |
+| `common/` | `MCStoryProvider` (the whole API), storage, central store, chronicle. |
 | `tools/` | MCAgents AI tools. |
 | `bukkit/` | The plugin on every server: entry point, `/story` commands, listeners, config, permissions, MCAgents tools and agent. |
 | `platforms/engine/` | `plugin.yml`, `config.yml` and the released jar. |
@@ -34,6 +34,7 @@ updated: 2026-12-22
 
 ## Key Boundaries
 
+- `common/.../MCStoryProvider` is the whole API and only an API file: each function has at most one guard and one call: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - No server or MCAgents type in `api`, `common` or `tools`; shared code comes from MCLibs, never shaded or copied: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Stories and achievements are keyed to accounts in the shared `accounts` table: [Account Keys](.agents/accounts/account-keys.md).
 - Every command and non-public tool has a permission node: [Permission Nodes](.agents/permissions/permission-nodes.md).

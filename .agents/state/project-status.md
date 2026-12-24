@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcstory repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Project Status
@@ -13,6 +13,7 @@ updated: 2026-12-22
 
 ## Implemented Capabilities
 
+- One API file, `MCStoryProvider`: complete, see [[0007-one-api-file]]
 - Stories and achievements keyed by account type and UUID: complete, see [[account-keys]]
 - SQLite store and central-server store: complete, see [[repository-map]]
 - `/story` commands, including `/story create <prompt>`, each behind a permission node: complete, see [[permission-nodes]]
@@ -24,8 +25,8 @@ updated: 2026-12-22
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | passed | 2026-12-22 |
-| Universal jar | `./gradlew :platforms:engine:shadowJar` | passed | 2026-12-22 |
+| Build and tests | `./gradlew build` | passed | 2026-12-24 |
+| Universal jar | `./gradlew :platforms:engine:shadowJar` | passed | 2026-12-24 |
 
 ## Versions and Environment
 
@@ -37,4 +38,4 @@ updated: 2026-12-22
 
 ## Last Change
 
-- [[2026-12-22-optimize-plugin|Optimize Plugin]]
+- [[2026-12-24-one-api-file|One API File]]

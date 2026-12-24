@@ -20,7 +20,7 @@ belongs to their `player` account).
 
 1. **Write the listener.** Add a `public final` class in
    `bukkit/src/main/java/io/github/mcipos/mcstory/bukkit/listeners/` that implements
-   `Listener` and takes the `StoryArchive`, modelled on
+   `Listener` and takes the `MCStoryProvider`, modelled on
    `DeathListener`.
 2. **Report at `MONITOR`.** Handle the event at `EventPriority.MONITOR` and call
    `ServerEvents.report(archive, "<type>", player, details)`, which queues the

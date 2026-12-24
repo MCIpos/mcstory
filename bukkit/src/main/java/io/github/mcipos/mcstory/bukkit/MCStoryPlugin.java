@@ -4,11 +4,10 @@ import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
-import io.github.mcipos.mcstory.api.StoryArchive;
 import io.github.mcipos.mcstory.api.storage.IStoryStore;
 import io.github.mcipos.mcstory.bukkit.bridge.AgentIntegration;
 import io.github.mcipos.mcstory.bukkit.config.StoryConfig;
-import io.github.mcipos.mcstory.common.ArchiveService;
+import io.github.mcipos.mcstory.common.MCStoryProvider;
 import io.github.mcipos.mcstory.common.chronicle.EventQueue;
 import io.github.mcipos.mcstory.common.storage.StoryStores;
 import org.bukkit.plugin.ServicePriority;
@@ -26,9 +25,9 @@ public final class MCStoryPlugin extends JavaPlugin {
     private final StoryStorage storage = new StoryStorage(this);
 
     /**
-     * The archive service; null until enabled.
+     * The open archive store; null until enabled.
      */
-    private ArchiveService archive;
+    private IStoryStore store;
 
     /**
      * The MCAgents tools and the chronicler; null until enabled.
@@ -37,7 +36,7 @@ public final class MCStoryPlugin extends JavaPlugin {
 
     /**
      * Boots the plugin: reads the configuration, opens storage, and registers
-     * the archive service, the listeners, the AI tools and the command.
+     * the API, the listeners, the AI tools and the command.
      */
     @Override
     public void onEnable() {
@@ -55,7 +54,6 @@ public final class MCStoryPlugin extends JavaPlugin {
         getLogger().info("AI agent model: " + (agents.globalModel(Modality.TEXT)
             ? "global (MCAgents)" : agents.model(Modality.TEXT)));
 
-        IStoryStore store;
         try {
             store = storage.open(config.databaseType());
         } catch (IllegalArgumentException e) {
@@ -64,16 +62,17 @@ public final class MCStoryPlugin extends JavaPlugin {
             return;
         }
 
-        archive = new ArchiveService(store, new EventQueue(config.chronicle().queueCapacity()));
-        getServer().getServicesManager().register(StoryArchive.class, archive, this, ServicePriority.Normal);
-        ListenerRegistrar.registerListeners(this, archive, config.capture());
+        EventQueue queue = new EventQueue(config.chronicle().queueCapacity());
+        MCStoryProvider provider = new MCStoryProvider(store, queue);
+        getServer().getServicesManager().register(MCStoryProvider.class, provider, this, ServicePriority.Normal);
+        ListenerRegistrar.registerListeners(this, provider, config.capture());
         PlatformScheduler scheduler = PlatformSchedulers.create(this);
         storage.start(scheduler, store, StoryStores.normalize(config.databaseType()));
 
-        AgentIntegration integration = AgentIntegration.start(this, scheduler, archive, config, storage::isReady);
+        AgentIntegration integration = AgentIntegration.start(this, scheduler, provider, queue,
+            config, storage::isReady);
         agentIntegration = integration;
-        EventQueue queue = archive.queue();
-        ListenerRegistrar.registerCommand(this, archive,
+        ListenerRegistrar.registerCommand(this, provider,
             () -> StatusReport.lines(config.databaseType(), storage.isReady(), queue, integration),
             integration.writer());
         getLogger().info("MCStory has been enabled!");
@@ -91,9 +90,9 @@ public final class MCStoryPlugin extends JavaPlugin {
         }
         storage.cancelRetries();
         getServer().getServicesManager().unregisterAll(this);
-        if (archive != null) {
-            archive.store().shutdown();
-            archive = null;
+        if (store != null) {
+            store.shutdown();
+            store = null;
         }
         getLogger().info("MCStory has been disabled!");
     }

@@ -5,7 +5,7 @@ import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
-import io.github.mcipos.mcstory.api.storage.IStoryStore;
+import io.github.mcipos.mcstory.common.MCStoryProvider;
 import io.github.mcipos.mcstory.bukkit.permission.Permissions;
 import io.github.mcipos.mcstory.tools.StoryToolPort;
 import org.bukkit.Bukkit;
@@ -18,9 +18,9 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Serves the story tools from the archive store.
+ * Serves the story tools from {@link MCStoryProvider}.
  *
- * <p>Every archive call is the store's own asynchronous call, so no tool call
+ * <p>Every archive call is asynchronous, so no tool call
  * blocks. The only server calls look a player up by UUID or exact name and
  * read their operator flag and permissions, never their position or world, so
  * they are safe off the entity's owning thread on Folia as well.</p>
@@ -33,19 +33,19 @@ public final class BukkitStoryToolPort implements StoryToolPort {
     private final Plugin plugin;
 
     /**
-     * Where the archive is kept.
+     * The API of MCStory.
      */
-    private final IStoryStore store;
+    private final MCStoryProvider archive;
 
     /**
      * Creates the port.
      *
      * @param plugin   The owning plugin.
-     * @param store    Where the archive is kept.
+     * @param archive  The API of MCStory.
      */
-    public BukkitStoryToolPort(Plugin plugin, IStoryStore store) {
+    public BukkitStoryToolPort(Plugin plugin, MCStoryProvider archive) {
         this.plugin = plugin;
-        this.store = store;
+        this.archive = archive;
     }
 
     /**
@@ -88,31 +88,31 @@ public final class BukkitStoryToolPort implements StoryToolPort {
 
     @Override
     public CompletableFuture<Boolean> saveStory(Story story) {
-        return store.saveStory(story);
+        return archive.saveStory(story);
     }
 
     @Override
     public CompletableFuture<Optional<Story>> story(UUID id) {
-        return store.story(id);
+        return archive.story(id);
     }
 
     @Override
     public CompletableFuture<Boolean> updateStory(Story story) {
-        return store.updateStory(story);
+        return archive.updateStory(story);
     }
 
     @Override
     public CompletableFuture<AwardResult> award(Achievement achievement) {
-        return store.award(achievement);
+        return archive.award(achievement);
     }
 
     @Override
     public CompletableFuture<List<Story>> recentStories(int limit) {
-        return store.recentStories(limit);
+        return archive.recentStories(limit);
     }
 
     @Override
     public CompletableFuture<List<Achievement>> achievements(Account account) {
-        return store.achievements(account);
+        return archive.achievements(account);
     }
 }
