@@ -6,8 +6,8 @@
 |---|---|---|
 | `database.type` | `sqlite` | Where the archive is kept: `sqlite` or `central`. |
 | `database.sqlite.file` | `mcstory.db` | The SQLite file, inside the plugin folder. |
-| `central_server.url` | `https://server.com` | The central server's base URL, used when `database.type` is `central`. |
-| `central_server.token` | empty | The central server's `MCCENTRAL_SERVER_API_KEY`. |
+| `central_server.url` | `https://server.com` | The central server's base URL, used when `database.type` is `central`. It must use `https`, except for a server on this machine. |
+| `central_server.token` | empty | An issued key of the central server (`mcc_...`), recommended: one per game server, scoped to what its plugins need. It signs each request and is never sent. The master key (`MCCENTRAL_SERVER_API_KEY`) works too. |
 | `central_server.timeout_seconds` | `10` | The HTTP request timeout. |
 | `chronicle.enabled` | `true` | Whether MCStory's agent writes stories from the queued events. |
 | `chronicle.interval_seconds` | `300` | How often a batch is written; at least 10. |

@@ -22,6 +22,9 @@ The write check follows the MCAgents rule: the caller is the server, or an onlin
 who is an operator, or failing that holds the node; anyone else is refused. A caller that
 cannot be read is refused.
 
+MCAgents runs the four writing tools only after the caller confirmed the call, because the AI
+also reads text that players wrote. MCStory's own agent, below, needs no confirmation.
+
 A `player` argument names a player by exact name or UUID and resolves to that player's
 player account (see [accounts](accounts.md)). `account_type` + `account_uuid` name any account directly, such
 as a clan; give one form or the other, never both. A story with neither is about the world.
@@ -36,6 +39,11 @@ model and key the `agents` block resolves to, with three tools: the two writers 
 recent-stories reader. The agent decides which events deserve a story or an achievement
 and records them through the tools.
 
+Players choose names that end up in events, such as the name of a sword in a death message. The
+agent is told that such text is only data, and MCStory enforces limits whatever the agent does:
+a batch awards only accounts of its own events, and at most three achievements. Colour codes are
+removed from every event, story and achievement.
+
 A batch is only taken when it can be written. While MCAgents is missing, no model or key
 resolves, or storage is still connecting, events stay queued, the reason is logged once,
 and the queue drops new events once `chronicle.queue_capacity` is reached. One batch runs
@@ -43,7 +51,9 @@ at a time.
 
 If the agent call for a batch fails, for example on a passing OpenRouter error, the batch
 goes back to the head of the queue and is tried once more on the next interval. If it fails
-a second time it is dropped, logged, and counted in `/story status`.
+a second time it is dropped, logged, and counted in `/story status`. A batch that failed after
+something was saved is not tried again, so no story is written twice. An agent that has not
+answered after 15 minutes counts as failed, and can write nothing after that.
 
 ## Stories on request
 

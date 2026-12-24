@@ -49,7 +49,7 @@ repositories {
 dependencies {
     compileOnly 'io.github.mcipos:mcstory-api:0.11.0'
     compileOnly 'io.github.mcipos:mcstory-common:0.11.0'
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.7.0'
 }
 ```
 
@@ -100,7 +100,7 @@ public final class ArenaAwards {
 - `io.github.mcipos.mcstory.api.model.Achievement(Account account, String key, String title, String description,
   String source, Instant awardedAt)`. `account` must not be null. `key` is lower-case letters, digits and `_`, starts
   with a letter or digit, at most 64 characters. `Achievement.toKey("Dragon Slayer")` gives `dragon_slayer`, or an
-  empty string when nothing usable is left. Title at most 200 characters, description 2000, source 100. A bad value
+  empty string when nothing usable is left. Title at most 200 characters, description 2000, source 100. Colour codes are removed. A bad value
   throws an `IllegalArgumentException`.
 - `io.github.mcengine.mclibs.api.account.Account(String type, UUID uuid)`: who owns the data. `Account.player(uuid)`
   is a player. A type of your own, such as `clan`, is lower-case letters, digits and `_`, starts with a letter

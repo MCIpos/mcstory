@@ -49,7 +49,7 @@ repositories {
 dependencies {
     compileOnly 'io.github.mcipos:mcstory-api:0.11.0'
     compileOnly 'io.github.mcipos:mcstory-common:0.11.0'
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.7.0'
 }
 ```
 
@@ -111,7 +111,7 @@ public final class QuestArchive {
 
 - `io.github.mcipos.mcstory.api.model.Story(UUID id, String title, String content, Account account, String source,
   Instant createdAt)`. `account` is null for a story about the server or the world. `Story.create(title, content,
-  account, source)` makes a new one with a fresh id and the time now. A blank text, a title over 200 characters, a
+  account, source)` makes a new one with a fresh id and the time now. Colour codes are removed. A blank text, a title over 200 characters, a
   content over 20000 or a source over 100 throws an `IllegalArgumentException`. Texts are trimmed.
 
 3. Handle failures. All three futures fail when the storage fails, for example when it is still connecting or the

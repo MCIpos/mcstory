@@ -4,7 +4,7 @@ description: Steps for adding an MCStory tool that MCAgents offers under the mcs
 metadata:
   tags: agents/skill area/tools
   related: "module-boundaries permission-nodes account-keys"
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Add an AI Tool
@@ -33,10 +33,11 @@ Rules this task must keep:
    Read arguments with the MCLibs `ToolArguments`, and an owner with `AccountArguments`.
 3. **Guard writes.** A tool that writes the archive runs inside
    `StoryTools.ifMayWrite(port, caller, ...)` and passes `StoryTools.WRITE_PERMISSION` to
-   `super`. A read tool passes `StoryTools.READ_PERMISSION_PREFIX + NAME`.
+   `super`, with `true` for the confirmation. A read tool passes `StoryTools.READ_PERMISSION_PREFIX + NAME`.
 4. **Register it.** Add the tool to `StoryTools.all`, which `AgentIntegration` registers
    with MCAgents. Add it to `StoryTools.writer` or `StoryTools.chronicler` only when
-   MCStory's own agents need it.
+   MCStory's own agents need it, with `false` for the confirmation: no person is there.
+   `ChronicleBatch` limits what the chronicler's tools can do, so a new write needs its limit there.
 5. **Declare the node.** For a read tool, add `mcipos.mcstory.tool.<name>` with
    `default: true` to `bukkit/src/main/resources/plugin.yml`, both as its own
    entry and as a child of `mcipos.mcstory.tool.*`. `PermissionsTest` requires both and
