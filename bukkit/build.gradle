@@ -1,14 +1,5 @@
-import org.gradle.api.tasks.PathSensitivity
-
 dependencies {
     compileOnly 'io.github.mcengine:plugin-libs-bukkit:0.5.0'
 
     testImplementation 'org.mockito:mockito-core:5.25.0'
-}
-
-test {
-    // PermissionsTest and DefaultConfigTest read these files, which are not on this
-    // module's class path. Without this the tests stay UP-TO-DATE when they change.
-    inputs.dir("${rootDir}/platforms/engine/src/main/resources")
-        .withPropertyName('engineResources').withPathSensitivity(PathSensitivity.RELATIVE)
 }

@@ -19,7 +19,7 @@ class DefaultConfigTest {
     /**
      * The shipped file, from this module's directory.
      */
-    private static final Path CONFIG = Path.of("..", "platforms", "engine", "src", "main", "resources", "config.yml");
+    private static final Path CONFIG = Path.of("src", "main", "resources", "config.yml");
 
     @Test
     void shipsDisabledOnSqliteWithEveryAgentValueGlobal() {

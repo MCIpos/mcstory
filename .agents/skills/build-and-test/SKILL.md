@@ -28,13 +28,13 @@ Compile all modules, run the tests in `common`, `tools` and `bukkit`, and produc
    ```
 2. Build the universal jar on its own, when needed.
    ```bash
-   ./gradlew :platforms:engine:shadowJar
+   ./gradlew :bukkit:shadowJar
    ```
 
 ## Verification
 
 - `./gradlew build` ends with `BUILD SUCCESSFUL`.
-- The jar is in `platforms/engine/build/libs/`, named `MCStory-{version}.jar`, where `{version}` is `project-version` in `gradle.properties`.
+- The jar is in `build/libs/`, named `MCStory-{version}.jar`, where `{version}` is `project-version` in `gradle.properties`.
 
 ## Related
 

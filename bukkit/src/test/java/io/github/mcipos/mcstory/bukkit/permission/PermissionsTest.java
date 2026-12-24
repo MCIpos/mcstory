@@ -28,7 +28,7 @@ class PermissionsTest {
      * The shipped descriptor, from this module's directory.
      */
     private static final Path DESCRIPTOR =
-        Path.of("..", "platforms", "engine", "src", "main", "resources", "plugin.yml");
+        Path.of("src", "main", "resources", "plugin.yml");
 
     /**
      * The wildcard node.

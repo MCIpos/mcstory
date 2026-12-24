@@ -29,7 +29,7 @@ Rule this task must keep: a player's event belongs to their `player` account (`A
 4. **Register it.** In `ListenerRegistrar.registerListeners`, register the listener when
    the new `capture` value is on.
 5. **Ship the key.** Add `<key>: true` under `capture` in
-   `platforms/engine/src/main/resources/config.yml`.
+   `bukkit/src/main/resources/config.yml`.
 6. **Docs.** Add a row for `capture.<key>` to `wiki/guides/configuration.md`.
 7. **Verify.** `./gradlew build` with `GITHUB_ACTOR` and `GITHUB_TOKEN` set.
 

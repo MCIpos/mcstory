@@ -10,8 +10,8 @@ related:
   - "[[0003-permission-node-per-command-and-tool]]"
 source-paths:
   - bukkit/
-  - platforms/engine/src/main/resources/plugin.yml
-updated: 2026-12-22
+  - bukkit/src/main/resources/plugin.yml
+updated: 2026-12-24
 ---
 
 # Permission Nodes

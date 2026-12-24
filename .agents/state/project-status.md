@@ -28,7 +28,7 @@ updated: 2026-12-24
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
 | Build and tests | `./gradlew build` | passed | 2026-12-24 |
-| Universal jar | `./gradlew :platforms:engine:shadowJar` | passed | 2026-12-24 |
+| Universal jar | `./gradlew :bukkit:shadowJar` | passed | 2026-12-24 |
 
 ## Versions and Environment
 
@@ -36,8 +36,8 @@ updated: 2026-12-24
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[repository-map]].
 - Server API 26.4, set by the convention plugin: `spigot-api` for `bukkit`.
 - Shared code from MCLibs `0.5.0` (`compileOnly`, `depend`): see [[0006-shared-code-from-mclibs]]. Gson and the SQLite driver come from the server. Tests: JUnit `6.1.3`, set by the convention plugin.
-- Tests exist in `common`, `tools` and `bukkit`; `api` and `platforms/engine` have none.
+- Tests exist in `common`, `tools` and `bukkit`; `api` has none.
 
 ## Last Change
 
-- [[2026-12-24-version-check|Plugin Class and Version Check]]
+- [[2026-12-24-server-jar-in-bukkit|Server Jar in bukkit]]

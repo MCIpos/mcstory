@@ -15,3 +15,4 @@ updated: 2026-12-24
 - 0005 superseded by 0006: [[0005-keep-shared-accounts-table-identical|Keep the Shared accounts Table Identical]]
 - 0006 accepted: [[0006-shared-code-from-mclibs|Shared Code from MCLibs]]
 - 0007 accepted: [[0007-one-api-file|One API File]]
+- 0008 accepted: [[0008-server-jar-in-bukkit|Server Jar in bukkit]]

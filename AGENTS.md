@@ -3,7 +3,7 @@ name: Agent Entry File
 description: Entry point for AI agents working in mcstory. Summarizes the repository and links to detailed docs, skills, current state, and history.
 tags:
   - agents/entry
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Agent Entry File
@@ -15,7 +15,7 @@ updated: 2026-12-22
 
 ## Tech Stack
 
-- Java 25 toolchain, Gradle wrapper, the `io.github.mcengine.build-logic` convention plugin, Shadow for the engine jar.
+- Java 25 toolchain, Gradle wrapper, the `io.github.mcengine.build-logic` convention plugin, Shadow for the server jar.
 - Server API 26.4: `spigot-api` for `bukkit`.
 - SQLite store, central-server store, Gson and the SQLite driver from the server.
 - JUnit tests in `common`, `tools` and `bukkit`.
@@ -27,8 +27,7 @@ updated: 2026-12-22
 | `api/` | Contracts and model records (`IStoryStore`). |
 | `common/` | `MCStoryProvider` (the whole API), storage, central store, chronicle. |
 | `tools/` | MCAgents AI tools. |
-| `bukkit/` | The plugin on every server: entry point, `/story` commands, listeners, config, permissions, MCAgents tools and agent. |
-| `platforms/engine/` | `plugin.yml`, `config.yml` and the released jar. |
+| `bukkit/` | The plugin on every server: entry point, `/story` commands, listeners, config, permissions, MCAgents tools and agent. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 | `skills/` | One skill per job another plugin has with MCStory. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |
