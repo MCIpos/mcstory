@@ -4,13 +4,12 @@ description: Steps for reporting a new server event to the chronicler, switched 
 metadata:
   tags: agents/skill area/capture
   related: "account-keys add-story-store"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add a Captured Server Event
 
-Rule this task must keep: [[account-keys|Account Keys]] (a player's event
-belongs to their `player` account).
+Rule this task must keep: a player's event belongs to their `player` account (`Account.player(uuid)`), whatever MCIdentity profession they wear. Only `bukkit/` may use server types. Listeners report through `MCStoryProvider.submit`, never to the queue or storage.
 
 ## When to Use
 
@@ -32,6 +31,7 @@ belongs to their `player` account).
 5. **Ship the key.** Add `<key>: true` under `capture` in
    `platforms/engine/src/main/resources/config.yml`.
 6. **Docs.** Add a row for `capture.<key>` to `wiki/guides/configuration.md`.
+7. **Verify.** `./gradlew build` with `GITHUB_ACTOR` and `GITHUB_TOKEN` set.
 
 ## Related
 

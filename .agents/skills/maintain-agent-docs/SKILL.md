@@ -4,7 +4,7 @@ description: How the agent docs of mcstory are organized and how to keep them cu
 metadata:
   tags: agents/skill area/agent-docs
   related: "project-status open-work history-index"
-  updated: "2026-12-14"
+  updated: "2026-12-24"
 ---
 
 # Maintain Agent Docs
@@ -27,7 +27,8 @@ Keep `AGENTS.md` and `.agents/**` accurate after every change to mcstory.
 | `.agents/accounts/` | Account keys and the shared accounts table. |
 | `.agents/permissions/` | Permission node rules. |
 | `.agents/ci/` | GitHub Actions workflows. |
-| `.agents/skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
+| `.agents/skills/{skill-name}/SKILL.md` | Procedures for changing this repository, one folder per skill. |
+| `skills/{skill-id}/SKILL.md` | For developers of other plugins. Published on the docs website: public contract only. |
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
 | `.agents/history/` | `history-index.md` and `{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md`. |
 | `.agents/decisions/` | `decisions-index.md` and `{NNNN}-{slug}.md`. |
@@ -39,7 +40,7 @@ Keep `AGENTS.md` and `.agents/**` accurate after every change to mcstory.
 ## Steps
 
 1. Read `AGENTS.md`, then [[project-status]], [[open-work]] and [[known-issues]], then the docs whose `source-paths` cover the files you will change.
-2. While working, fix every doc a change makes inaccurate. Update `AGENTS.md` when a directory, module or `.agents/` file is added, moved or removed.
+2. While working, fix every doc a change makes inaccurate. Every skill does one job and must be usable with only its `SKILL.md`: state facts in it; links are only extras. When a `MCStoryProvider` function or a model it takes changes, change the `skills/` file that shows it in the same commit. Update `AGENTS.md` when a directory, module or `.agents/` file is added, moved or removed.
 3. Record unfinished work in [[open-work]] and remove finished items. Record new bugs in [[known-issues]] and remove fixed ones.
 4. Record significant technical choices as a new `{NNNN}-{slug}.md` in `.agents/decisions/` and add it to [[decisions-index]].
 5. Write a history entry `.agents/history/{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md` and add it at the top of [[history-index]]. Never rewrite old entries.

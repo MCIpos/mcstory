@@ -4,12 +4,12 @@ description: Steps for adding a /story subcommand with its own permission node.
 metadata:
   tags: agents/skill area/commands
   related: "permission-nodes module-boundaries"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add a Subcommand
 
-Rule this task must keep: [[permission-nodes|Permission Nodes]].
+Rules this task must keep: every `/story` subcommand has a permission node under `mcipos.mcstory.command`, declared in `Permissions.java` and `plugin.yml`. A command reaches the archive only through `MCStoryProvider`, never the store. Its futures complete off the game thread.
 
 ## When to Use
 
@@ -31,6 +31,7 @@ Rule this task must keep: [[permission-nodes|Permission Nodes]].
    `platforms/engine/src/main/resources/plugin.yml` and to the `mcipos.mcstory.*` children.
    `PermissionsTest` fails until the file and `Permissions.ALL` match.
 5. **Docs.** Add a row to the table in `wiki/guides/commands.md`.
+6. **Verify.** `./gradlew build` with `GITHUB_ACTOR` and `GITHUB_TOKEN` set.
 
 ## Related
 

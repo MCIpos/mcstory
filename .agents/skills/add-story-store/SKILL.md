@@ -4,14 +4,18 @@ description: Steps for adding a database.type backend behind the IStoryStore con
 metadata:
   tags: agents/skill area/storage
   related: "account-keys module-boundaries"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add a Story Store
 
-Rules this task must keep: [[account-keys|Account Keys]] (the shared `accounts`
-table and the central server's table names) and
-[[module-boundaries|Module Boundaries]].
+Rules this task must keep:
+
+- Stories and achievements reference the shared `accounts` table, which other plugins use too. `Account`, `AccountTypes` and `SharedAccounts` come from MCLibs: register an account with `SharedAccounts` before a row references it, and never write that table's columns here.
+- Table and column names (`mcstory_stories`, `mcstory_achievements`) match the central server's.
+- `common` is pure Java: no server type. MCLibs libraries are `compileOnly` and never shaded.
+- Failures: a list read gives an empty list after logging; `initialize`, `story`, `saveStory`, `updateStory` and `award` fail their future.
+- Only `MCStoryPlugin` and `MCStoryProvider` hold the store. Do not add a store getter.
 
 ## When to Use
 
@@ -36,6 +40,7 @@ table and the central server's table names) and
    mirroring `storage/SqliteStoryStoreTest` or `central/CentralStoryStoreTest`.
 6. **Docs.** Add a section to `wiki/information/storage.md` and the type to the `database`
    rows of `wiki/guides/configuration.md`.
+7. **Verify.** `./gradlew build` with `GITHUB_ACTOR` and `GITHUB_TOKEN` set.
 
 ## Related
 

@@ -4,7 +4,7 @@ description: Cut a mcstory release through a release/{version} branch, the proje
 metadata:
   tags: agents/skill area/release
   related: "release-workflows build-and-test repository-map"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Release a Version
@@ -17,7 +17,7 @@ Publish a new `MCStory` version by merging a `release/{version}` pull request in
 
 ## Prerequisites
 
-- `project-version` in `gradle.properties` is still the previous version; see [[repository-map]].
+- The owner approved the new version. `project-version` in `gradle.properties` is still the previous one.
 - No tag `v{version}` exists yet. The shared Publish workflow stops when it does.
 
 ## Steps
@@ -25,8 +25,8 @@ Publish a new `MCStory` version by merging a `release/{version}` pull request in
 1. Branch from `master` as `release/{version}`, using the new `{Major}.{Minor}.{Patch}`.
 2. Set `project-version={version}` in `gradle.properties`.
 3. Add `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`, following the layout of the existing logs such as `wiki/logs/0/7/0/CHANGELOG.md`. The Release workflow uses it as the release notes.
-4. Build and test, see [Build and Test mcstory](../build-and-test/SKILL.md).
-5. Open a pull request into `master` and merge it. Publish then publishes the libraries and tags `v{version}`, and Release attaches the jar. See [[release-workflows]].
+4. Run `./gradlew build` with `GITHUB_ACTOR` and `GITHUB_TOKEN` set.
+5. Open a pull request into `master` and merge it. Publish then publishes the libraries and tags `v{version}`, and Release attaches the jar. Both call the shared `MCEngine/actions` workflows. An ordinary merge into `master` publishes nothing.
 
 ## Verification
 

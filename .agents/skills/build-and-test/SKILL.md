@@ -4,7 +4,7 @@ description: Build every module, run the tests, and produce the universal MCStor
 metadata:
   tags: agents/skill area/gradle
   related: "repository-map release-workflows"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Build and Test mcstory

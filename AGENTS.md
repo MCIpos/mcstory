@@ -29,6 +29,7 @@ updated: 2026-12-22
 | `tools/` | MCAgents AI tools. |
 | `bukkit/` | The plugin on every server: entry point, `/story` commands, listeners, config, permissions, MCAgents tools and agent. |
 | `platforms/engine/` | `plugin.yml`, `config.yml` and the released jar. |
+| `skills/` | One skill per job another plugin has with MCStory. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |
 
@@ -56,6 +57,9 @@ updated: 2026-12-22
 
 ## Skills
 
+For people who change this repository:
+
+- [Add a Provider Function](.agents/skills/add-provider-function/SKILL.md): new `MCStoryProvider` function
 - [Build and Test mcstory](.agents/skills/build-and-test/SKILL.md): after any code or build change
 - [Add a Captured Server Event](.agents/skills/add-event-listener/SKILL.md): new event for the chronicler
 - [Add a Subcommand](.agents/skills/add-subcommand/SKILL.md): new `/story` branch
@@ -63,6 +67,14 @@ updated: 2026-12-22
 - [Add an AI Tool](.agents/skills/add-ai-tool/SKILL.md): new MCAgents tool
 - [Release a Version](.agents/skills/release-a-version/SKILL.md): cut a `release/{version}` branch
 - [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
+
+For developers of other plugins (published on the docs website, public contract only):
+
+- [mcstory-award-achievement](skills/mcstory-award-achievement/SKILL.md): award an achievement
+- [mcstory-read-achievements](skills/mcstory-read-achievements/SKILL.md): read achievements
+- [mcstory-read-stories](skills/mcstory-read-stories/SKILL.md): read archived stories
+- [mcstory-report-event](skills/mcstory-report-event/SKILL.md): hand MCStory an event
+- [mcstory-write-story](skills/mcstory-write-story/SKILL.md): save or change a story
 
 ## State and History
 
