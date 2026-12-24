@@ -9,7 +9,7 @@ updated: 2026-12-24
 # Project Status
 
 > [!abstract] Snapshot
-> mcstory builds MCStory `0.10.1`, a plugin that gathers server and plugin events, has an MCAgents agent write them as stories and achievements, and stores them in SQLite or on the central server. It needs the MCLibs plugin.
+> mcstory builds MCStory `0.11.0`, a plugin that gathers server and plugin events, has an MCAgents agent write them as stories and achievements, and stores them in SQLite or on the central server. It needs the MCLibs plugin.
 
 ## Implemented Capabilities
 
