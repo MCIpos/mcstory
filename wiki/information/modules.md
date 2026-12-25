@@ -10,7 +10,7 @@ MCStory is a Gradle multi-project build on Java 25 that ships one universal jar.
 | `bukkit` | The plugin on every server: start-up, configuration, listeners, `/story`, and the agent that writes stories. Published as `mcstory-bukkit`. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 
 `Account`, the scheduler, the central client and the AI tool contract come from the
-[MCLibs](https://github.com/MCEngine/plugin-libs) plugin. They are never shaded into the jar.
+[MCLibs](https://github.com/MCEngine/mclibs) plugin. They are never shaded into the jar.
 
 Libraries are published to `https://maven.pkg.github.com/MCIpos/mcstory`. How another
 plugin uses MCStory is in [accounts](accounts.md).
