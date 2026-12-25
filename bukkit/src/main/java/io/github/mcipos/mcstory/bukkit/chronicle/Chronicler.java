@@ -1,19 +1,24 @@
 package io.github.mcipos.mcstory.bukkit.chronicle;
 
-import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
 import io.github.mcipos.mcstory.common.chronicle.ChroniclePrompt;
 import io.github.mcipos.mcstory.common.chronicle.EventQueue;
+import io.github.mcipos.mcstory.tools.ChronicleBatch;
+import io.github.mcipos.mcstory.tools.StoryToolPort;
+import io.github.mcipos.mcstory.tools.StoryTools;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 /**
  * Turns queued raw events into stories on a timer.
@@ -27,7 +32,8 @@ import java.util.logging.Logger;
  *
  * <p>A batch whose agent call fails, say on a passing OpenRouter error, is put
  * back at the head of the queue once. If it fails again it is dropped and
- * counted, so one bad batch cannot block the queue forever.</p>
+ * counted, so one bad batch cannot block the queue forever. A batch that failed
+ * after the agent had saved something is not repeated: that would write it twice.</p>
  */
 public final class Chronicler {
 
@@ -47,9 +53,9 @@ public final class Chronicler {
     private final StoryAgent agent;
 
     /**
-     * The tools the agent writes with.
+     * What the agent's tools work through.
      */
-    private final List<AgentTool> tools;
+    private final StoryToolPort port;
 
     /**
      * Whether storage is ready.
@@ -87,16 +93,16 @@ public final class Chronicler {
      * @param logger       The plugin logger.
      * @param queue        Where raw events wait.
      * @param agent        MCStory's agent.
-     * @param tools        The tools the agent writes with.
+     * @param port         What the agent's tools work through.
      * @param storageReady Whether storage is ready.
      * @param batchSize    The most events per batch.
      */
-    public Chronicler(Logger logger, EventQueue queue, StoryAgent agent, List<AgentTool> tools,
+    public Chronicler(Logger logger, EventQueue queue, StoryAgent agent, StoryToolPort port,
                       BooleanSupplier storageReady, int batchSize) {
         this.logger = logger;
         this.queue = queue;
         this.agent = agent;
-        this.tools = List.copyOf(tools);
+        this.port = port;
         this.storageReady = storageReady;
         this.batchSize = batchSize;
     }
@@ -151,23 +157,33 @@ public final class Chronicler {
         if (!running.compareAndSet(false, true)) {
             return;
         }
-        List<StoryEvent> batch = queue.drain(batchSize);
-        if (batch.isEmpty()) {
+        List<StoryEvent> events = queue.drain(batchSize);
+        if (events.isEmpty()) {
             running.set(false);
             return;
         }
-        agent.prompt(ChroniclePrompt.build(batch), tools)
+        ChronicleBatch batch = new ChronicleBatch(port, accountsOf(events));
+        agent.prompt(ChroniclePrompt.build(events), StoryTools.chronicler(batch))
             .whenComplete((answer, ex) -> {
-                if (ex != null) {
-                    retryOnce(batch, ex);
+                boolean wrote = batch.end();
+                if (ex != null && !wrote) {
+                    retryOnce(events, ex);
                 } else {
-                    batch.forEach(retried::remove);
+                    events.forEach(retried::remove);
+                    if (ex != null) {
+                        logger.warning("The chronicler failed after it had saved something, so its events are not tried again: "
+                            + ex.getMessage());
+                    }
                     if (answer != null && !answer.isBlank()) {
                         logger.info("Chronicler: " + answer.strip());
                     }
                 }
                 running.set(false);
             });
+    }
+
+    private static Set<Account> accountsOf(List<StoryEvent> events) {
+        return events.stream().map(StoryEvent::account).filter(Objects::nonNull).collect(Collectors.toSet());
     }
 
     /**

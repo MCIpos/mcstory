@@ -64,7 +64,7 @@ public final class AgentIntegration {
      * @return The running integration.
      */
     public static AgentIntegration start(Plugin plugin, PlatformScheduler scheduler, MCStoryProvider archive,
-                                         EventQueue queue,                                          StoryConfig config, BooleanSupplier storageReady) {
+                                         EventQueue queue, StoryConfig config, BooleanSupplier storageReady) {
         StoryAgent agent = new StoryAgent(() -> AgentServices.find(plugin), config.agents());
         BukkitStoryToolPort port = new BukkitStoryToolPort(plugin, archive);
         StoryWriter writer = new StoryWriter(plugin.getLogger(), agent, StoryTools.writer(port), storageReady);
@@ -77,7 +77,7 @@ public final class AgentIntegration {
         StoryConfig.Chronicle settings = config.chronicle();
         Chronicler chronicler = null;
         if (settings.enabled()) {
-            chronicler = new Chronicler(plugin.getLogger(), queue, agent, StoryTools.chronicler(port),
+            chronicler = new Chronicler(plugin.getLogger(), queue, agent, port,
                 storageReady, settings.batchSize());
             chronicler.start(scheduler, settings.intervalSeconds());
         }

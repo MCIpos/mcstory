@@ -49,7 +49,7 @@ repositories {
 dependencies {
     compileOnly 'io.github.mcipos:mcstory-api:0.11.0'
     compileOnly 'io.github.mcipos:mcstory-common:0.11.0'
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.7.0'
 }
 ```
 
@@ -92,6 +92,7 @@ public final class ClanChronicle {
 - `io.github.mcipos.mcstory.api.model.StoryEvent(String source, String type, Account account, String name,
   String details, Instant occurredAt)`. `StoryEvent.now(source, type, account, name, details)` uses the time now.
   `source` is your plugin name (at most 100 characters), `type` at most 64, `details` plain words, at most 2000.
+  Colour codes are removed.
   `account` and `name` may be null for an event about the world. A blank or too long `source`, `type` or `details`
   throws an `IllegalArgumentException`.
 - `io.github.mcengine.mclibs.api.account.Account(String type, UUID uuid)`: who owns the data. `Account.player(uuid)`

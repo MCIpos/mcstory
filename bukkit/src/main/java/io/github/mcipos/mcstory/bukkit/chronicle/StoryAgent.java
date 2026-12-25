@@ -11,6 +11,7 @@ import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 /**
@@ -23,6 +24,11 @@ public final class StoryAgent {
      * The plugin that runs agents, as messages name it.
      */
     public static final String PROVIDER = "MCAgents";
+
+    /**
+     * The longest one answer may take, so an agent that never answers does not stop the next one.
+     */
+    private static final int ANSWER_MINUTES = 15;
 
     /**
      * Finds the running agent service; looked up on every use, because MCAgents
@@ -89,7 +95,8 @@ public final class StoryAgent {
             .withToken(settings.resolveToken(running))
             .withTools(tools);
         try {
-            return running.get().send(request).thenApply(AgentReply::content);
+            return running.get().send(request).thenApply(AgentReply::content)
+                .orTimeout(ANSWER_MINUTES, TimeUnit.MINUTES);
         } catch (RuntimeException e) {
             return CompletableFuture.failedFuture(e);
         }

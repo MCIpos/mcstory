@@ -37,8 +37,9 @@ With `database.type: central`, the archive lives on an
 [MCEngine/server-axum](https://github.com/MCEngine/server-axum) deployment, 1.0.0
 or newer, instead of a local file, so every game server on the network writes into and
 reads from one archive. MCStory checks the server's `/health` on enable and retries every
-ten seconds until it answers; the chronicler waits until it has. The calls, all with
-`Authorization: Bearer {central_server.token}`:
+ten seconds until it answers; the chronicler waits until it has. An issued key in
+`central_server.token` signs each request and is never sent; a master key is sent as a bearer
+token. The calls:
 
 | Method | Path | Used for |
 |---|---|---|

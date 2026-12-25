@@ -8,6 +8,7 @@ import io.github.mcipos.mcstory.api.model.Achievement;
 import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 /**
  * Awards a player an achievement the AI judged earned. A player holds each
@@ -37,12 +38,22 @@ public final class AwardAchievementTool extends StoryTool {
         + "},\"required\":[\"title\",\"description\"],\"additionalProperties\":false}";
 
     /**
-     * Creates the tool.
+     * Creates the tool for every agent: a person confirms each call.
      *
      * @param port The server port.
      */
     public AwardAchievementTool(StoryToolPort port) {
-        super(port, NAME, StoryTools.WRITE_PERMISSION, DESCRIPTION, SCHEMA);
+        this(port, true);
+    }
+
+    /**
+     * Creates the tool.
+     *
+     * @param port         The server port.
+     * @param confirmation Whether a person has to confirm each call; false only for MCStory's own agent.
+     */
+    AwardAchievementTool(StoryToolPort port, boolean confirmation) {
+        super(port, NAME, StoryTools.WRITE_PERMISSION, DESCRIPTION, SCHEMA, confirmation);
     }
 
     @Override
@@ -85,6 +96,11 @@ public final class AwardAchievementTool extends StoryTool {
                 ? "Awarded \"" + achievement.title() + "\" (" + achievement.key() + ") to " + account + "."
                 : account + " already holds \"" + result.achievement().title() + "\" (" + achievement.key()
                     + "); nothing changed.")
-            .exceptionally(ex -> StoryTools.WRITE_FAILED);
+            .exceptionally(AwardAchievementTool::failure);
+    }
+
+    private static String failure(Throwable ex) {
+        Throwable cause = ex instanceof CompletionException && ex.getCause() != null ? ex.getCause() : ex;
+        return cause instanceof AwardRefusedException ? "Error: " + cause.getMessage() : StoryTools.WRITE_FAILED;
     }
 }

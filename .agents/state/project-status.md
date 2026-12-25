@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcstory repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Project Status
@@ -27,17 +27,17 @@ updated: 2026-12-24
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | passed | 2026-12-24 |
-| Universal jar | `./gradlew :bukkit:shadowJar` | passed | 2026-12-24 |
+| Build and tests | `./gradlew build` | passed | 2026-12-25 |
+| Universal jar | `./gradlew :bukkit:shadowJar` | passed | 2026-12-25 |
 
 ## Versions and Environment
 
 - `project-version=0.11.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[repository-map]].
 - Server API 26.4, set by the convention plugin: `spigot-api` for `bukkit`.
-- Shared code from MCLibs `0.5.0` (`compileOnly`, `depend`): see [[0006-shared-code-from-mclibs]]. Gson and the SQLite driver come from the server. Tests: JUnit `6.1.3`, set by the convention plugin.
+- Shared code from MCLibs `0.7.0` (`compileOnly`, `depend`): see [[0006-shared-code-from-mclibs]]. Gson and the SQLite driver come from the server. Tests: JUnit `6.1.3`, set by the convention plugin.
 - Tests exist in `common`, `tools` and `bukkit`; `api` has none.
 
 ## Last Change
 
-- [[2026-12-24-run-by-default|Run by Default]]
+- [[2026-12-25-security-audit|Security Audit]]

@@ -8,11 +8,13 @@ import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
 import io.github.mcipos.mcstory.common.chronicle.ChroniclePrompt;
 import io.github.mcipos.mcstory.common.chronicle.EventQueue;
+import io.github.mcipos.mcstory.tools.StoryToolPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
@@ -38,6 +40,7 @@ class ChroniclerTest {
 
     private final EventQueue queue = new EventQueue(10);
     private final AgentService service = mock(AgentService.class);
+    private final StoryToolPort port = mock(StoryToolPort.class);
     private Optional<AgentService> running = Optional.of(service);
     private boolean storageReady = true;
     private Chronicler chronicler;
@@ -47,7 +50,7 @@ class ChroniclerTest {
         when(service.model(any())).thenReturn("some/model");
         when(service.token()).thenReturn("key");
         StoryAgent agent = new StoryAgent(() -> running, new AgentsSettings(null, null));
-        chronicler = new Chronicler(Logger.getLogger("ChroniclerTest"), queue, agent, List.of(), () -> storageReady, 2);
+        chronicler = new Chronicler(Logger.getLogger("ChroniclerTest"), queue, agent, port, () -> storageReady, 2);
         queue.offer(FIRST);
         queue.offer(SECOND);
     }
@@ -76,7 +79,7 @@ class ChroniclerTest {
         assertEquals("some/model", sent.getValue().model());
         assertEquals("key", sent.getValue().token());
         assertEquals(ChroniclePrompt.build(List.of(FIRST, SECOND)), sent.getValue().prompt());
-        assertEquals(List.of(), sent.getValue().tools());
+        assertEquals(3, sent.getValue().tools().size());
 
         answer.complete(reply("Recorded one story."));
         assertFalse(chronicler.isRunning());
@@ -124,6 +127,23 @@ class ChroniclerTest {
         chronicler.tick();
         assertEquals(0, queue.size());
         assertEquals(2, queue.dropped());
+    }
+
+    @Test
+    void aBatchThatFailedAfterASavedStoryIsNotRepeated() {
+        when(port.mayWrite(any())).thenReturn(CompletableFuture.completedFuture(true));
+        when(port.saveStory(any())).thenReturn(CompletableFuture.completedFuture(true));
+        when(service.send(any())).thenAnswer(call -> {
+            call.<AgentRequest>getArgument(0).tools().getFirst()
+                .execute(Map.of("title", "Dawn", "content", "The sun rose."), ToolCaller.SERVER).join();
+            return CompletableFuture.failedFuture(new IllegalStateException("503"));
+        });
+
+        chronicler.tick();
+
+        assertFalse(chronicler.isRunning());
+        assertEquals(0, queue.size());
+        assertEquals(0, queue.dropped());
     }
 
     @Test
