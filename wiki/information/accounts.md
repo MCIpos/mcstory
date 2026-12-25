@@ -33,8 +33,8 @@ written.
 ## Feeding MCStory from another plugin
 
 Soft-depend on `MCStory`, compile against `io.github.mcipos:mcstory-api` and `io.github.mcipos:mcstory-common` from
-`https://maven.pkg.github.com/MCIpos/mcstory` and `io.github.mcengine:plugin-libs-api`, which
-holds `Account`, from `https://maven.pkg.github.com/MCEngine/plugin-libs`, and submit events through
+`https://maven.pkg.github.com/MCIpos/mcstory` and `io.github.mcengine:mclibs-api`, which
+holds `Account`, from `https://maven.pkg.github.com/MCEngine/mclibs`, and submit events through
 `MCStoryProvider`:
 
 ```java

@@ -1,7 +1,7 @@
 // Pure Java. MCLibs provides the shared code, and the server Gson and the SQLite driver.
 dependencies {
     compileOnly project(':api')
-    compileOnly 'io.github.mcengine:plugin-libs-common:0.7.0'
+    compileOnly 'io.github.mcengine:mclibs-common:0.8.0'
     compileOnly 'com.google.code.gson:gson:2.15.0'
 
     testImplementation 'org.xerial:sqlite-jdbc:3.55.0.0'
