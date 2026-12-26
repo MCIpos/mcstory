@@ -4,7 +4,7 @@ description: Steps for reporting a new server event to the chronicler, switched 
 metadata:
   tags: agents/skill area/capture
   related: "account-keys add-story-store"
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Add a Captured Server Event
@@ -29,7 +29,7 @@ Rule this task must keep: a player's event belongs to their `player` account (`A
 4. **Register it.** In `ListenerRegistrar.registerListeners`, register the listener when
    the new `capture` value is on.
 5. **Ship the key.** Add `<key>: true` under `capture` in
-   `bukkit/src/main/resources/config.yml`.
+   `bukkit/src/main/resources/settings.yml`.
 6. **Docs.** Add a row for `capture.<key>` to `wiki/guides/configuration.md`.
 7. **Verify.** `./gradlew build` with `GITHUB_ACTOR` and `GITHUB_TOKEN` set.
 

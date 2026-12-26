@@ -6,6 +6,12 @@ from other plugins, has an MCAgents agent turn them into immersive lore and
 achievements, and keeps that archive in a local database or on the MCEngine central
 server. It needs the [MCLibs](https://github.com/MCEngine/mclibs) plugin.
 
+## Ask the AI
+
+`/story ask <text>` asks the AI one question, and `/story chat` starts a conversation. The AI gets only the tools of MCStory that you
+may use, so an answer costs few tokens. Operators can change settings this way too. It needs MCAgents and MCAgentsChat. See
+[Ask the AI](wiki/guides/commands.md#ask-the-ai) and [the settings](wiki/guides/configuration.md).
+
 ## Documentation
 
 - [Installation](wiki/guides/installation.md), [configuration](wiki/guides/configuration.md)

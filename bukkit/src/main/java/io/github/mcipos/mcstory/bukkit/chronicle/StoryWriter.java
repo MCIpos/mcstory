@@ -79,7 +79,7 @@ public final class StoryWriter implements StoryWriterPort {
             return refuse(StoryAgent.PROVIDER + " is not available.");
         }
         if (!agent.isConfigured()) {
-            return refuse("No AI model or OpenRouter key is configured.");
+            return refuse("No AI model or API key is configured.");
         }
         if (!running.compareAndSet(false, true)) {
             return refuse("The agent is already writing a story; try again when it is done.");

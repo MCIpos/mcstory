@@ -4,7 +4,7 @@ description: Steps for adding a database.type backend behind the IStoryStore con
 metadata:
   tags: agents/skill area/storage
   related: "account-keys module-boundaries"
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Add a Story Store
@@ -35,7 +35,7 @@ Rules this task must keep:
 3. **Read its settings.** `StoryStorage.options` passes the `database.<type>` block as the
    options map. Only change it when the block lives elsewhere, as `central_server` does.
 4. **Ship the config.** Document the type and add its block under `database` in
-   `bukkit/src/main/resources/config.yml`.
+   `bukkit/src/main/resources/settings.yml`.
 5. **Test.** Add a test under `common/src/test/java/io/github/mcipos/mcstory/common/`
    mirroring `storage/SqliteStoryStoreTest` or `central/CentralStoryStoreTest`.
 6. **Docs.** Add a section to `wiki/information/storage.md` and the type to the `database`

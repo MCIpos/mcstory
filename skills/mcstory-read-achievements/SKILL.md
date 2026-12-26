@@ -3,7 +3,7 @@ name: mcstory-read-achievements
 description: Lets another plugin read the achievements MCStory has awarded to a player or a clan. Use it when your plugin shows, counts or rewards achievements.
 metadata:
   tags: agents/skill plugin/mcstory
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Read Achievements of MCStory
@@ -48,7 +48,7 @@ repositories {
 dependencies {
     compileOnly 'io.github.mcipos:mcstory-api:0.12.1'
     compileOnly 'io.github.mcipos:mcstory-common:0.12.1'
-    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
 }
 ```
 

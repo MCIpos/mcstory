@@ -1,6 +1,21 @@
 # Configuration
 
-`plugins/MCStory/config.yml`, read once on enable.
+MCStory has no `config.yml`. MCLibs keeps the settings of every plugin in one database, and all servers that
+share this database have the same settings. Without any setup, MCStory runs on the defaults below.
+
+There are two ways to change a setting:
+
+* **Ask the AI:** `/story chat` or `/story ask <text>`, such as "stop writing stories about deaths". This needs MCAgents and
+  MCAgentsChat, and the node `mcipos.mcstory.command.settings`, which operators have. The AI never gets a password, token or key:
+  you type it in the chat when you are asked, and it goes straight into the database, encrypted.
+* **By hand:** write only the keys you want to change into a new `plugins/MCStory/config.yml` and restart. The plugin
+  moves them into the database and renames the file to `config.yml.moved`. An old `config.yml` moves the same way.
+
+A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
+explains how servers share settings, the key file, and settings of one server only.
+
+When MCLibs uses a shared database that MCStory supports, MCStory keeps its data there too. Set `database.type` only when MCStory should use
+another one.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -16,13 +31,12 @@
 | `capture.advancements` | `true` | Report completed advancements (recipes excluded). |
 | `capture.deaths` | `true` | Report player deaths. |
 | `capture.first_joins` | `true` | Report a player's first visit. |
-| `agents.token` | `global` | The OpenRouter API key. |
+| `agents.token` | `global` | The API key. |
 | `agents.{modality}` | `global` | The model for `text`, `image`, `video`, `speech`, `decisions`, `embeddings`, `rerank`, `transcription` and `audio`. |
 
 ## The `agents` block
 
-`global` uses the value MCAgents is configured with, read at runtime from the same key
-under `agents` in `plugins/MCAgents/config.yml`, so the whole server shares one key and
+`global` uses the value MCAgents is configured with, read at runtime from the same key in the settings of MCAgents, so the whole server shares one key and
 one model per modality. Any other value is used as written. MCStory's agent writes with
 the `text` model.
 

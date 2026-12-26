@@ -1,6 +1,6 @@
 # AI tools and the chronicler
 
-MCStory works with [MCAgents](https://github.com/MCPaimon/mcagents) 7.0.0 or newer when it
+MCStory works with [MCAgents](https://github.com/MCPaimon/mcagents) 9.0.0 or newer when it
 is installed, and runs without it; `plugin.yml` lists it as a soft dependency so it enables
 first. The two meet through the agent contract of the MCLibs plugin.
 

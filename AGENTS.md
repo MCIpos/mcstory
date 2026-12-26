@@ -27,7 +27,7 @@ updated: 2026-12-24
 | `api/` | Contracts and model records (`IStoryStore`). |
 | `common/` | `MCStoryProvider` (the whole API), storage, central store, chronicle. |
 | `tools/` | MCAgents AI tools. |
-| `bukkit/` | The plugin on every server: entry point, `/story` commands, listeners, config, permissions, MCAgents tools and agent. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| `bukkit/` | The plugin on every server: entry point, `/story` commands, listeners, config, permissions, MCAgents tools and agent. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `skills/` | One skill per job another plugin has with MCStory. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |

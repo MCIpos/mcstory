@@ -3,9 +3,9 @@
 ## Requirements
 
 - A SpigotMC, PaperMC or Folia server on Java 25.
-- [MCLibs](https://github.com/MCEngine/mclibs), 0.8.0 or newer. It holds the code the
+- [MCLibs](https://github.com/MCEngine/mclibs), 0.9.0 or newer. It holds the code the
   MCEngine family plugins share.
-- Optional: [MCAgents](https://github.com/MCPaimon/mcagents), 7.0.0 or newer. Without it MCStory still
+- Optional: [MCAgents](https://github.com/MCPaimon/mcagents), 9.0.0 or newer. Without it MCStory still
   archives and serves stories and achievements, but no agent writes new ones. See
   [AI tools and the chronicler](../information/ai-tools.md).
 - Optional: MCMultiverse and MCRealm, soft dependencies with no code binding. Either one,
@@ -21,7 +21,7 @@ MCStory does not load without MCLibs. It starts with any of the others missing.
 
 1. Put `MCStory-{version}.jar` and the MCLibs jar in `plugins/`. Each is one jar for all three
    platforms.
-2. Restart the server. MCStory writes `plugins/MCStory/config.yml` and keeps its archive in a
+2. Restart the server. MCStory runs at once and keeps its archive in a
    SQLite file. To use the central server, see [configuration](configuration.md).
 3. Run `/story status` as an operator to check the storage backend, the queue, the
    account type players resolve to, and the agent model.

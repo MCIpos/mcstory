@@ -5,7 +5,7 @@ import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
 import org.bukkit.configuration.ConfigurationSection;
 
 /**
- * {@code config.yml} as typed values, read once on enable.
+ * the settings as typed values, read once on enable.
  *
  * @param databaseType   {@code database.type}, as written.
  * @param chronicle      The {@code chronicle} block.
@@ -48,7 +48,7 @@ public record StoryConfig(String databaseType, Chronicle chronicle, Capture capt
     /**
      * Reads the configuration.
      *
-     * @param config The root of {@code config.yml}.
+     * @param config The settings.
      * @return The values, with defaults for anything missing.
      */
     public static StoryConfig read(ConfigurationSection config) {
