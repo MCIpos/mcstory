@@ -3,7 +3,7 @@ name: mcstory-read-stories
 description: Lets another plugin read the lore MCStory has archived, the newest stories, the stories of one player or clan, or one story by id. Use it when your plugin shows or searches server history.
 metadata:
   tags: agents/skill plugin/mcstory
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Read Stories of MCStory
@@ -49,7 +49,7 @@ repositories {
 dependencies {
     compileOnly 'io.github.mcipos:mcstory-api:0.12.1'
     compileOnly 'io.github.mcipos:mcstory-common:0.12.1'
-    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
 }
 ```
 

@@ -18,6 +18,18 @@ block resolves to, with the tools that read, record and update stories (see
 [AI tools](../information/ai-tools.md)). The prompt is at most 2,000 characters. Operators
 can ask for the same from MCAgentsChat through the `mcstory_create_story` tool.
 
+## Ask the AI
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/story ask <text>` | `mcipos.mcstory.command.ask` | Asks the AI one question or gives it one task. |
+| `/story chat [text]` | `mcipos.mcstory.command.chat` | Starts a conversation. Write in the chat, and type `exit` to end it. |
+
+These need MCAgents and MCAgentsChat. The AI gets only the tools of this plugin that you may use yourself, so an answer
+costs few tokens. It asks before it changes something, as your `/agents mode` says. Wait for an answer before you send
+the next message. Everyone has both permissions.
+Changing settings also needs `mcipos.mcstory.command.settings`, which operators have.
+
 ## Version check
 
 `/story version check` compares the running version with the newest `v{version}` tag of
