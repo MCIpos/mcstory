@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Proves the shipped {@code config.yml} is on SQLite and defers every agent value
+ * Proves the default settings are on SQLite and defer every agent value
  * to {@code global}.
  */
 class DefaultConfigTest {
@@ -18,7 +18,7 @@ class DefaultConfigTest {
     /**
      * The shipped file, from this module's directory.
      */
-    private static final Path CONFIG = Path.of("src", "main", "resources", "config.yml");
+    private static final Path CONFIG = Path.of("src", "main", "resources", "settings.yml");
 
     @Test
     void shipsOnSqliteWithEveryAgentValueGlobal() {

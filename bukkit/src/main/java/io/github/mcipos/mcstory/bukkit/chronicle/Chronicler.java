@@ -216,7 +216,7 @@ public final class Chronicler {
             return StoryAgent.PROVIDER + " is not available";
         }
         if (!agent.isConfigured()) {
-            return "no AI model or OpenRouter key is configured";
+            return "no AI model or API key is configured";
         }
         return null;
     }

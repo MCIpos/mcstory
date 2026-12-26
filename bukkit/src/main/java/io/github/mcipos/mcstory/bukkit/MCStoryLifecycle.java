@@ -4,6 +4,7 @@ import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
+import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 import io.github.mcipos.mcstory.api.storage.IStoryStore;
 import io.github.mcipos.mcstory.bukkit.bridge.AgentIntegration;
 import io.github.mcipos.mcstory.bukkit.config.StoryConfig;
@@ -49,7 +50,7 @@ final class MCStoryLifecycle {
      * the API, the listeners, the AI tools and the command.
      */
     void start() {
-        plugin.saveDefaultConfig();
+        PluginSettings.load(plugin);
         StoryConfig config = StoryConfig.read(plugin.getConfig());
 
         AgentsSettings agents = config.agents();

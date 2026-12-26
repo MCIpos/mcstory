@@ -36,6 +36,12 @@ class PermissionsTest {
     private static final String WILDCARD = "mcipos.mcstory.*";
 
     /**
+     * What MCLibs checks for the AI subcommands and the settings tools.
+     */
+    private static final Set<String> AI_NODES = Set.of("mcipos.mcstory.command.ask",
+        "mcipos.mcstory.command.chat", "mcipos.mcstory.command.settings");
+
+    /**
      * The prefix of the AI tool nodes, which MCAgents reads and every player holds by default.
      */
     private static final String TOOL_PREFIX = StoryTools.READ_PERMISSION_PREFIX;
@@ -60,12 +66,14 @@ class PermissionsTest {
             assertEquals("true", permissions.getString(node + "/default"), node);
         }
         assertTrue(declared.removeAll(toolNodes) && declared.remove(TOOL_PREFIX + "*"));
+        assertTrue(declared.removeAll(AI_NODES));
         assertEquals(Set.copyOf(Permissions.ALL), declared);
 
         ConfigurationSection children = permissions.getConfigurationSection(WILDCARD + "/children");
         assertNotNull(children);
         Set<String> childNodes = new HashSet<>(children.getKeys(false));
         assertTrue(childNodes.remove(TOOL_PREFIX + "*"));
+        assertTrue(childNodes.removeAll(AI_NODES));
         assertEquals(Set.copyOf(Permissions.ALL), childNodes);
     }
 }

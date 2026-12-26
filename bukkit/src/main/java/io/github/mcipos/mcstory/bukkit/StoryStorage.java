@@ -125,7 +125,7 @@ final class StoryStorage {
     }
 
     /**
-     * Collects the selected backend's settings from {@code config.yml}.
+     * Collects the selected backend's values from the settings.
      *
      * @param type The normalized type.
      * @return The settings.

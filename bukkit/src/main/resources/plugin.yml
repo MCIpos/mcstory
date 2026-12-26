@@ -48,6 +48,9 @@ permissions:
       mcipos.mcstory.command.status: true
       mcipos.mcstory.agent.write: true
       mcipos.mcstory.command.version: true
+      mcipos.mcstory.command.ask: true
+      mcipos.mcstory.command.chat: true
+      mcipos.mcstory.command.settings: true
 
   mcipos.mcstory.command.use:
     description: Use /story and /story help
@@ -79,4 +82,16 @@ permissions:
 
   mcipos.mcstory.command.version:
     description: Check for a newer version with /story version check
+    default: op
+
+  mcipos.mcstory.command.ask:
+    description: Ask the AI about MCStory with /story ask. Needs MCAgentsChat.
+    default: true
+
+  mcipos.mcstory.command.chat:
+    description: Talk to the AI about MCStory with /story chat. Needs MCAgentsChat.
+    default: true
+
+  mcipos.mcstory.command.settings:
+    description: Let the AI read and change the settings of MCStory for you.
     default: op
