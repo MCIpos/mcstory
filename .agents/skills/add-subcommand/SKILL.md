@@ -29,6 +29,8 @@ Rules this task must keep: every `/story` subcommand has a permission node under
    `ListenerRegistrar.registerCommand`.
 4. **Declare the node.** Add it, with its default, to the `permissions` section of
    `bukkit/src/main/resources/plugin.yml` and to the `mcipos.mcstory.*` children.
+   Add it to the `permission:` list of the command too. Leave the `usage` line alone: the
+   server prints it to everyone.
    `PermissionsTest` fails until the file and `Permissions.ALL` match.
 5. **Docs.** Add a row to the table in `wiki/guides/commands.md`.
 6. **Verify.** `./gradlew build` with `GITHUB_ACTOR` and `GITHUB_TOKEN` set.

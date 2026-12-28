@@ -45,6 +45,11 @@ final class AchievementsSubcommand implements SubCommand {
     }
 
     @Override
+    public String usage(CommandSender sender) {
+        return sender.hasPermission(Permissions.COMMAND_ACHIEVEMENTS_OTHERS) ? usage() : "/story achievements";
+    }
+
+    @Override
     public void run(CommandSender sender, List<String> args) {
         Player target;
         if (args.isEmpty()) {
