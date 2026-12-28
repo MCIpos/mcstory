@@ -44,7 +44,7 @@ final class HelpSubcommand implements SubCommand {
         sender.sendMessage(Replies.PREFIX + "Commands:");
         for (SubCommand command : all) {
             if (sender.hasPermission(command.permission())) {
-                sender.sendMessage("  " + command.usage());
+                sender.sendMessage("  " + command.usage(sender));
             }
         }
         if (sender.hasPermission(Permissions.COMMAND_VERSION)) {
