@@ -4,7 +4,10 @@ main: io.github.mcipos.mcstory.bukkit.MCStoryPlugin
 commands:
   story:
     description: Read the server's stories and achievements, or have the agent write one
-    usage: /story <subcommand>
+    # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
+    usage: /story help
+    # Any one of them is enough. The server hides the command from a player who has none.
+    permission: mcipos.mcstory.command.use;mcipos.mcstory.command.recent;mcipos.mcstory.command.achievements;mcipos.mcstory.command.achievements.others;mcipos.mcstory.command.create;mcipos.mcstory.command.status;mcipos.mcstory.command.version;mcipos.mcstory.command.ask;mcipos.mcstory.command.chat
 api-version: '1.20'
 folia-supported: true
 # MCLibs holds the code MCEngine family plugins share.
