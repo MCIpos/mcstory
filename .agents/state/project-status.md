@@ -23,6 +23,7 @@ updated: 2026-12-28
 - Publish and Release GitHub workflows: complete, see [[release-workflows]]
 - `/story version check` and one check after every server start, through `PluginVersions` of MCLibs.
 - `/story ask` and `/story chat`, and settings in the database of MCLibs: complete, see [[0009-settings-from-mclibs]]
+- `/story log`, and every change in the event and audit log of MCLibs: complete, see [[2026-12-28-event-and-audit-log]]
 
 ## Build and Test Health
 
@@ -36,9 +37,9 @@ updated: 2026-12-28
 - `project-version=0.13.1` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[repository-map]].
 - Server API 26.4, set by the convention plugin: `spigot-api` for `bukkit`.
-- Shared code from MCLibs `0.9.0` (`compileOnly`, `depend`): see [[0006-shared-code-from-mclibs]]. Gson and the SQLite driver come from the server. Tests: JUnit `6.1.3`, set by the convention plugin.
+- Shared code from MCLibs `0.14.0` (`compileOnly`, `depend`): see [[0006-shared-code-from-mclibs]]. Gson and the SQLite driver come from the server. Tests: JUnit `6.1.3`, set by the convention plugin.
 - Tests exist in `common`, `tools` and `bukkit`; `api` has none.
 
 ## Last Change
 
-- [[2026-12-28-command-visibility|Command Visibility]]
+- [[2026-12-28-event-and-audit-log|Event and Audit Log]]

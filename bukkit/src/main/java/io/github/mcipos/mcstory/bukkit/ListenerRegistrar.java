@@ -1,6 +1,7 @@
 package io.github.mcipos.mcstory.bukkit;
 
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
+import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcipos.mcstory.bukkit.command.StoryCommand;
 import io.github.mcipos.mcstory.bukkit.config.StoryConfig;
@@ -68,5 +69,6 @@ final class ListenerRegistrar {
         command.setTabCompleter(executor);
         PluginVersions.enable(plugin, "story", Permissions.COMMAND_VERSION);
         AgentCommands.enable(plugin, "story", "mcipos.mcstory.command");
+        PluginLogs.enable(plugin, "story", "mcipos.mcstory.command");
     }
 }
