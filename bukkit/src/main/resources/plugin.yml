@@ -7,7 +7,7 @@ commands:
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /story help
     # Any one of them is enough. The server hides the command from a player who has none.
-    permission: mcipos.mcstory.command.use;mcipos.mcstory.command.recent;mcipos.mcstory.command.achievements;mcipos.mcstory.command.achievements.others;mcipos.mcstory.command.create;mcipos.mcstory.command.status;mcipos.mcstory.command.version;mcipos.mcstory.command.ask;mcipos.mcstory.command.chat
+    permission: mcipos.mcstory.command.use;mcipos.mcstory.command.recent;mcipos.mcstory.command.achievements;mcipos.mcstory.command.achievements.others;mcipos.mcstory.command.create;mcipos.mcstory.command.status;mcipos.mcstory.command.version;mcipos.mcstory.command.ask;mcipos.mcstory.command.chat;mcipos.mcstory.command.log
 api-version: '1.20'
 folia-supported: true
 # MCLibs holds the code MCEngine family plugins share.
@@ -54,6 +54,7 @@ permissions:
       mcipos.mcstory.command.ask: true
       mcipos.mcstory.command.chat: true
       mcipos.mcstory.command.settings: true
+      mcipos.mcstory.command.log: true
 
   mcipos.mcstory.command.use:
     description: Use /story and /story help
@@ -97,4 +98,7 @@ permissions:
 
   mcipos.mcstory.command.settings:
     description: Let the AI read and change the settings of MCStory for you.
+    default: op
+  mcipos.mcstory.command.log:
+    description: Read the event log and the audit log of MCStory with /story log, also through the AI.
     default: op

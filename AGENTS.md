@@ -39,6 +39,7 @@ updated: 2026-12-24
 - No server or MCAgents type in `api`, `common` or `tools`; shared code comes from MCLibs, never shaded or copied: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Stories and achievements are keyed to accounts in the shared `accounts` table: [Account Keys](.agents/accounts/account-keys.md).
 - Every command and non-public tool has a permission node: [Permission Nodes](.agents/permissions/permission-nodes.md).
+- Every change is written to the log of MCLibs: `StoryLogEntries` says what a call of `IStoryStore` changed. Give a new storage function that changes something a case there, with a test, and never log a secret, chat text, a place or an item.
 
 ## External Integrations
 

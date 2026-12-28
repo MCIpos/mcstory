@@ -36,10 +36,10 @@ class PermissionsTest {
     private static final String WILDCARD = "mcipos.mcstory.*";
 
     /**
-     * What MCLibs checks for the AI subcommands and the settings tools.
+     * What MCLibs checks for the AI subcommands the settings tools and the log.
      */
     private static final Set<String> AI_NODES = Set.of("mcipos.mcstory.command.ask",
-        "mcipos.mcstory.command.chat", "mcipos.mcstory.command.settings");
+        "mcipos.mcstory.command.chat", "mcipos.mcstory.command.settings", "mcipos.mcstory.command.log");
 
     /**
      * The prefix of the AI tool nodes, which MCAgents reads and every player holds by default.

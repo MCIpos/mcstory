@@ -2,6 +2,7 @@ package io.github.mcipos.mcstory.bukkit;
 
 import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.api.agent.Modality;
+import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
@@ -9,6 +10,7 @@ import io.github.mcipos.mcstory.api.storage.IStoryStore;
 import io.github.mcipos.mcstory.bukkit.bridge.AgentIntegration;
 import io.github.mcipos.mcstory.bukkit.config.StoryConfig;
 import io.github.mcipos.mcstory.common.MCStoryProvider;
+import io.github.mcipos.mcstory.common.StoryLogEntries;
 import io.github.mcipos.mcstory.common.chronicle.EventQueue;
 import io.github.mcipos.mcstory.common.storage.StoryStores;
 import org.bukkit.plugin.ServicePriority;
@@ -58,7 +60,8 @@ final class MCStoryLifecycle {
             ? "global (MCAgents)" : agents.model(Modality.TEXT)));
 
         try {
-            store = storage.open(config.databaseType());
+            store = PluginLogs.of(plugin).observe(IStoryStore.class, storage.open(config.databaseType()),
+                StoryLogEntries::describe);
         } catch (IllegalArgumentException e) {
             plugin.getLogger().severe(e.getMessage() + " (supported: " + StoryStores.SUPPORTED + "). Disabling...");
             plugin.getServer().getPluginManager().disablePlugin(plugin);

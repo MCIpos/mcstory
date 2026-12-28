@@ -30,6 +30,22 @@ costs few tokens. It asks before it changes something, as your `/agents mode` sa
 the next message. Everyone has both permissions.
 Changing settings also needs `mcipos.mcstory.command.settings`, which operators have.
 
+## Event and audit log
+
+MCStory writes what happens to the log of MCLibs. `/story log events` shows it, and `/story log audit` shows who changed what.
+Both need `mcipos.mcstory.command.log`, which operators have. Whoever has it can also ask the AI, with `/story ask`.
+
+| Entry | Log | What it says |
+| --- | --- | --- |
+| `story.written` | event | A story was saved: its id, title, writer and length, never its text. |
+| `achievement.awarded` | event | A player was awarded an achievement, or had it already. |
+| `story.changed` | audit | A story was changed. |
+
+Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
+database calls, warnings, the start and the stop are written too. The log never holds chat, passwords, tokens, keys,
+addresses, coordinates or items. [The log of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/logs.md)
+explains the filters and how long entries are kept.
+
 ## Version check
 
 `/story version check` compares the running version with the newest `v{version}` tag of
