@@ -1,10 +1,9 @@
 package io.github.mcipos.mcstory.bukkit.config;
 
 import io.github.mcengine.mclibs.api.agent.Modality;
+import io.github.mcipos.mcstory.bukkit.DefaultSettings;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
-
-import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,14 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class DefaultConfigTest {
 
-    /**
-     * The shipped file, from this module's directory.
-     */
-    private static final Path CONFIG = Path.of("src", "main", "resources", "settings.yml");
-
     @Test
     void shipsOnSqliteWithEveryAgentValueGlobal() {
-        StoryConfig config = StoryConfig.read(YamlConfiguration.loadConfiguration(CONFIG.toFile()));
+        StoryConfig config = StoryConfig.read(YamlConfiguration.loadConfiguration(new java.io.StringReader(DefaultSettings.YAML)));
 
         assertEquals("sqlite", config.databaseType());
         assertTrue(config.chronicle().enabled());

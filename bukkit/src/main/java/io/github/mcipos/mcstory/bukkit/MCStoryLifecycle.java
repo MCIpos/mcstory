@@ -52,7 +52,7 @@ final class MCStoryLifecycle {
      * the API, the listeners, the AI tools and the command.
      */
     void start() {
-        PluginSettings.load(plugin);
+        PluginSettings.load(plugin, DefaultSettings.YAML);
         StoryConfig config = StoryConfig.read(plugin.getConfig());
 
         AgentsSettings agents = config.agents();
