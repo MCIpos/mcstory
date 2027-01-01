@@ -10,7 +10,7 @@ There are two ways to change a setting:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
 * **By command:** `/mclibs settings set MCStory <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
   MCStory` shows every setting. A password, token or key is set with `/mclibs settings secret MCStory <setting>`: you type it
-  after the command, when you are asked. This needs MCLibs 0.14.0 or newer, which ignores a `config.yml` in the folder of a plugin.
+  after the command, when you are asked. This needs MCLibs 0.15.0 or newer, which ignores a `config.yml` in the folder of a plugin.
 
 A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
 explains how servers share settings, the key file, and settings of one server only.
@@ -32,14 +32,10 @@ another one.
 | `capture.advancements` | `true` | Report completed advancements (recipes excluded). |
 | `capture.deaths` | `true` | Report player deaths. |
 | `capture.first_joins` | `true` | Report a player's first visit. |
-| `agents.token` | `global` | The API key. |
-| `agents.{modality}` | `global` | The model for `text`, `image`, `video`, `speech`, `decisions`, `embeddings`, `rerank`, `transcription` and `audio`. |
 
-## The `agents` block
+## The AI key and models
 
-`global` uses the value MCAgents is configured with, read at runtime from the same key in the settings of MCAgents, so the whole server shares one key and
-one model per modality. Any other value is used as written. MCStory's agent writes with
-the `text` model.
+MCStory has no AI settings of its own. The AI key and the models are settings of MCLibs, set once for every plugin: `agents.token` and `agents.{modality}`, such as `/mclibs settings set MCLibs agents.text openrouter/free`. A change counts after a restart. `global`, the default, means what MCAgents uses. MCStory's agent writes with the `text` model.
 
 Where the archive is kept, and what the central server must run, is described in
 [storage](../information/storage.md).
