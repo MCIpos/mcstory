@@ -13,8 +13,8 @@
 `mcipos.mcstory.*` (op) grants all of them and `mcipos.mcstory.agent.write`, which lets an
 AI agent acting for you record stories and award achievements.
 
-`/story create` runs MCStory's agent as the server, on the text model and key the `agents`
-block resolves to, with the tools that read, record and update stories (see
+`/story create` runs MCStory's agent as the server, on the text model and key that the
+shared `agents` settings of MCLibs resolve to, with the tools that read, record and update stories (see
 [AI tools](../information/ai-tools.md)). The prompt is at most 2,000 characters. Operators
 can ask for the same from MCAgentsChat through the `mcstory_create_story` tool.
 

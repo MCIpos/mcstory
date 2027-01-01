@@ -63,6 +63,6 @@ public record StoryConfig(String databaseType, Chronicle chronicle, Capture capt
                 config.getBoolean("capture.advancements", true),
                 config.getBoolean("capture.deaths", true),
                 config.getBoolean("capture.first_joins", true)),
-            AgentsConfig.read(config));
+            AgentsConfig.shared());
     }
 }
