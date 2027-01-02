@@ -116,19 +116,23 @@ public final class SqliteStoryStore implements IStoryStore {
     public CompletableFuture<AwardResult> award(Achievement achievement) {
         return worker.run(c -> {
             SqliteSchema.ensureAccount(c, achievement.account());
-            try (PreparedStatement insert = c.prepareStatement("INSERT OR IGNORE INTO mcstory_achievements ("
-                + StoryRows.ACHIEVEMENT_COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?)")) {
+            try (PreparedStatement define = c.prepareStatement("INSERT OR IGNORE INTO mcstory_achievement_types "
+                + "(achievement_key, title, description) VALUES (?, ?, ?)")) {
+                define.setString(1, achievement.key());
+                define.setString(2, achievement.title());
+                define.setString(3, achievement.description());
+                define.executeUpdate();
+            }
+            boolean awarded;
+            try (PreparedStatement insert = c.prepareStatement("INSERT OR IGNORE INTO mcstory_achievements "
+                + "(account_type, account_uuid, achievement_key, source, awarded_at) VALUES (?, ?, ?, ?, ?)")) {
                 StoryRows.bindAccount(insert, 1, achievement.account());
                 insert.setString(3, achievement.key());
-                insert.setString(4, achievement.title());
-                insert.setString(5, achievement.description());
-                insert.setString(6, achievement.source());
-                insert.setLong(7, achievement.awardedAt().toEpochMilli());
-                if (insert.executeUpdate() == 1) {
-                    return new AwardResult(true, achievement);
-                }
+                insert.setString(4, achievement.source());
+                insert.setLong(5, achievement.awardedAt().toEpochMilli());
+                awarded = insert.executeUpdate() == 1;
             }
-            return new AwardResult(false, held(c, achievement.account(), achievement.key()).orElse(achievement));
+            return new AwardResult(awarded, held(c, achievement.account(), achievement.key()).orElse(achievement));
         });
     }
 
@@ -136,7 +140,7 @@ public final class SqliteStoryStore implements IStoryStore {
     public CompletableFuture<List<Achievement>> achievements(Account account) {
         return worker.run(c -> {
             try (PreparedStatement select = c.prepareStatement("SELECT " + StoryRows.ACHIEVEMENT_COLUMNS
-                + " FROM mcstory_achievements WHERE account_type = ? AND account_uuid = ? "
+                + " FROM " + StoryRows.ACHIEVEMENTS_FROM + " WHERE account_type = ? AND account_uuid = ? "
                 + "ORDER BY awarded_at, achievement_key")) {
                 StoryRows.bindAccount(select, 1, account);
                 List<Achievement> out = new ArrayList<>();
@@ -150,6 +154,32 @@ public final class SqliteStoryStore implements IStoryStore {
         }).exceptionally(ex -> {
             LOGGER.log(Level.WARNING, "Could not read achievements", ex);
             return List.of();
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> deleteStory(UUID id) {
+        return worker.run(c -> delete(c, "DELETE FROM mcstory_stories WHERE id = ?", id.toString()) == 1);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> deleteAchievement(String key) {
+        return worker.run(c -> {
+            int awards = delete(c, "DELETE FROM mcstory_achievements WHERE achievement_key = ?", key);
+            return delete(c, "DELETE FROM mcstory_achievement_types WHERE achievement_key = ?", key) + awards > 0;
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> retitleAchievement(String key, String title, String description) {
+        return worker.run(c -> {
+            try (PreparedStatement update = c.prepareStatement("UPDATE mcstory_achievement_types "
+                + "SET title = ?, description = COALESCE(?, description) WHERE achievement_key = ?")) {
+                update.setString(1, title);
+                update.setString(2, description);
+                update.setString(3, key);
+                return update.executeUpdate() == 1;
+            }
         });
     }
 
@@ -172,9 +202,16 @@ public final class SqliteStoryStore implements IStoryStore {
      * @return The achievement, if held.
      * @throws SQLException When the query fails.
      */
+    private static int delete(Connection c, String sql, String id) throws SQLException {
+        try (PreparedStatement delete = c.prepareStatement(sql)) {
+            delete.setString(1, id);
+            return delete.executeUpdate();
+        }
+    }
+
     private static Optional<Achievement> held(Connection c, Account account, String key) throws SQLException {
         try (PreparedStatement select = c.prepareStatement("SELECT " + StoryRows.ACHIEVEMENT_COLUMNS
-            + " FROM mcstory_achievements WHERE account_type = ? AND account_uuid = ? AND achievement_key = ?")) {
+            + " FROM " + StoryRows.ACHIEVEMENTS_FROM + " WHERE account_type = ? AND account_uuid = ? AND achievement_key = ?")) {
             StoryRows.bindAccount(select, 1, account);
             select.setString(3, key);
             try (ResultSet rows = select.executeQuery()) {

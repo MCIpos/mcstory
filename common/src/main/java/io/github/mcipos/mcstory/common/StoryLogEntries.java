@@ -25,6 +25,11 @@ public final class StoryLogEntries {
             case "saveStory" -> of(LogDraft.activity("story.written"), (Story) arguments[0], answer);
             case "updateStory" -> of(LogDraft.audit("story.changed"), (Story) arguments[0], answer);
             case "award" -> of((Achievement) arguments[0], (AwardResult) answer);
+            case "deleteStory" -> result(LogDraft.audit("story.deleted").with("story", arguments[0]), answer);
+            case "deleteAchievement" ->
+                    result(LogDraft.audit("achievement.deleted").with("achievement", arguments[0]), answer);
+            case "retitleAchievement" -> result(LogDraft.audit("achievement.changed")
+                    .with("achievement", arguments[0]).with("title", arguments[1]), answer);
             default -> null;
         };
     }
@@ -35,9 +40,13 @@ public final class StoryLogEntries {
                 .with("result", Boolean.FALSE.equals(answer) ? "refused" : null);
     }
 
+    private static LogDraft result(LogDraft entry, Object answer) {
+        return entry.with("result", Boolean.FALSE.equals(answer) ? "refused" : null);
+    }
+
     private static LogDraft of(Achievement achievement, AwardResult answer) {
         return about(LogDraft.activity("achievement.awarded"), achievement.account()).with("achievement", achievement.key())
-                .with("title", achievement.title()).with("awarded_by", achievement.source())
+                .with("title", answer != null ? answer.achievement().title() : achievement.title()).with("awarded_by", achievement.source())
                 .with("result", answer != null && !answer.awarded() ? "already_awarded" : null);
     }
 

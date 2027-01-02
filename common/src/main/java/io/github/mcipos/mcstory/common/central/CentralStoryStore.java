@@ -198,6 +198,57 @@ public final class CentralStoryStore implements IStoryStore {
     }
 
     @Override
+    public CompletableFuture<Boolean> deleteStory(UUID id) {
+        return change("DELETE", PREFIX + "/stories/" + id, null);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> deleteAchievement(String key) {
+        return change("DELETE", achievementPath(key), null);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> retitleAchievement(String key, String title, String description) {
+        JsonObject body = new JsonObject();
+        body.addProperty("title", title);
+        if (description != null) {
+            body.addProperty("description", description);
+        }
+        return change("PUT", achievementPath(key), body);
+    }
+
+    /**
+     * Changes a resource the server may not have.
+     *
+     * @param method The HTTP method.
+     * @param path   The API path.
+     * @param body   The JSON body, or null.
+     * @return True once changed, false when the server answers 404.
+     */
+    private CompletableFuture<Boolean> change(String method, String path, JsonObject body) {
+        return write(method, path, body, response -> {
+            int status = response.statusCode();
+            if (status == 404) {
+                return false;
+            }
+            if (status >= 200 && status < 300) {
+                return true;
+            }
+            throw new IllegalStateException(method + " " + path + " on the central server failed: status " + status);
+        });
+    }
+
+    /**
+     * A key that is not an achievement key never reaches a path.
+     */
+    private static String achievementPath(String key) {
+        if (!Achievement.isValidKey(key)) {
+            throw new IllegalArgumentException("Not an achievement key.");
+        }
+        return PREFIX + "/achievements/" + key;
+    }
+
+    @Override
     public boolean isRemote() {
         return true;
     }

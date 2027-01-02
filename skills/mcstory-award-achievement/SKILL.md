@@ -96,7 +96,8 @@ public final class ArenaAwards {
 2. The signature: `CompletableFuture<AwardResult> award(Achievement achievement)`. A null argument throws a
    `NullPointerException`.
 - `io.github.mcipos.mcstory.api.model.AwardResult(boolean awarded, Achievement achievement)`: `awarded` is true when
-  the account did not hold the key before. `achievement` is the one now held; on a repeat, the first one.
+  the account did not hold the key before. `achievement` is the one now held; on a repeat, the first one. A key has one title and
+  description, set by its first award.
 - `io.github.mcipos.mcstory.api.model.Achievement(Account account, String key, String title, String description,
   String source, Instant awardedAt)`. `account` must not be null. `key` is lower-case letters, digits and `_`, starts
   with a letter or digit, at most 64 characters. `Achievement.toKey("Dragon Slayer")` gives `dragon_slayer`, or an

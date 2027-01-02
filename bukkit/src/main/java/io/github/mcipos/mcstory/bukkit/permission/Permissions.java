@@ -1,5 +1,7 @@
 package io.github.mcipos.mcstory.bukkit.permission;
 
+import io.github.mcipos.mcstory.tools.StoryTools;
+
 import java.util.List;
 
 /**
@@ -49,10 +51,27 @@ public final class Permissions {
     public static final String AGENT_WRITE = "mcipos.mcstory.agent.write";
 
     /**
+     * {@code /story delete <id>}: delete a story.
+     */
+    public static final String COMMAND_DELETE = "mcipos.mcstory.command.delete";
+
+    /**
+     * {@code /story deleteachievement <key>}: delete an achievement and its awards.
+     */
+    public static final String COMMAND_DELETE_ACHIEVEMENT = "mcipos.mcstory.command.deleteachievement";
+
+    /**
+     * {@code /story retitle <key> <title>}: rename an achievement.
+     */
+    public static final String COMMAND_RETITLE = "mcipos.mcstory.command.retitle";
+
+    /**
      * Every node above, for the descriptor test.
      */
     public static final List<String> ALL = List.of(COMMAND_USE, COMMAND_RECENT, COMMAND_ACHIEVEMENTS,
-        COMMAND_ACHIEVEMENTS_OTHERS, COMMAND_CREATE, COMMAND_STATUS, COMMAND_VERSION, AGENT_WRITE);
+        COMMAND_ACHIEVEMENTS_OTHERS, COMMAND_CREATE, COMMAND_STATUS, COMMAND_VERSION, AGENT_WRITE, COMMAND_DELETE,
+        COMMAND_DELETE_ACHIEVEMENT, COMMAND_RETITLE, StoryTools.DELETE_STORY_PERMISSION,
+        StoryTools.DELETE_ACHIEVEMENT_PERMISSION, StoryTools.RETITLE_ACHIEVEMENT_PERMISSION);
 
     /**
      * Prevents instantiation: this class holds constants only.

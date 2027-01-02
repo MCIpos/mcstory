@@ -47,6 +47,14 @@ public final class StoryTools {
     /**
      * The answer a caller gets when it may not write.
      */
+    public static final String DELETE_STORY_PERMISSION = "mcipos.mcstory.agent.delete_story";
+
+    public static final String DELETE_ACHIEVEMENT_PERMISSION = "mcipos.mcstory.agent.delete_achievement";
+
+    public static final String RETITLE_ACHIEVEMENT_PERMISSION = "mcipos.mcstory.agent.retitle_achievement";
+
+    static final String ACHIEVEMENT_NOT_FOUND = "Error: No achievement has that key.";
+
     static final String WRITE_DENIED = "Error: Only the server, operators, or holders of "
         + "mcipos.mcstory.agent.write may write to the story archive.";
 
@@ -81,7 +89,8 @@ public final class StoryTools {
     public static List<AgentTool> all(StoryToolPort port, StoryWriterPort writer) {
         return List.of(new RecordStoryTool(port), new UpdateStoryTool(port), new CreateStoryTool(port, writer),
             new AwardAchievementTool(port), new RecentStoriesTool(port), new GetStoryTool(port),
-            new MyAchievementsTool(port));
+            new MyAchievementsTool(port), new DeleteStoryTool(port), new DeleteAchievementTool(port),
+            new RetitleAchievementTool(port));
     }
 
     /**
@@ -130,6 +139,18 @@ public final class StoryTools {
      * @param write  The write.
      * @return A future holding the write's answer, or the refusal.
      */
+    /** Runs a change of stored data for a caller who holds its node. */
+    static CompletableFuture<String> ifMay(StoryToolPort port, ToolCaller caller, String permission,
+                                           Supplier<CompletableFuture<String>> change) {
+        if (caller == null) {
+            return CompletableFuture.completedFuture("Error: You may not use this tool.");
+        }
+        return port.may(caller, permission)
+            .thenCompose(allowed -> Boolean.TRUE.equals(allowed) ? change.get()
+                : CompletableFuture.completedFuture("Error: You may not use this tool; it needs " + permission + "."))
+            .exceptionally(ex -> WRITE_FAILED);
+    }
+
     static CompletableFuture<String> ifMayWrite(StoryToolPort port, ToolCaller caller,
                                                 Supplier<CompletableFuture<String>> write) {
         if (caller == null || (!caller.isServer() && caller.playerUuid().isEmpty())) {

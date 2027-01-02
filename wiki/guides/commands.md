@@ -8,6 +8,9 @@
 | `/story achievements <player>` | `mcipos.mcstory.command.achievements.others` | op | Shows an online player's achievements. |
 | `/story create <prompt>` | `mcipos.mcstory.command.create` | op | Hands the prompt to MCStory's agent, which reads the archive and either adds a new story or updates the one the prompt is about, then saves it. Answers at once, then with the agent's one-line result. Needs MCAgents and a model and key from the `agents` block; one request runs at a time. |
 | `/story status` | `mcipos.mcstory.command.status` | op | Shows the storage backend, the event queue, which account type players resolve to (`player`) and the agent model. |
+| `/story delete <id> confirm` | `mcipos.mcstory.command.delete` | op | Deletes a story for good. `/story recent` shows ids to who holds this node. |
+| `/story deleteachievement <key> confirm` | `mcipos.mcstory.command.deleteachievement` | op | Deletes an achievement: everyone who holds it loses it. `/story achievements` shows keys to who holds this node or the next. |
+| `/story retitle <key> <title>` | `mcipos.mcstory.command.retitle` | op | Renames an achievement for everyone who holds it. |
 | `/story version check` | `mcipos.mcstory.command.version` | op | Checks for a newer version, see [Version check](#version-check). |
 
 `mcipos.mcstory.*` (op) grants all of them and `mcipos.mcstory.agent.write`, which lets an
@@ -40,6 +43,9 @@ Both need `mcipos.mcstory.command.log`, which operators have. Whoever has it can
 | `story.written` | event | A story was saved: its id, title, writer and length, never its text. |
 | `achievement.awarded` | event | A player was awarded an achievement, or had it already. |
 | `story.changed` | audit | A story was changed. |
+| `story.deleted` | audit | A story was deleted. |
+| `achievement.changed` | audit | An achievement was renamed. |
+| `achievement.deleted` | audit | An achievement and its awards were deleted. |
 
 Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
 database calls, warnings, the start and the stop are written too. The log never holds chat, passwords, tokens, keys,

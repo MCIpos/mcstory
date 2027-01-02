@@ -122,4 +122,24 @@ public final class ChronicleBatch implements StoryToolPort {
     private static CompletableFuture<AwardResult> refuse(String reason) {
         return CompletableFuture.failedFuture(new AwardRefusedException(reason));
     }
+
+    @Override
+    public CompletableFuture<Boolean> may(ToolCaller caller, String permission) {
+        return CompletableFuture.completedFuture(false);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> deleteStory(UUID id) {
+        return CompletableFuture.completedFuture(false);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> deleteAchievement(String key) {
+        return CompletableFuture.completedFuture(false);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> retitleAchievement(String key, String title, String description) {
+        return CompletableFuture.completedFuture(false);
+    }
 }

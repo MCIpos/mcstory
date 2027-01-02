@@ -76,7 +76,10 @@ final class AchievementsSubcommand implements SubCommand {
                 return;
             }
             sender.sendMessage(Replies.PREFIX + name + "'s achievements (" + achievements.size() + "):");
-            achievements.forEach(achievement -> sender.sendMessage(Replies.achievement(achievement)));
+            boolean keys = sender.hasPermission(Permissions.COMMAND_DELETE_ACHIEVEMENT)
+                || sender.hasPermission(Permissions.COMMAND_RETITLE);
+            achievements.forEach(achievement -> sender.sendMessage(
+                Replies.achievement(achievement) + (keys ? " [" + achievement.key() + "]" : "")));
         });
     }
 }

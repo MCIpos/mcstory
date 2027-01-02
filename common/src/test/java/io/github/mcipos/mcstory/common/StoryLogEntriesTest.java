@@ -40,6 +40,11 @@ class StoryLogEntriesTest {
         storage.award(FIRST);
         answer = new AwardResult(false, FIRST);
         storage.award(FIRST);
+        answer = true;
+        storage.deleteStory(OTHER);
+        storage.retitleAchievement("first_day", "Day one", null);
+        answer = false;
+        storage.deleteAchievement("first_day");
         answer = List.of();
         storage.recentStories(5);
 
@@ -47,7 +52,10 @@ class StoryLogEntriesTest {
             "story.written player {story=00000000-0000-0000-0000-000000000002, title=The first day, writer=MCStory, length=6, result=done}",
             "story.changed player {story=00000000-0000-0000-0000-000000000002, title=The first day, writer=MCStory, length=6, result=refused}",
             "achievement.awarded player {achievement=first_day, title=First day, awarded_by=MCStory, result=done}",
-            "achievement.awarded player {achievement=first_day, title=First day, awarded_by=MCStory, result=already_awarded}"), String.join("\n", written));
+            "achievement.awarded player {achievement=first_day, title=First day, awarded_by=MCStory, result=already_awarded}",
+            "story.deleted {story=00000000-0000-0000-0000-000000000002, result=done}",
+            "achievement.changed {achievement=first_day, title=Day one, result=done}",
+            "achievement.deleted {achievement=first_day, result=refused}"), String.join("\n", written));
     }
 
     /** A storage that answers every call with {@link #answer}. */

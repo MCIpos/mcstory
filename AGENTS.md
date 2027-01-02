@@ -74,6 +74,7 @@ For developers of other plugins (published on the docs website, public contract 
 - [mcstory-award-achievement](skills/mcstory-award-achievement/SKILL.md): award an achievement
 - [mcstory-read-achievements](skills/mcstory-read-achievements/SKILL.md): read achievements
 - [mcstory-read-stories](skills/mcstory-read-stories/SKILL.md): read archived stories
+- [mcstory-remove-entries](skills/mcstory-remove-entries/SKILL.md): delete a story or achievement, rename an achievement
 - [mcstory-report-event](skills/mcstory-report-event/SKILL.md): hand MCStory an event
 - [mcstory-write-story](skills/mcstory-write-story/SKILL.md): save or change a story
 

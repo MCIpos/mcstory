@@ -26,9 +26,15 @@ final class SqliteSchema {
     /**
      * The achievements table, keyed so an account holds each key once.
      */
+    /**
+     * What an achievement is called, once per key, so a rename reaches every award.
+     */
+    private static final String ACHIEVEMENT_TYPES_TABLE = "CREATE TABLE IF NOT EXISTS mcstory_achievement_types ("
+        + "achievement_key TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL)";
+
     private static final String ACHIEVEMENTS_TABLE = "CREATE TABLE IF NOT EXISTS mcstory_achievements ("
         + "account_type TEXT NOT NULL, account_uuid TEXT NOT NULL, achievement_key TEXT NOT NULL, "
-        + "title TEXT NOT NULL, description TEXT NOT NULL, source TEXT NOT NULL, awarded_at INTEGER NOT NULL, "
+        + "source TEXT NOT NULL, awarded_at INTEGER NOT NULL, "
         + "PRIMARY KEY (account_type, account_uuid, achievement_key), " + SharedAccounts.FOREIGN_KEY + ")";
 
     private SqliteSchema() {
@@ -42,6 +48,7 @@ final class SqliteSchema {
                 + "ON mcstory_stories (created_at)");
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS ix_mcstory_stories_account "
                 + "ON mcstory_stories (account_type, account_uuid, created_at)");
+            statement.executeUpdate(ACHIEVEMENT_TYPES_TABLE);
             statement.executeUpdate(ACHIEVEMENTS_TABLE);
         }
     }

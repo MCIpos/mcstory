@@ -139,4 +139,37 @@ public final class MCStoryProvider {
     public CompletableFuture<AwardResult> award(Achievement achievement) {
         return store.award(Objects.requireNonNull(achievement, "achievement"));
     }
+
+    /**
+     * Deletes a story.
+     *
+     * @param id The story.
+     * @return Whether there was one.
+     */
+    public CompletableFuture<Boolean> deleteStory(UUID id) {
+        return store.deleteStory(Objects.requireNonNull(id, "id"));
+    }
+
+    /**
+     * Deletes an achievement: its definition and every award of it.
+     *
+     * @param key The achievement key.
+     * @return Whether there was one.
+     */
+    public CompletableFuture<Boolean> deleteAchievement(String key) {
+        return store.deleteAchievement(Objects.requireNonNull(key, "key"));
+    }
+
+    /**
+     * Renames an achievement for everyone who holds it. The key stays.
+     *
+     * @param key         The achievement key.
+     * @param title       The new title.
+     * @param description The new description, or {@code null} to keep it.
+     * @return Whether there was one.
+     */
+    public CompletableFuture<Boolean> retitleAchievement(String key, String title, String description) {
+        return store.retitleAchievement(Objects.requireNonNull(key, "key"), Objects.requireNonNull(title, "title"),
+            description);
+    }
 }

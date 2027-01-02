@@ -97,4 +97,30 @@ public interface IStoryStore {
      * Releases connections and threads. Safe to call more than once.
      */
     void shutdown();
+
+    /**
+     * Deletes a story.
+     *
+     * @param id The story.
+     * @return Whether there was one.
+     */
+    CompletableFuture<Boolean> deleteStory(UUID id);
+
+    /**
+     * Deletes an achievement: its definition and every award of it.
+     *
+     * @param key The achievement key.
+     * @return Whether there was one.
+     */
+    CompletableFuture<Boolean> deleteAchievement(String key);
+
+    /**
+     * Renames an achievement for everyone who holds it. The key stays.
+     *
+     * @param key         The achievement key.
+     * @param title       The new title.
+     * @param description The new description, or {@code null} to keep it.
+     * @return Whether there was one.
+     */
+    CompletableFuture<Boolean> retitleAchievement(String key, String title, String description);
 }
