@@ -45,10 +45,13 @@ public final class Permissions {
      */
     public static final String COMMAND_DELETE = "mcipos.mcstory.command.delete";
 
+    /** Lets the AI list the stories about any player. */
+    public static final String PLAYER_STORIES = StoryTools.READ_PERMISSION_PREFIX + "mcstory_get_player_stories";
+
     /**
      * Every node above, for the descriptor test.
      */
-    public static final List<String> ALL = List.of(COMMAND_USE, COMMAND_RECENT, COMMAND_CREATE, COMMAND_STATUS, COMMAND_VERSION, AGENT_WRITE, COMMAND_DELETE,
+    public static final List<String> ALL = List.of(COMMAND_USE, COMMAND_RECENT, COMMAND_CREATE, COMMAND_STATUS, COMMAND_VERSION, AGENT_WRITE, COMMAND_DELETE, PLAYER_STORIES,
         StoryTools.DELETE_STORY_PERMISSION);
 
     /**

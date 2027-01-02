@@ -15,6 +15,7 @@ Every tool is filed under the MCAgents category `mcstory`.
 | `mcstory_create_story` | `prompt`: what the story should be | The server, operators, and holders of `mcipos.mcstory.agent.write`. Hands the prompt to the story writer below, the same one `/story create` runs |
 | `mcstory_delete_story` | `story_id` | The server, operators, and holders of `mcipos.mcstory.agent.delete_story` |
 | `mcstory_get_recent_stories` | optional `limit` (1 to 20, default 5) | Anyone: the archive is the server's public history. Each story shows its id, which the update tool takes |
+| `mcstory_get_player_stories` | `player`, a name or a UUID, also offline | Operators: the newest 20 stories about that player, by title, date and id |
 | `mcstory_get_story` | `story_id` | Anyone: one story in full |
 
 The write check follows the MCAgents rule: the caller is the server, or an online player
@@ -102,6 +103,7 @@ restricted.
 |---|---|---|
 | `mcstory_get_recent_stories` | `mcipos.mcstory.tool.mcstory_get_recent_stories` | `true` |
 | `mcstory_get_story` | `mcipos.mcstory.tool.mcstory_get_story` | `true` |
+| `mcstory_get_player_stories` | `mcipos.mcstory.tool.mcstory_get_player_stories` | `op` |
 | `mcstory_create_story` | `mcipos.mcstory.agent.write` | `op` |
 | `mcstory_record_story` | `mcipos.mcstory.agent.write` | `op` |
 | `mcstory_update_story` | `mcipos.mcstory.agent.write` | `op` |

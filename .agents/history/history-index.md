@@ -10,6 +10,7 @@ updated: 2027-01-02
 
 ## 2027
 
+- 2027-01-02: [[2027-01-02-story-alert|Story Alert and Player Lookup]]
 - 2027-01-02: [[2027-01-02-achievements-to-mcachievement|Release 0.17.0: achievements moved to MCAchievement]]
 - 2027-01-02: [[2027-01-02-remove-story-entries|Release 0.16.0: remove and rename entries]]
 - 2027-01-01: [[2027-01-01-code-defaults|Code Defaults]]
