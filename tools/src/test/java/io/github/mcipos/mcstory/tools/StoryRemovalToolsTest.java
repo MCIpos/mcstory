@@ -17,6 +17,6 @@ class StoryRemovalToolsTest {
         Map<String, Object> arguments = Map.of("key", "first_day");
 
         assertTrue(tool.execute(arguments, ToolCaller.player(FakePort.STEVE)).join().startsWith("Error: You may not"));
-        assertTrue(tool.execute(arguments, ToolCaller.server()).join().startsWith("Error: No achievement"));
+        assertTrue(tool.execute(arguments, ToolCaller.SERVER).join().startsWith("Error: No achievement"));
     }
 }
