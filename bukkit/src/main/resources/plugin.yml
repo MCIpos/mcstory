@@ -36,11 +36,15 @@ permissions:
   mcipos.mcstory.tool.mcstory_get_story:
     description: Let the AI read one story.
     default: true
+  mcipos.mcstory.tool.mcstory_get_player_stories:
+    description: Let the AI list the stories about any player.
+    default: op
   mcipos.mcstory.*:
     description: Grants every MCStory command and the agent write tools
     default: op
     children:
       mcipos.mcstory.tool.*: true
+      mcipos.mcstory.tool.mcstory_get_player_stories: true
       mcipos.mcstory.command.use: true
       mcipos.mcstory.command.recent: true
       mcipos.mcstory.command.create: true

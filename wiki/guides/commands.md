@@ -30,6 +30,15 @@ costs few tokens. It asks before it changes something, as your `/agents mode` sa
 the next message. Everyone has both permissions.
 Changing settings also needs `mcipos.mcstory.command.settings`, which operators have.
 
+## Chat alerts
+
+MCStory tells players in the chat what happened to them. Each alert is a setting that you can turn off, with
+`/mclibs settings set MCStory alerts.<name> false` or by asking the AI. It counts at once.
+
+| Setting | The player is told |
+| --- | --- |
+| `alerts.story_written` | A new story tells about them. |
+
 ## Event and audit log
 
 MCStory writes what happens to the log of MCLibs. `/story log events` shows it, and `/story log audit` shows who changed what.

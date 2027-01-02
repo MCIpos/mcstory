@@ -1,18 +1,25 @@
 package io.github.mcipos.mcstory.bukkit.bridge;
 
+import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.bukkit.message.PlayerAlerts;
 import io.github.mcipos.mcstory.api.model.Story;
 import io.github.mcipos.mcstory.common.MCStoryProvider;
 import io.github.mcipos.mcstory.bukkit.permission.Permissions;
 import io.github.mcipos.mcstory.tools.StoryToolPort;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 /**
  * Serves the story tools from {@link MCStoryProvider}.
@@ -23,6 +30,15 @@ import java.util.concurrent.CompletableFuture;
  * they are safe off the entity's owning thread on Folia as well.</p>
  */
 public final class BukkitStoryToolPort implements StoryToolPort {
+
+    /** The most stories one answer lists. */
+    private static final int MAX_LISTED = 20;
+
+    private static final DateTimeFormatter WRITTEN =
+        DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm z", Locale.ENGLISH);
+
+    /** Tells players about their stories. */
+    private final PlayerAlerts alerts;
 
     /**
      * The owning plugin; the port answers nothing once it is disabled.
@@ -39,8 +55,10 @@ public final class BukkitStoryToolPort implements StoryToolPort {
      *
      * @param plugin   The owning plugin.
      * @param archive  The API of MCStory.
+     * @param alerts   Tells players about their stories.
      */
-    public BukkitStoryToolPort(Plugin plugin, MCStoryProvider archive) {
+    public BukkitStoryToolPort(Plugin plugin, MCStoryProvider archive, PlayerAlerts alerts) {
+        this.alerts = alerts;
         this.plugin = plugin;
         this.archive = archive;
     }
@@ -90,7 +108,25 @@ public final class BukkitStoryToolPort implements StoryToolPort {
 
     @Override
     public CompletableFuture<Boolean> saveStory(Story story) {
-        return archive.saveStory(story);
+        return archive.saveStory(story).thenApply(saved -> {
+            if (saved && story.account() != null && AccountTypes.PLAYER.equals(story.account().type())) {
+                alerts.good(story.account().uuid(), "story_written", "A story tells about you now: " + story.title());
+            }
+            return saved;
+        });
+    }
+
+    /**
+     * Lists the stories about any player for an operator, also about an offline one.
+     *
+     * @param player The player.
+     * @return A future with one line each, the newest first.
+     */
+    public CompletableFuture<String> describe(UUID player) {
+        return archive.accountStories(Account.player(player), MAX_LISTED).thenApply(stories -> stories.isEmpty()
+            ? "No story tells about them." : "Stories, read one with mcstory_get_story:\n" + stories.stream()
+                .map(story -> "- " + story.title() + ", " + WRITTEN.format(story.createdAt().atZone(ZoneId.systemDefault()))
+                    + " (" + story.id() + ")").collect(Collectors.joining("\n")));
     }
 
     @Override
