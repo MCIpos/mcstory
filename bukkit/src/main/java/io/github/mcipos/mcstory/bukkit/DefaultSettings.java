@@ -35,7 +35,7 @@ public final class DefaultSettings {
         #  Chronicle
         # -----------------------------------------------------------------------------
         #  Raw events wait in memory; every interval_seconds MCStory's agent reads up
-        #  to batch_size of them and writes the stories and achievements they deserve.
+        #  to batch_size of them and writes the stories they deserve.
         #  When more than queue_capacity events wait, new ones are dropped.
         # -----------------------------------------------------------------------------
         chronicle:

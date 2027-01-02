@@ -1,10 +1,13 @@
 package io.github.mcipos.mcstory.bukkit.chronicle;
 
 import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcengine.mclibs.common.text.ErrorText;
 import io.github.mcipos.mcstory.common.chronicle.StoryRequestPrompt;
+import io.github.mcipos.mcstory.tools.AchievementTools;
 import io.github.mcipos.mcstory.tools.StoryWriterPort;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -17,7 +20,7 @@ import java.util.logging.Logger;
  *
  * <p>It runs MCStory's own agent as the server, on the model and key the
  * {@code agents} block resolves to, with the tools that read, record and update
- * stories. The agent decides whether the request is a new story or a change to
+ * stories, and MCAchievement's tools, run as the caller, when it is installed. The agent decides whether the request is a new story or a change to
  * one already archived, and saves it through those tools. One request runs at
  * a time; another one meanwhile is refused rather than queued.</p>
  */
@@ -65,7 +68,7 @@ public final class StoryWriter implements StoryWriterPort {
     }
 
     @Override
-    public CompletableFuture<String> write(String request) {
+    public CompletableFuture<String> write(String request, ToolCaller caller) {
         String prompt;
         try {
             prompt = StoryRequestPrompt.build(request);
@@ -84,7 +87,9 @@ public final class StoryWriter implements StoryWriterPort {
         if (!running.compareAndSet(false, true)) {
             return refuse("The agent is already writing a story; try again when it is done.");
         }
-        return agent.prompt(prompt, tools).handle((text, ex) -> {
+        List<AgentTool> offered = new ArrayList<>(tools);
+        offered.addAll(AchievementTools.borrow(agent::tool, caller, null, () -> true));
+        return agent.prompt(prompt, offered).handle((text, ex) -> {
             running.set(false);
             if (ex != null) {
                 logger.warning("The agent could not write the requested story: " + ex.getMessage());

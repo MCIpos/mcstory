@@ -1,8 +1,10 @@
 package io.github.mcipos.mcstory.bukkit.command;
 
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcipos.mcstory.bukkit.permission.Permissions;
 import io.github.mcipos.mcstory.tools.StoryWriterPort;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.concurrent.CompletionException;
@@ -50,7 +52,8 @@ final class CreateSubcommand implements SubCommand {
             return;
         }
         sender.sendMessage(Replies.PREFIX + "The agent is writing your story…");
-        writer.write(prompt).whenComplete((answer, ex) -> {
+        ToolCaller caller = sender instanceof Player player ? ToolCaller.player(player.getUniqueId()) : ToolCaller.SERVER;
+        writer.write(prompt, caller).whenComplete((answer, ex) -> {
             if (ex == null) {
                 sender.sendMessage(Replies.PREFIX + answer);
                 return;

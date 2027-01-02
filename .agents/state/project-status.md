@@ -9,16 +9,17 @@ updated: 2027-01-02
 # Project Status
 
 > [!abstract] Snapshot
-> mcstory builds MCStory `0.16.0`, a plugin that gathers server and plugin events, has an MCAgents agent write them as stories and achievements, and stores them in SQLite or on the central server. It needs the MCLibs plugin.
+> mcstory builds MCStory `0.16.0`, a plugin that gathers server and plugin events, has an MCAgents agent write them as stories, and stores them in SQLite or on the central server. It needs the MCLibs plugin.
 
 ## Implemented Capabilities
 
 - One API file, `MCStoryProvider`: complete, see [[0007-one-api-file]]
 - Skills for users of the plugin in `skills/`: complete
-- Stories and achievements keyed by account type and UUID: complete, see [[account-keys]]
+- Stories keyed by account type and UUID: complete, see [[account-keys]]
 - SQLite store and central-server store: complete, see [[repository-map]]
 - `/story` commands, including `/story create <prompt>`, each behind a permission node: complete, see [[permission-nodes]]
-- MCAgents tools (`RecentStoriesTool`, `MyAchievementsTool`, `GetStoryTool`, `RecordStoryTool`, `UpdateStoryTool`, `CreateStoryTool`, `AwardAchievementTool`): complete, see [Add an AI Tool](../skills/add-ai-tool/SKILL.md)
+- MCAgents tools (`RecentStoriesTool`, `GetStoryTool`, `RecordStoryTool`, `UpdateStoryTool`, `CreateStoryTool`, `DeleteStoryTool`): complete, see [Add an AI Tool](../skills/add-ai-tool/SKILL.md)
+- MCAchievement's AI tools borrowed by MCStory's agent (`AchievementTools`): complete, see [[0010-achievements-belong-to-mcachievement]]
 - Chronicle event queue and agent prompts in `common`, run by `StoryAgent` in `bukkit`: complete, see [[repository-map]]
 - Publish and Release GitHub workflows: complete, see [[release-workflows]]
 - `/story version check` and one check after every server start, through `PluginVersions` of MCLibs.

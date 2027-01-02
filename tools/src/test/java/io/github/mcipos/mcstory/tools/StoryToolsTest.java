@@ -32,7 +32,7 @@ class StoryToolsTest {
     @Test
     void namesAreUniqueSnakeCaseAndFiledUnderMcstory() {
         Set<String> names = new HashSet<>();
-        for (AgentTool tool : StoryTools.all(port, request -> null)) {
+        for (AgentTool tool : StoryTools.all(port, (request, caller) -> null)) {
             assertTrue(tool.getName().matches("^mcstory_[a-z_]+$"), tool.getName());
             assertTrue(names.add(tool.getName()), tool.getName());
             assertEquals(StoryTools.CATEGORIES, tool.getCategories());
@@ -55,8 +55,6 @@ class StoryToolsTest {
         Map<String, Object> args = Map.of("title", "x", "content", "y");
         assertEquals(StoryTools.WRITE_DENIED, new RecordStoryTool(port).execute(args, STEVE).join());
         assertEquals(StoryTools.WRITE_DENIED, new RecordStoryTool(port).execute(args, UNKNOWN).join());
-        assertEquals(StoryTools.WRITE_DENIED, new AwardAchievementTool(port).execute(
-            Map.of("player", "Steve", "title", "t", "description", "d"), STRANGER).join());
         assertTrue(port.stories.isEmpty());
 
         port.steveMayWrite = true;
@@ -72,50 +70,29 @@ class StoryToolsTest {
     }
 
     @Test
-    void awardsOnceWithAKeyFromTheTitle() {
-        AwardAchievementTool tool = new AwardAchievementTool(port);
-        Map<String, Object> args = Map.of("player", "Steve", "title", "Gate Breaker!", "description", "Came back.");
-
-        assertEquals("Awarded \"Gate Breaker!\" (gate_breaker) to player:" + FakePort.STEVE + ".",
-            tool.execute(args, SERVER).join());
-        assertTrue(tool.execute(args, SERVER).join().startsWith("player:" + FakePort.STEVE + " already holds"));
-        assertEquals(1, port.achievements.size());
-    }
-
-    @Test
     void writesForAnyAccountTypeNamedByTypeAndUuid() {
         String clan = "aaaaaaaa-2222-3333-4444-555555555555";
         String recorded = new RecordStoryTool(port).execute(Map.of("title", "The Siege", "content", "They held.",
             "account_type", "clan", "account_uuid", clan), SERVER).join();
         assertTrue(recorded.startsWith("Recorded"), recorded);
         assertEquals(new Account("clan", java.util.UUID.fromString(clan)), port.stories.get(0).account());
-
-        String awarded = new AwardAchievementTool(port).execute(Map.of("title", "Wall", "description", "Held.",
-            "account_type", "clan", "account_uuid", clan), SERVER).join();
-        assertTrue(awarded.startsWith("Awarded") && awarded.contains("clan:" + clan), awarded);
     }
 
     @Test
     void refusesAHalfOrDoubleNamedAccount() {
-        AwardAchievementTool tool = new AwardAchievementTool(port);
+        RecordStoryTool tool = new RecordStoryTool(port);
         assertEquals("Error: 'account_type' and 'account_uuid' go together.", tool.execute(
-            Map.of("title", "t", "description", "d", "account_type", "clan"), SERVER).join());
-        assertTrue(tool.execute(Map.of("title", "t", "description", "d", "player", "Steve",
+            Map.of("title", "t", "content", "d", "account_type", "clan"), SERVER).join());
+        assertTrue(tool.execute(Map.of("title", "t", "content", "d", "player", "Steve",
             "account_type", "clan", "account_uuid", FakePort.STEVE.toString()), SERVER).join().contains("not both"));
-        assertTrue(tool.execute(Map.of("title", "t", "description", "d", "account_type", "Clan",
+        assertTrue(tool.execute(Map.of("title", "t", "content", "d", "account_type", "Clan",
             "account_uuid", FakePort.STEVE.toString()), SERVER).join().startsWith("Error: Not an account"));
-        assertTrue(tool.execute(Map.of("title", "t", "description", "d"), SERVER).join().startsWith("Error: Name"));
     }
 
     @Test
-    void readsRecentStoriesForAnyoneAndOwnAchievementsForPlayersOnly() {
+    void readsRecentStoriesForAnyone() {
         new RecordStoryTool(port).execute(Map.of("title", "Dawn", "content", "The sun rose."), SERVER).join();
         String recent = new RecentStoriesTool(port).execute(Map.of("limit", "50"), UNKNOWN).join();
         assertTrue(recent.contains("## Dawn") && recent.contains("About: the server"), recent);
-
-        MyAchievementsTool mine = new MyAchievementsTool(port);
-        assertEquals(MyAchievementsTool.NOT_A_PLAYER, mine.execute(Map.of(), SERVER).join());
-        assertEquals(MyAchievementsTool.NOT_A_PLAYER, mine.execute(Map.of(), STRANGER).join());
-        assertEquals("You have no achievements yet.", mine.execute(Map.of(), STEVE).join());
     }
 }

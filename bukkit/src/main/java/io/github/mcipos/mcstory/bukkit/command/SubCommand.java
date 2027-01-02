@@ -31,14 +31,6 @@ interface SubCommand {
     String usage();
 
     /**
-     * @param sender Who reads it.
-     * @return the usage, without the parts this sender may not use.
-     */
-    default String usage(CommandSender sender) {
-        return usage();
-    }
-
-    /**
      * Runs the subcommand.
      *
      * @param sender Who ran it; already checked against {@link #permission()}.

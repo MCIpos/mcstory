@@ -24,7 +24,7 @@ Rules this task must keep:
 
 1. **Write the tool.** Add a class in
    `tools/src/main/java/io/github/mcipos/mcstory/tools/` that extends `StoryTool`,
-   modelled on `MyAchievementsTool`. Name it `mcstory_<snake_case>` in a `NAME` constant,
+   modelled on `GetStoryTool`. Name it `mcstory_<snake_case>` in a `NAME` constant,
    pass the name, node, description and JSON schema to `super`, and start the schema with
    `{"type":"object"`.
 2. **Reach the server only through `StoryToolPort`.** If the tool needs something the port

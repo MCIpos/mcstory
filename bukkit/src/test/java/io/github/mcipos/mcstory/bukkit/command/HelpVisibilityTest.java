@@ -23,12 +23,12 @@ class HelpVisibilityTest {
     @Test
     void helpNamesOnlyWhatThePlayerMayUse() {
         when(player.hasPermission(Permissions.COMMAND_USE)).thenReturn(true);
-        when(player.hasPermission(Permissions.COMMAND_ACHIEVEMENTS)).thenReturn(true);
+        when(player.hasPermission(Permissions.COMMAND_RECENT)).thenReturn(true);
 
         String help = answerTo("help");
 
-        assertTrue(help.contains("/story achievements"), help);
-        for (String hidden : List.of("[player]", "recent", "create", "status", "version")) {
+        assertTrue(help.contains("/story recent"), help);
+        for (String hidden : List.of("delete", "create", "status", "version")) {
             assertFalse(help.contains(hidden), help);
         }
     }

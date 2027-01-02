@@ -2,9 +2,10 @@
 
 MCStory is an endless storytelling and archivist plugin for SpigotMC, PaperMC and
 FoliaMC. It acts as the server's historian: it gathers raw events from the server and
-from other plugins, has an MCAgents agent turn them into immersive lore and
-achievements, and keeps that archive in a local database or on the MCEngine central
-server. It needs the [MCLibs](https://github.com/MCEngine/mclibs) plugin.
+from other plugins, has an MCAgents agent turn them into immersive lore, and
+keeps that archive in a local database or on the MCEngine central
+server. It needs the [MCLibs](https://github.com/MCEngine/mclibs) plugin. With
+[MCAchievement](https://github.com/MCBelial/mcachievement) installed, its AI also creates and awards achievements there.
 
 ## Ask the AI
 
@@ -27,8 +28,6 @@ services manager: see [accounts](wiki/information/accounts.md).
 
 One self-contained guide for each job another plugin has with MCStory:
 
-- [mcstory-award-achievement](skills/mcstory-award-achievement/SKILL.md): award an achievement
-- [mcstory-read-achievements](skills/mcstory-read-achievements/SKILL.md): read achievements
 - [mcstory-read-stories](skills/mcstory-read-stories/SKILL.md): read archived stories
 - [mcstory-report-event](skills/mcstory-report-event/SKILL.md): hand MCStory an event
 - [mcstory-write-story](skills/mcstory-write-story/SKILL.md): save or change a story

@@ -14,7 +14,7 @@ This skill reads archived stories.
 
 - A lore book, a web feed or a clan page that shows history.
 
-Not for achievements: use `achievements(account)`.
+Not for achievements: MCAchievement keeps those.
 
 ## Prerequisites
 

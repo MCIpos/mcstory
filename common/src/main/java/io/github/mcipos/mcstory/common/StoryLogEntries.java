@@ -2,11 +2,9 @@ package io.github.mcipos.mcstory.common;
 
 import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcengine.mclibs.common.log.LogDraft;
-import io.github.mcipos.mcstory.api.model.Achievement;
-import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 
-/** Says what a change of the stories and achievements writes to the log. */
+/** Says what a change of the stories writes to the log. */
 public final class StoryLogEntries {
 
     private StoryLogEntries() {
@@ -24,12 +22,7 @@ public final class StoryLogEntries {
         return switch (method) {
             case "saveStory" -> of(LogDraft.activity("story.written"), (Story) arguments[0], answer);
             case "updateStory" -> of(LogDraft.audit("story.changed"), (Story) arguments[0], answer);
-            case "award" -> of((Achievement) arguments[0], (AwardResult) answer);
             case "deleteStory" -> result(LogDraft.audit("story.deleted").with("story", arguments[0]), answer);
-            case "deleteAchievement" ->
-                    result(LogDraft.audit("achievement.deleted").with("achievement", arguments[0]), answer);
-            case "retitleAchievement" -> result(LogDraft.audit("achievement.changed")
-                    .with("achievement", arguments[0]).with("title", arguments[1]), answer);
             default -> null;
         };
     }
@@ -42,12 +35,6 @@ public final class StoryLogEntries {
 
     private static LogDraft result(LogDraft entry, Object answer) {
         return entry.with("result", Boolean.FALSE.equals(answer) ? "refused" : null);
-    }
-
-    private static LogDraft of(Achievement achievement, AwardResult answer) {
-        return about(LogDraft.activity("achievement.awarded"), achievement.account()).with("achievement", achievement.key())
-                .with("title", answer != null ? answer.achievement().title() : achievement.title()).with("awarded_by", achievement.source())
-                .with("result", answer != null && !answer.awarded() ? "already_awarded" : null);
     }
 
     private static LogDraft about(LogDraft entry, Account account) {

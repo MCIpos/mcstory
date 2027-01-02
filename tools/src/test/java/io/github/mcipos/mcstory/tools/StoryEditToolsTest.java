@@ -97,7 +97,7 @@ class StoryEditToolsTest {
     @Test
     void createStoryHandsThePromptToTheWriterForWritersOnly() {
         java.util.List<String> asked = new java.util.ArrayList<>();
-        CreateStoryTool tool = new CreateStoryTool(port, request -> {
+        CreateStoryTool tool = new CreateStoryTool(port, (request, asker) -> {
             asked.add(request);
             return java.util.concurrent.CompletableFuture.completedFuture("Added \"Dawn\".");
         });
@@ -107,7 +107,7 @@ class StoryEditToolsTest {
         assertEquals("Added \"Dawn\".", tool.execute(Map.of("prompt", "Tell of the first dawn"), SERVER).join());
         assertEquals(java.util.List.of("Tell of the first dawn"), asked);
 
-        CreateStoryTool failing = new CreateStoryTool(port, request -> java.util.concurrent.CompletableFuture
+        CreateStoryTool failing = new CreateStoryTool(port, (request, asker) -> java.util.concurrent.CompletableFuture
             .failedFuture(new IllegalStateException("MCAgents is not available.")));
         assertEquals("Error: The story could not be written: MCAgents is not available.",
             failing.execute(Map.of("prompt", "x"), SERVER).join());

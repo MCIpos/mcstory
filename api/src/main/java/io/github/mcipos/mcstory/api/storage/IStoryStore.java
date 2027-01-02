@@ -1,8 +1,6 @@
 package io.github.mcipos.mcstory.api.storage;
 
 import io.github.mcengine.mclibs.api.account.Account;
-import io.github.mcipos.mcstory.api.model.Achievement;
-import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 
 import java.util.List;
@@ -71,22 +69,6 @@ public interface IStoryStore {
     CompletableFuture<List<Story>> accountStories(Account account, int limit);
 
     /**
-     * Awards an achievement once; a repeat keeps the first award.
-     *
-     * @param achievement The achievement.
-     * @return A future holding whether it was new and the award now held.
-     */
-    CompletableFuture<AwardResult> award(Achievement achievement);
-
-    /**
-     * Reads one account's achievements.
-     *
-     * @param account The account.
-     * @return A future holding the achievements, oldest first.
-     */
-    CompletableFuture<List<Achievement>> achievements(Account account);
-
-    /**
      * Reports whether the archive lives off this server.
      *
      * @return True for the central server.
@@ -105,22 +87,4 @@ public interface IStoryStore {
      * @return Whether there was one.
      */
     CompletableFuture<Boolean> deleteStory(UUID id);
-
-    /**
-     * Deletes an achievement: its definition and every award of it.
-     *
-     * @param key The achievement key.
-     * @return Whether there was one.
-     */
-    CompletableFuture<Boolean> deleteAchievement(String key);
-
-    /**
-     * Renames an achievement for everyone who holds it. The key stays.
-     *
-     * @param key         The achievement key.
-     * @param title       The new title.
-     * @param description The new description, or {@code null} to keep it.
-     * @return Whether there was one.
-     */
-    CompletableFuture<Boolean> retitleAchievement(String key, String title, String description);
 }

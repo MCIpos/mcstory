@@ -13,39 +13,34 @@ Every tool is filed under the MCAgents category `mcstory`.
 | `mcstory_record_story` | `title`, `content`, optional `player` (exact name or UUID) or `account_type` + `account_uuid`, optional `source` | The server, operators, and holders of `mcipos.mcstory.agent.write` |
 | `mcstory_update_story` | `story_id`, then only what changes: `title`, `content`, `player` or `account_type` + `account_uuid` to move it to an owner, `about_world: true` to make it about the world, `source`; the story keeps its id and the time it was first archived | The server, operators, and holders of `mcipos.mcstory.agent.write` |
 | `mcstory_create_story` | `prompt`: what the story should be | The server, operators, and holders of `mcipos.mcstory.agent.write`. Hands the prompt to the story writer below, the same one `/story create` runs |
-| `mcstory_award_achievement` | `player` or `account_type` + `account_uuid`, `title`, `description`, optional `key` (snake_case; defaults to the title), optional `source` | The server, operators, and holders of `mcipos.mcstory.agent.write` |
 | `mcstory_delete_story` | `story_id` | The server, operators, and holders of `mcipos.mcstory.agent.delete_story` |
-| `mcstory_delete_achievement` | `key` | The server, operators, and holders of `mcipos.mcstory.agent.delete_achievement` |
-| `mcstory_retitle_achievement` | `key`, `title`, optional `description` | The server, operators, and holders of `mcipos.mcstory.agent.retitle_achievement` |
 | `mcstory_get_recent_stories` | optional `limit` (1 to 20, default 5) | Anyone: the archive is the server's public history. Each story shows its id, which the update tool takes |
 | `mcstory_get_story` | `story_id` | Anyone: one story in full |
-| `mcstory_get_my_achievements` | none | An online player, for their own achievements only |
 
 The write check follows the MCAgents rule: the caller is the server, or an online player
 who is an operator, or failing that holds the node; anyone else is refused. A caller that
 cannot be read is refused.
 
-MCAgents runs the four writing tools and the three that delete or rename only after the caller confirmed the call, because the AI
+MCAgents runs the three writing tools and the delete tool only after the caller confirmed the call, because the AI
 also reads text that players wrote. MCStory's own agent, below, needs no confirmation.
 
 A `player` argument names a player by exact name or UUID and resolves to that player's
 player account (see [accounts](accounts.md)). `account_type` + `account_uuid` name any account directly, such
 as a clan; give one form or the other, never both. A story with neither is about the world.
-`mcstory_get_my_achievements` reads the calling player's own account the same way.
 
 ## The chronicler
 
 Raw events, from MCStory's own listeners and from other plugins through `MCStoryProvider`,
 wait in a bounded queue. Every `chronicle.interval_seconds` the chronicler takes up to
 `chronicle.batch_size` of them and runs MCStory's own agent as the server, on the text
-model and key that the shared `agents` settings of MCLibs resolve to, with three tools: the two writers and the
-recent-stories reader. The agent decides which events deserve a story or an achievement
-and records them through the tools.
+model and key that the shared `agents` settings of MCLibs resolve to, with two tools: the story writer and the
+recent-stories reader, plus the [achievement tools](#achievements) when MCAchievement is installed. The agent decides which
+events deserve a story or an achievement and records them through the tools.
 
 Players choose names that end up in events, such as the name of a sword in a death message. The
 agent is told that such text is only data, and MCStory enforces limits whatever the agent does:
-a batch awards only accounts of its own events, and at most three achievements. Colour codes are
-removed from every event, story and achievement.
+a batch writes nothing after it ended, and the achievement limits below apply. Colour codes are
+removed from every event and story.
 
 A batch is only taken when it can be written. While MCAgents is missing, no model or key
 resolves, or storage is still connecting, events stay queued, the reason is logged once,
@@ -63,7 +58,7 @@ answered after 15 minutes counts as failed, and can write nothing after that.
 `/story create <prompt>` and `mcstory_create_story` hand a prompt to the story writer. It
 runs MCStory's own agent as the server, on the same model and key as the chronicler, with
 four tools: `mcstory_get_recent_stories`, `mcstory_get_story`, `mcstory_record_story` and
-`mcstory_update_story`. The agent reads the archive, decides whether the prompt asks for a
+`mcstory_update_story`, plus the [achievement tools](#achievements) when MCAchievement is installed. The agent reads the archive, decides whether the prompt asks for a
 new story or a change to one already there, and saves exactly one story; its one-line answer
 says which, with the title and id. It is never handed `mcstory_create_story`, so it cannot
 ask itself.
@@ -71,6 +66,24 @@ ask itself.
 One request runs at a time; another one meanwhile, or one made while MCAgents is missing, no
 model or key resolves, or storage is still connecting, is refused with the reason rather than
 queued.
+
+## Achievements
+
+MCStory keeps no achievements. When [MCAchievement](https://github.com/MCBelial/mcachievement) is installed, MCStory's own
+agent (chronicler and story requests) gets three of its tools: `achievement_list`, `achievement_create` and
+`achievement_award`. MCAchievement does the work and checks its own permission nodes (`mcbelial.mcachievement.tool.*`):
+the chronicler calls them as the server, a story request as whoever asked.
+
+No person confirms these calls, and the agent reads text that players wrote, so MCStory limits them:
+
+- Only ids that start with `story_` are created or awarded.
+- No reward and no trigger is passed on, so the achievement is manual and gives nothing.
+- At most three creations and three awards per batch or request.
+- The chronicler awards only accounts of the events in its batch.
+
+Change, delete or add rewards to achievements with MCAchievement. A reward you add to a `story_` achievement is given
+when the agent awards it. MCAchievement counts progress per realm, so with MCRealm or MCMultiverse an award to a player
+who left before the batch was written may be refused.
 
 ## Known limit
 
@@ -89,13 +102,9 @@ restricted.
 |---|---|---|
 | `mcstory_get_recent_stories` | `mcipos.mcstory.tool.mcstory_get_recent_stories` | `true` |
 | `mcstory_get_story` | `mcipos.mcstory.tool.mcstory_get_story` | `true` |
-| `mcstory_get_my_achievements` | `mcipos.mcstory.tool.mcstory_get_my_achievements` | `true` |
 | `mcstory_create_story` | `mcipos.mcstory.agent.write` | `op` |
 | `mcstory_record_story` | `mcipos.mcstory.agent.write` | `op` |
 | `mcstory_update_story` | `mcipos.mcstory.agent.write` | `op` |
-| `mcstory_award_achievement` | `mcipos.mcstory.agent.write` | `op` |
 | `mcstory_delete_story` | `mcipos.mcstory.agent.delete_story` | `op` |
-| `mcstory_delete_achievement` | `mcipos.mcstory.agent.delete_achievement` | `op` |
-| `mcstory_retitle_achievement` | `mcipos.mcstory.agent.retitle_achievement` | `op` |
 
 `mcipos.mcstory.tool.*` grants every tool with a `true` default; deny one node to hide that tool from a player.

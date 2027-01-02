@@ -6,8 +6,10 @@
 - [MCLibs](https://github.com/MCEngine/mclibs), 0.15.0 or newer. It holds the code the
   MCEngine family plugins share.
 - Optional: [MCAgents](https://github.com/MCPaimon/mcagents), 9.0.0 or newer. Without it MCStory still
-  archives and serves stories and achievements, but no agent writes new ones. See
+  archives and serves stories, but no agent writes new ones. See
   [AI tools and the chronicler](../information/ai-tools.md).
+- Optional: [MCAchievement](https://github.com/MCBelial/mcachievement), 0.15.0 or newer. With it and MCAgents, MCStory's agent
+  creates and awards achievements there. MCStory keeps none itself.
 - Optional: MCMultiverse and MCRealm, soft dependencies with no code binding. Either one,
   when installed, loads first and creates the shared `accounts` table; without them MCStory
   creates it. See [storage](../information/storage.md).
