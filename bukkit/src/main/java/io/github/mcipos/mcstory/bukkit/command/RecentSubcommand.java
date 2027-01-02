@@ -67,7 +67,10 @@ final class RecentSubcommand implements SubCommand {
                 return;
             }
             sender.sendMessage(Replies.PREFIX + "The latest " + stories.size() + " stories:");
-            stories.forEach(story -> sender.sendMessage(Replies.story(story)));
+            // Only who may delete a story needs its id.
+            boolean ids = sender.hasPermission(Permissions.COMMAND_DELETE);
+            stories.forEach(story -> sender.sendMessage(
+                (ids ? "Id " + story.id() + "\n" : "") + Replies.story(story)));
         });
     }
 }

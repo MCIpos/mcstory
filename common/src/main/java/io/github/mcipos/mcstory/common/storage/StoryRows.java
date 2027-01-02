@@ -27,6 +27,12 @@ final class StoryRows {
     static final String ACHIEVEMENT_COLUMNS =
         "account_type, account_uuid, achievement_key, title, description, source, awarded_at";
 
+    /**
+     * Where {@link #ACHIEVEMENT_COLUMNS} are read from: each award joined to its definition.
+     */
+    static final String ACHIEVEMENTS_FROM =
+        "mcstory_achievements JOIN mcstory_achievement_types USING (achievement_key)";
+
     private StoryRows() {
     }
 

@@ -14,6 +14,9 @@ Every tool is filed under the MCAgents category `mcstory`.
 | `mcstory_update_story` | `story_id`, then only what changes: `title`, `content`, `player` or `account_type` + `account_uuid` to move it to an owner, `about_world: true` to make it about the world, `source`; the story keeps its id and the time it was first archived | The server, operators, and holders of `mcipos.mcstory.agent.write` |
 | `mcstory_create_story` | `prompt`: what the story should be | The server, operators, and holders of `mcipos.mcstory.agent.write`. Hands the prompt to the story writer below, the same one `/story create` runs |
 | `mcstory_award_achievement` | `player` or `account_type` + `account_uuid`, `title`, `description`, optional `key` (snake_case; defaults to the title), optional `source` | The server, operators, and holders of `mcipos.mcstory.agent.write` |
+| `mcstory_delete_story` | `story_id` | The server, operators, and holders of `mcipos.mcstory.agent.delete_story` |
+| `mcstory_delete_achievement` | `key` | The server, operators, and holders of `mcipos.mcstory.agent.delete_achievement` |
+| `mcstory_retitle_achievement` | `key`, `title`, optional `description` | The server, operators, and holders of `mcipos.mcstory.agent.retitle_achievement` |
 | `mcstory_get_recent_stories` | optional `limit` (1 to 20, default 5) | Anyone: the archive is the server's public history. Each story shows its id, which the update tool takes |
 | `mcstory_get_story` | `story_id` | Anyone: one story in full |
 | `mcstory_get_my_achievements` | none | An online player, for their own achievements only |
@@ -22,7 +25,7 @@ The write check follows the MCAgents rule: the caller is the server, or an onlin
 who is an operator, or failing that holds the node; anyone else is refused. A caller that
 cannot be read is refused.
 
-MCAgents runs the four writing tools only after the caller confirmed the call, because the AI
+MCAgents runs the four writing tools and the three that delete or rename only after the caller confirmed the call, because the AI
 also reads text that players wrote. MCStory's own agent, below, needs no confirmation.
 
 A `player` argument names a player by exact name or UUID and resolves to that player's
@@ -91,5 +94,8 @@ restricted.
 | `mcstory_record_story` | `mcipos.mcstory.agent.write` | `op` |
 | `mcstory_update_story` | `mcipos.mcstory.agent.write` | `op` |
 | `mcstory_award_achievement` | `mcipos.mcstory.agent.write` | `op` |
+| `mcstory_delete_story` | `mcipos.mcstory.agent.delete_story` | `op` |
+| `mcstory_delete_achievement` | `mcipos.mcstory.agent.delete_achievement` | `op` |
+| `mcstory_retitle_achievement` | `mcipos.mcstory.agent.retitle_achievement` | `op` |
 
 `mcipos.mcstory.tool.*` grants every tool with a `true` default; deny one node to hide that tool from a player.

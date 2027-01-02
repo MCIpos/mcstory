@@ -119,6 +119,18 @@ class CentralStoryStoreTest {
     }
 
     @Test
+    void deletesAndRenamesOnTheServer() {
+        Story missing = new Story(java.util.UUID.randomUUID(), "x", "y", PLAYER, "z", Instant.now());
+
+        assertFalse(store.deleteStory(missing.id()).join());
+        assertFalse(store.deleteAchievement("gatebreaker").join());
+        assertFalse(store.retitleAchievement("gatebreaker", "Gate Breaker", null).join());
+
+        assertEquals(List.of("DELETE /api/mcstory/stories/" + missing.id(),
+            "DELETE /api/mcstory/achievements/gatebreaker", "PUT /api/mcstory/achievements/gatebreaker"), requests);
+    }
+
+    @Test
     void refusesAWrongTokenAndFallsBackOnReads() {
         CentralStoryStore wrong = new CentralStoryStore(
             "http://127.0.0.1:" + server.getAddress().getPort(), "nope", 5);

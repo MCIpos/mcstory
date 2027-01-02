@@ -3,6 +3,7 @@ package io.github.mcipos.mcstory.bukkit.command;
 import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.Story;
 import org.bukkit.ChatColor;
+import org.bukkit.command.CommandSender;
 
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -67,5 +68,22 @@ final class Replies {
      */
     static String error(String message) {
         return PREFIX + ChatColor.RED + message;
+    }
+
+    /**
+     * Reports how a change of the archive went.
+     *
+     * @param sender  Who asked for it.
+     * @param changed Whether there was something to change.
+     * @param failure Why it failed, or null.
+     * @param done    What to say when changed.
+     * @param missing What to say when there was nothing.
+     */
+    static void changed(CommandSender sender, Boolean changed, Throwable failure, String done, String missing) {
+        if (failure != null) {
+            sender.sendMessage(error("The story archive could not be written right now."));
+        } else {
+            sender.sendMessage(changed ? PREFIX + done : error(missing));
+        }
     }
 }

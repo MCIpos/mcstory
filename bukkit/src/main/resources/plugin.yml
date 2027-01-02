@@ -7,7 +7,7 @@ commands:
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /story help
     # Any one of them is enough. The server hides the command from a player who has none.
-    permission: mcipos.mcstory.command.use;mcipos.mcstory.command.recent;mcipos.mcstory.command.achievements;mcipos.mcstory.command.achievements.others;mcipos.mcstory.command.create;mcipos.mcstory.command.status;mcipos.mcstory.command.version;mcipos.mcstory.command.ask;mcipos.mcstory.command.chat;mcipos.mcstory.command.log
+    permission: mcipos.mcstory.command.use;mcipos.mcstory.command.recent;mcipos.mcstory.command.achievements;mcipos.mcstory.command.achievements.others;mcipos.mcstory.command.create;mcipos.mcstory.command.status;mcipos.mcstory.command.version;mcipos.mcstory.command.ask;mcipos.mcstory.command.chat;mcipos.mcstory.command.log;mcipos.mcstory.command.delete;mcipos.mcstory.command.deleteachievement;mcipos.mcstory.command.retitle
 api-version: '1.20'
 folia-supported: true
 # MCLibs holds the code MCEngine family plugins share.
@@ -19,7 +19,7 @@ softdepend:
   - MCRealm
 author: MCIpos
 website: https://github.com/MCIpos/mcstory
-description: A universal plugin for SpigotMC, PaperMC, and Folia
+description: MCStory is the server's historian. It keeps an archive of stories about players and the world, which an AI writes from server events, and the achievements awarded with them.
 
 permissions:
   mcipos.mcstory.tool.*:
@@ -30,13 +30,13 @@ permissions:
       mcipos.mcstory.tool.mcstory_get_story: true
       mcipos.mcstory.tool.mcstory_get_my_achievements: true
   mcipos.mcstory.tool.mcstory_get_recent_stories:
-    description: Let the AI read the recent stories.
+    description: Let the AI read the newest stories, as /story recent does.
     default: true
   mcipos.mcstory.tool.mcstory_get_story:
     description: Let the AI read one story.
     default: true
   mcipos.mcstory.tool.mcstory_get_my_achievements:
-    description: Let the AI read your story achievements.
+    description: Let the AI read your achievements, as /story achievements does.
     default: true
   mcipos.mcstory.*:
     description: Grants every MCStory command and the agent write tools
@@ -50,6 +50,12 @@ permissions:
       mcipos.mcstory.command.create: true
       mcipos.mcstory.command.status: true
       mcipos.mcstory.agent.write: true
+      mcipos.mcstory.command.delete: true
+      mcipos.mcstory.command.deleteachievement: true
+      mcipos.mcstory.command.retitle: true
+      mcipos.mcstory.agent.delete_story: true
+      mcipos.mcstory.agent.delete_achievement: true
+      mcipos.mcstory.agent.retitle_achievement: true
       mcipos.mcstory.command.version: true
       mcipos.mcstory.command.ask: true
       mcipos.mcstory.command.chat: true
@@ -57,7 +63,7 @@ permissions:
       mcipos.mcstory.command.log: true
 
   mcipos.mcstory.command.use:
-    description: Use /story and /story help
+    description: List what you may use with /story help
     default: true
 
   mcipos.mcstory.command.recent:
@@ -101,4 +107,28 @@ permissions:
     default: op
   mcipos.mcstory.command.log:
     description: Read the event log and the audit log of MCStory with /story log, also through the AI.
+    default: op
+
+  mcipos.mcstory.command.delete:
+    description: Delete a story with /story delete <id> confirm
+    default: op
+
+  mcipos.mcstory.command.deleteachievement:
+    description: Delete an achievement and every award of it with /story deleteachievement <key> confirm
+    default: op
+
+  mcipos.mcstory.command.retitle:
+    description: Rename an achievement with /story retitle <key> <title>
+    default: op
+
+  mcipos.mcstory.agent.delete_story:
+    description: Let an AI agent acting for you delete a story, as /story delete does.
+    default: op
+
+  mcipos.mcstory.agent.delete_achievement:
+    description: Let an AI agent acting for you delete an achievement, as /story deleteachievement does.
+    default: op
+
+  mcipos.mcstory.agent.retitle_achievement:
+    description: Let an AI agent acting for you rename an achievement, as /story retitle does.
     default: op

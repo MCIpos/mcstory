@@ -98,7 +98,9 @@ class SqliteStoryStoreTest {
         Achievement clan = new Achievement(CLAN, "gatebreaker", "Gatebreaker", "Held the gate.", "clans",
             Instant.ofEpochMilli(3_000));
         assertTrue(store.award(clan).join().awarded());
-        assertEquals(List.of(clan), store.achievements(CLAN).join());
+        // The key was defined by the first award, so its title and description stand.
+        assertEquals(List.of(new Achievement(CLAN, "gatebreaker", "Gatebreaker", "Came back.", "clans",
+            Instant.ofEpochMilli(3_000))), store.achievements(CLAN).join());
     }
 
     @Test
@@ -175,5 +177,23 @@ class SqliteStoryStoreTest {
             IllegalArgumentException.class, () -> StoryStores.create("sqlite", java.util.Map.of()));
         assertEquals("sqlite", StoryStores.normalize("  "));
         assertEquals("central", StoryStores.normalize(" Central "));
+    }
+
+    @Test
+    void renamesAndDeletesAnAchievementForEveryHolderAndDeletesAStory() {
+        store.award(new Achievement(PLAYER, "gatebreaker", "G", "g", "minecraft", Instant.ofEpochMilli(3_000))).join();
+        store.award(new Achievement(CLAN, "gatebreaker", "Other", "o", "clans", Instant.ofEpochMilli(3_000))).join();
+
+        assertTrue(store.retitleAchievement("gatebreaker", "Gate Breaker", null).join());
+        for (var account : List.of(PLAYER, CLAN)) {
+            var held = store.achievements(account).join().get(0);
+            assertEquals("Gate Breaker", held.title());
+            assertEquals("g", held.description());
+        }
+        assertTrue(store.deleteAchievement("gatebreaker").join());
+        assertEquals(List.of(), store.achievements(CLAN).join());
+        assertFalse(store.deleteAchievement("gatebreaker").join());
+        assertFalse(store.retitleAchievement("gatebreaker", "x", "y").join());
+        assertFalse(store.deleteStory(java.util.UUID.randomUUID()).join());
     }
 }

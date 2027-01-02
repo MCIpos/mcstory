@@ -94,4 +94,17 @@ public interface StoryToolPort {
      * @return A future holding the achievements, oldest first.
      */
     CompletableFuture<List<Achievement>> achievements(Account account);
+
+    /**
+     * @param caller     Who calls the tool.
+     * @param permission A node that operators hold by default.
+     * @return Whether the caller holds the node, or is the server or an operator.
+     */
+    CompletableFuture<Boolean> may(ToolCaller caller, String permission);
+
+    CompletableFuture<Boolean> deleteStory(UUID id);
+
+    CompletableFuture<Boolean> deleteAchievement(String key);
+
+    CompletableFuture<Boolean> retitleAchievement(String key, String title, String description);
 }

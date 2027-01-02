@@ -40,6 +40,9 @@ public final class StoryCommand implements TabExecutor {
         all.add(new AchievementsSubcommand(archive));
         all.add(new CreateSubcommand(writer));
         all.add(new StatusSubcommand(status));
+        all.add(new DeleteSubcommand(archive));
+        all.add(new DeleteAchievementSubcommand(archive));
+        all.add(new RetitleSubcommand(archive));
         all.forEach(command -> commands.put(command.name(), command));
     }
 
