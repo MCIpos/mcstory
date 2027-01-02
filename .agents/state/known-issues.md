@@ -22,13 +22,6 @@ updated: 2026-12-24
 - **Workaround:** Check the log and `/story status`. The empty list is part of the `IStoryStore` contract; changing it also changes what plugins calling `MCStoryProvider` see.
 - **Evidence:** the `exceptionally` handlers in `SqliteStoryStore` and `CentralStoryStore`
 
-## An unoffered MCAchievement tool can still be named ^unoffered-tools
-
-- **Where:** MCAgents `ToolRegistry#execute`
-- **Symptom:** A tool name the AI was not offered is looked up among all registered tools. MCStory's own agent runs as the server, so only MCAgents' confirmation mode stands between it and, say, `achievement_delete`.
-- **Workaround:** None in MCStory; the fix belongs in MCAgents.
-- **Evidence:** `this.tools.get(name)` fallback in `ToolRegistry`
-
 ## No tests in api ^limited-test-coverage
 
 - **Where:** `api/`
