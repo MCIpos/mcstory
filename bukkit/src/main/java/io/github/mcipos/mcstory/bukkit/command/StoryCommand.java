@@ -28,7 +28,7 @@ public final class StoryCommand implements TabExecutor {
     /**
      * Creates the command.
      *
-     * @param archive  Where stories and achievements are read from.
+     * @param archive  Where stories are read from.
      * @param status   Builds the {@code /story status} lines.
      * @param writer   Writes a story on request, for {@code /story create}.
      */
@@ -37,12 +37,9 @@ public final class StoryCommand implements TabExecutor {
         List<SubCommand> all = new ArrayList<>();
         all.add(new HelpSubcommand(all));
         all.add(new RecentSubcommand(archive));
-        all.add(new AchievementsSubcommand(archive));
         all.add(new CreateSubcommand(writer));
         all.add(new StatusSubcommand(status));
         all.add(new DeleteSubcommand(archive));
-        all.add(new DeleteAchievementSubcommand(archive));
-        all.add(new RetitleSubcommand(archive));
         all.forEach(command -> commands.put(command.name(), command));
     }
 

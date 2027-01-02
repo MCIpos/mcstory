@@ -3,7 +3,6 @@ package io.github.mcipos.mcstory.common.central;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import io.github.mcengine.mclibs.api.account.Account;
-import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.Story;
 
 import java.time.Instant;
@@ -55,20 +54,6 @@ final class CentralJson {
     }
 
     /**
-     * Writes an achievement's body for {@code PUT /accounts/:type/:uuid/achievements/:key}.
-     *
-     * @param achievement The achievement.
-     * @return The body.
-     */
-    static JsonObject achievementBody(Achievement achievement) {
-        JsonObject body = new JsonObject();
-        body.addProperty("title", achievement.title());
-        body.addProperty("description", achievement.description());
-        body.addProperty("source", achievement.source());
-        return body;
-    }
-
-    /**
      * Reads a story.
      *
      * @param o The story object.
@@ -85,19 +70,6 @@ final class CentralJson {
     }
 
     /**
-     * Reads an achievement.
-     *
-     * @param o The achievement object.
-     * @return The achievement.
-     */
-    static Achievement achievement(JsonObject o) {
-        return new Achievement(new Account(o.get("account_type").getAsString(),
-                UUID.fromString(o.get("account_uuid").getAsString())),
-            o.get("achievement_key").getAsString(), o.get("title").getAsString(), o.get("description").getAsString(),
-            o.get("source").getAsString(), Instant.parse(o.get("awarded_at").getAsString()));
-    }
-
-    /**
      * Reads {@code {"stories": [...]}}.
      *
      * @param json The response.
@@ -107,20 +79,6 @@ final class CentralJson {
         List<Story> out = new ArrayList<>();
         for (JsonElement element : json.getAsJsonObject().getAsJsonArray("stories")) {
             out.add(story(element.getAsJsonObject()));
-        }
-        return out;
-    }
-
-    /**
-     * Reads {@code {"achievements": [...]}}.
-     *
-     * @param json The response.
-     * @return The achievements.
-     */
-    static List<Achievement> achievements(JsonElement json) {
-        List<Achievement> out = new ArrayList<>();
-        for (JsonElement element : json.getAsJsonObject().getAsJsonArray("achievements")) {
-            out.add(achievement(element.getAsJsonObject()));
         }
         return out;
     }

@@ -2,11 +2,8 @@ package io.github.mcipos.mcstory.common.central;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcengine.mclibs.common.central.CentralHttpClient;
-import io.github.mcipos.mcstory.api.model.Achievement;
-import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 import io.github.mcipos.mcstory.api.storage.IStoryStore;
 
@@ -34,7 +31,7 @@ import java.util.logging.Logger;
  *
  * <p>Failure semantics match the local store: list reads resolve to an
  * empty list, after logging; {@link #initialize()}, {@link #story}, {@link #saveStory},
- * {@link #updateStory} and {@link #award} complete exceptionally so the caller can react. A story
+ * {@link #updateStory} complete exceptionally so the caller can react. A story
  * whose id the server already holds answers false rather than failing, and so
  * does an update of a story it does not hold ({@code 404}).</p>
  */
@@ -131,26 +128,6 @@ public final class CentralStoryStore implements IStoryStore {
             CentralJson::stories);
     }
 
-    @Override
-    public CompletableFuture<AwardResult> award(Achievement achievement) {
-        String path = path(achievement.account()) + "/achievements/" + achievement.key();
-        return write("PUT", path, CentralJson.achievementBody(achievement), response -> {
-            int status = response.statusCode();
-            if (status != 200 && status != 201) {
-                throw new IllegalStateException("Failed to award the achievement on the central server: status "
-                    + status);
-            }
-            JsonObject body = JsonParser.parseString(response.body()).getAsJsonObject();
-            return new AwardResult(body.get("awarded").getAsBoolean(),
-                CentralJson.achievement(body.getAsJsonObject("achievement")));
-        });
-    }
-
-    @Override
-    public CompletableFuture<List<Achievement>> achievements(Account account) {
-        return read(path(account) + "/achievements", List.of(), CentralJson::achievements);
-    }
-
     /**
      * Reads a resource, answering with a neutral value when the server has none
      * or cannot be read.
@@ -199,34 +176,8 @@ public final class CentralStoryStore implements IStoryStore {
 
     @Override
     public CompletableFuture<Boolean> deleteStory(UUID id) {
-        return change("DELETE", PREFIX + "/stories/" + id, null);
-    }
-
-    @Override
-    public CompletableFuture<Boolean> deleteAchievement(String key) {
-        return change("DELETE", achievementPath(key), null);
-    }
-
-    @Override
-    public CompletableFuture<Boolean> retitleAchievement(String key, String title, String description) {
-        JsonObject body = new JsonObject();
-        body.addProperty("title", title);
-        if (description != null) {
-            body.addProperty("description", description);
-        }
-        return change("PUT", achievementPath(key), body);
-    }
-
-    /**
-     * Changes a resource the server may not have.
-     *
-     * @param method The HTTP method.
-     * @param path   The API path.
-     * @param body   The JSON body, or null.
-     * @return True once changed, false when the server answers 404.
-     */
-    private CompletableFuture<Boolean> change(String method, String path, JsonObject body) {
-        return write(method, path, body, response -> {
+        String path = PREFIX + "/stories/" + id;
+        return write("DELETE", path, null, response -> {
             int status = response.statusCode();
             if (status == 404) {
                 return false;
@@ -234,18 +185,8 @@ public final class CentralStoryStore implements IStoryStore {
             if (status >= 200 && status < 300) {
                 return true;
             }
-            throw new IllegalStateException(method + " " + path + " on the central server failed: status " + status);
+            throw new IllegalStateException("DELETE " + path + " on the central server failed: status " + status);
         });
-    }
-
-    /**
-     * A key that is not an achievement key never reaches a path.
-     */
-    private static String achievementPath(String key) {
-        if (!Achievement.isValidKey(key)) {
-            throw new IllegalArgumentException("Not an achievement key.");
-        }
-        return PREFIX + "/achievements/" + key;
     }
 
     @Override

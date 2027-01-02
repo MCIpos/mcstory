@@ -1,7 +1,7 @@
 # Storage
 
 `database.type` picks where the archive is kept: `sqlite` (the default) or `central`.
-Both hold the same two tables and answer the same reads.
+Both hold the same stories and answer the same reads.
 
 ## SQLite
 
@@ -11,12 +11,8 @@ thread with one connection, so nothing touches the database from the server thre
 | Table | Key | Columns |
 |---|---|---|
 | `mcstory_stories` | `id` | `title`, `content`, `account_type` + `account_uuid` (both null for a story about the world), `source`, `created_at` |
-| `mcstory_achievements` | (`account_type`, `account_uuid`, `achievement_key`) | `source`, `awarded_at` |
-| `mcstory_achievement_types` | `achievement_key` | `title`, `description` |
 
-An achievement is held once: awarding it again keeps the first award. Its title and description are stored once per key, set by the first award of anyone, so a rename reaches every holder.
-
-Both tables reference `accounts`, the table MCStory shares with MCMultiverse, MCRealm and
+The table references `accounts`, the table MCStory shares with MCMultiverse, MCRealm and
 every other plugin keyed by `account_type` + `account_uuid`, with
 `FOREIGN KEY (account_type, account_uuid) REFERENCES accounts (account_type, account_uuid)`:
 
@@ -26,7 +22,7 @@ CREATE TABLE IF NOT EXISTS accounts (account_type TEXT NOT NULL, account_uuid TE
 
 The statement comes from the MCLibs plugin, so it is the same in every plugin that shares the
 table. Whichever plugin starts first creates it; `plugin.yml` soft depends on MCMultiverse
-and MCRealm so that, when installed, they start first. Before a story or an achievement is
+and MCRealm so that, when installed, they start first. Before a story is
 written for an account, the account is inserted into `accounts` if it is missing; a story
 about the world has no account and needs none. The connection turns SQLite's
 `foreign_keys` on. MCStory never creates `account_property`, which belongs to MCMultiverse
@@ -49,10 +45,7 @@ token. The calls:
 | `GET` | `/api/mcstory/stories/{id}` | Reading one story, for the agent to update it |
 | `PUT` | `/api/mcstory/stories/{id}` | Updating a story in place, keeping its id and `created_at`; `404` when no story has the id |
 | `GET` | `/api/mcstory/accounts/{type}/{uuid}/stories?limit=` | One account's stories |
-| `PUT` | `/api/mcstory/accounts/{type}/{uuid}/achievements/{key}` | Awarding an achievement once |
 | `DELETE` | `/api/mcstory/stories/{id}` | Deleting a story |
-| `PUT`, `DELETE` | `/api/mcstory/achievements/{key}` | Renaming or deleting an achievement |
-| `GET` | `/api/mcstory/accounts/{type}/{uuid}/achievements` | One account's achievements |
 
 When MCStory stops, it waits up to five seconds for writes the server has not answered.
 

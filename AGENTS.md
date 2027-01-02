@@ -11,7 +11,7 @@ updated: 2026-12-24
 > [!info] Audience
 > This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-`mcstory` builds MCStory, the server's historian: a plugin for SpigotMC, PaperMC and Folia shipped as one universal jar. It gathers raw events from the server and from other plugins, has an MCAgents agent turn them into stories and achievements, and keeps the archive in local SQLite or on the central server.
+`mcstory` builds MCStory, the server's historian: a plugin for SpigotMC, PaperMC and Folia shipped as one universal jar. It gathers raw events from the server and from other plugins, has an MCAgents agent turn them into stories, and keeps the archive in local SQLite or on the central server.
 
 ## Tech Stack
 
@@ -37,14 +37,15 @@ updated: 2026-12-24
 - `common/.../MCStoryProvider` is the whole API and only an API file: each function has at most one guard and one call: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - `MCStoryPlugin` holds only what the server calls and hands it to `MCStoryLifecycle`. Put API in `MCStoryProvider`, never in the plugin class.
 - No server or MCAgents type in `api`, `common` or `tools`; shared code comes from MCLibs, never shaded or copied: [Module Boundaries](.agents/architecture/module-boundaries.md).
-- Stories and achievements are keyed to accounts in the shared `accounts` table: [Account Keys](.agents/accounts/account-keys.md).
+- Stories are keyed to accounts in the shared `accounts` table: [Account Keys](.agents/accounts/account-keys.md).
+- MCStory keeps stories only. Achievements belong to MCAchievement; MCStory's agent only borrows its AI tools: [Decision 0010](.agents/decisions/0010-achievements-belong-to-mcachievement.md).
 - Every command and non-public tool has a permission node: [Permission Nodes](.agents/permissions/permission-nodes.md).
 - Every change is written to the log of MCLibs: `StoryLogEntries` says what a call of `IStoryStore` changed. Give a new storage function that changes something a case there, with a test, and never log a secret, chat text, a place or an item.
 
 ## External Integrations
 
 - MCLibs (required) provides the account key, the shared `accounts` table, the central client, the scheduler and the agent contract: [Decision 0006](.agents/decisions/0006-shared-code-from-mclibs.md).
-- MCAgents (optional, through the MCLibs `AgentService`), and MCMultiverse and MCRealm (soft dependencies sharing the `accounts` table): [Module Boundaries](.agents/architecture/module-boundaries.md), [Account Keys](.agents/accounts/account-keys.md).
+- MCAgents (optional, through the MCLibs `AgentService`), MCAchievement (optional, its AI tools through the same service), and MCMultiverse and MCRealm (soft dependencies sharing the `accounts` table): [Module Boundaries](.agents/architecture/module-boundaries.md), [Account Keys](.agents/accounts/account-keys.md).
 - The central server (`MCEngine/server-axum`) as an alternative store, in `io.github.mcipos.mcstory.common.central`: [Repository Map](.agents/architecture/repository-map.md).
 - MCEngine shared workflows and the `io.github.mcengine.build-logic` Gradle plugin: [Release Workflows](.agents/ci/release-workflows.md).
 
@@ -71,10 +72,8 @@ For people who change this repository:
 
 For developers of other plugins (published on the docs website, public contract only):
 
-- [mcstory-award-achievement](skills/mcstory-award-achievement/SKILL.md): award an achievement
-- [mcstory-read-achievements](skills/mcstory-read-achievements/SKILL.md): read achievements
 - [mcstory-read-stories](skills/mcstory-read-stories/SKILL.md): read archived stories
-- [mcstory-remove-entries](skills/mcstory-remove-entries/SKILL.md): delete a story or achievement, rename an achievement
+- [mcstory-remove-entries](skills/mcstory-remove-entries/SKILL.md): delete a story
 - [mcstory-report-event](skills/mcstory-report-event/SKILL.md): hand MCStory an event
 - [mcstory-write-story](skills/mcstory-write-story/SKILL.md): save or change a story
 

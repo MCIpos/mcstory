@@ -1,9 +1,6 @@
 package io.github.mcipos.mcstory.tools;
 
-import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
-import io.github.mcipos.mcstory.api.model.Achievement;
-import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 
 import java.util.List;
@@ -72,28 +69,12 @@ public interface StoryToolPort {
     CompletableFuture<Boolean> updateStory(Story story);
 
     /**
-     * Awards an achievement once.
-     *
-     * @param achievement The achievement.
-     * @return A future holding the outcome.
-     */
-    CompletableFuture<AwardResult> award(Achievement achievement);
-
-    /**
      * Reads the newest stories.
      *
      * @param limit The most to return.
      * @return A future holding the stories, newest first.
      */
     CompletableFuture<List<Story>> recentStories(int limit);
-
-    /**
-     * Reads one account's achievements.
-     *
-     * @param account The account.
-     * @return A future holding the achievements, oldest first.
-     */
-    CompletableFuture<List<Achievement>> achievements(Account account);
 
     /**
      * @param caller     Who calls the tool.
@@ -103,8 +84,4 @@ public interface StoryToolPort {
     CompletableFuture<Boolean> may(ToolCaller caller, String permission);
 
     CompletableFuture<Boolean> deleteStory(UUID id);
-
-    CompletableFuture<Boolean> deleteAchievement(String key);
-
-    CompletableFuture<Boolean> retitleAchievement(String key, String title, String description);
 }

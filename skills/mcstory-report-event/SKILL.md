@@ -1,6 +1,6 @@
 ---
 name: mcstory-report-event
-description: Lets another plugin tell MCStory that something happened, so its AI agent can write lore and achievements about it. Use it when your plugin has events worth remembering, such as a clan war or a boss kill.
+description: Lets another plugin tell MCStory that something happened, so its AI agent can write lore about it. Use it when your plugin has events worth remembering, such as a clan war or a boss kill.
 metadata:
   tags: agents/skill plugin/mcstory
   updated: "2026-12-26"
@@ -8,7 +8,7 @@ metadata:
 
 # Report an Event to MCStory
 
-MCStory turns raw events into stories and achievements. This skill hands it an event of your plugin.
+MCStory turns raw events into stories. This skill hands it an event of your plugin.
 
 ## When to Use
 
@@ -47,8 +47,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcipos:mcstory-api:0.16.0'
-    compileOnly 'io.github.mcipos:mcstory-common:0.16.0'
+    compileOnly 'io.github.mcipos:mcstory-api:0.17.0'
+    compileOnly 'io.github.mcipos:mcstory-common:0.17.0'
     compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
 }
 ```

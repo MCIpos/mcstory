@@ -79,7 +79,7 @@ class ChroniclerTest {
         assertEquals("some/model", sent.getValue().model());
         assertEquals("key", sent.getValue().token());
         assertEquals(ChroniclePrompt.build(List.of(FIRST, SECOND)), sent.getValue().prompt());
-        assertEquals(3, sent.getValue().tools().size());
+        assertEquals(2, sent.getValue().tools().size());
 
         answer.complete(reply("Recorded one story."));
         assertFalse(chronicler.isRunning());

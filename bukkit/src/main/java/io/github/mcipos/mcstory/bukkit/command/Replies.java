@@ -1,6 +1,5 @@
 package io.github.mcipos.mcstory.bukkit.command;
 
-import io.github.mcipos.mcstory.api.model.Achievement;
 import io.github.mcipos.mcstory.api.model.Story;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
@@ -9,7 +8,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
 /**
- * How stories and achievements read in chat.
+ * How stories read in chat.
  */
 final class Replies {
 
@@ -47,17 +46,6 @@ final class Replies {
         }
         return ChatColor.YELLOW + story.title() + ChatColor.GRAY + " (" + DATE.format(story.createdAt()) + ")"
             + ChatColor.RESET + "\n" + content;
-    }
-
-    /**
-     * Formats an achievement for chat.
-     *
-     * @param achievement The achievement.
-     * @return The line.
-     */
-    static String achievement(Achievement achievement) {
-        return ChatColor.AQUA + achievement.title() + ChatColor.GRAY + " (" + DATE.format(achievement.awardedAt())
-            + ")" + ChatColor.RESET + " — " + achievement.description();
     }
 
     /**

@@ -22,7 +22,7 @@ Every `/story` subcommand and every non-public AI tool has a permission node.
   declared in `bukkit/.../permission/Permissions.java` and in `plugin.yml`;
   `PermissionsTest` checks that they match.
 * Every AI tool has a node. A read tool names
-  `mcipos.mcstory.tool.<tool_name>`. Tools that write stories or award achievements use
+  `mcipos.mcstory.tool.<tool_name>`. Tools that write stories use
   `mcipos.mcstory.agent.write`.
 * `ToolPermissionTest` locks every tool node, and `PermissionsTest` checks that `plugin.yml`
   declares them.

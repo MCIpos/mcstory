@@ -1,15 +1,19 @@
 package io.github.mcipos.mcstory.bukkit.chronicle;
 
 import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
 import io.github.mcipos.mcstory.common.chronicle.ChroniclePrompt;
 import io.github.mcipos.mcstory.common.chronicle.EventQueue;
+import io.github.mcipos.mcstory.tools.AchievementTools;
 import io.github.mcipos.mcstory.tools.ChronicleBatch;
 import io.github.mcipos.mcstory.tools.StoryToolPort;
 import io.github.mcipos.mcstory.tools.StoryTools;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -162,8 +166,10 @@ public final class Chronicler {
             running.set(false);
             return;
         }
-        ChronicleBatch batch = new ChronicleBatch(port, accountsOf(events));
-        agent.prompt(ChroniclePrompt.build(events), StoryTools.chronicler(batch))
+        ChronicleBatch batch = new ChronicleBatch(port);
+        List<AgentTool> tools = new ArrayList<>(StoryTools.chronicler(batch));
+        tools.addAll(AchievementTools.borrow(agent::tool, ToolCaller.SERVER, accountsOf(events), batch::isOpen));
+        agent.prompt(ChroniclePrompt.build(events), tools)
             .whenComplete((answer, ex) -> {
                 boolean wrote = batch.end();
                 if (ex != null && !wrote) {

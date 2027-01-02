@@ -3,6 +3,7 @@ package io.github.mcipos.mcstory.bukkit.chronicle;
 import io.github.mcengine.mclibs.api.agent.AgentReply;
 import io.github.mcengine.mclibs.api.agent.AgentService;
 import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcengine.mclibs.api.agent.Modality;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +26,7 @@ class StoryWriterTest {
     private static final Logger LOGGER = Logger.getLogger(StoryWriterTest.class.getName());
 
     private static String refusal(StoryWriter writer, String request) {
-        CompletionException failed = assertThrows(CompletionException.class, () -> writer.write(request).join());
+        CompletionException failed = assertThrows(CompletionException.class, () -> writer.write(request, ToolCaller.SERVER).join());
         return failed.getCause().getMessage();
     }
 
@@ -52,7 +53,7 @@ class StoryWriterTest {
             Map.of(Modality.TEXT, "own/model")));
         StoryWriter writer = new StoryWriter(LOGGER, agent, List.of(), () -> true);
 
-        CompletableFuture<String> first = writer.write("Tell of the dawn");
+        CompletableFuture<String> first = writer.write("Tell of the dawn", ToolCaller.SERVER);
         assertEquals("The agent is already writing a story; try again when it is done.", refusal(writer, "And dusk"));
         answer.complete(new AgentReply(" Added \"Dawn\". ", 0, 0, 0));
         assertEquals("Added \"Dawn\".", first.join());

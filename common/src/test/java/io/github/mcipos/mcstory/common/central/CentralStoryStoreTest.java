@@ -5,8 +5,6 @@ import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import io.github.mcengine.mclibs.api.account.Account;
-import io.github.mcipos.mcstory.api.model.Achievement;
-import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 import io.github.mcipos.mcstory.common.storage.StoryStores;
 import org.junit.jupiter.api.AfterEach;
@@ -21,7 +19,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletionException;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
@@ -44,7 +41,6 @@ class CentralStoryStoreTest {
     private static final String AT = "2026-01-01T00:00:00.000Z";
 
     private final List<JsonObject> stories = new CopyOnWriteArrayList<>();
-    private final Map<String, JsonObject> achievements = new ConcurrentHashMap<>();
     private final List<String> requests = new CopyOnWriteArrayList<>();
     private volatile long replyDelayMillis;
     private HttpServer server;
@@ -107,27 +103,12 @@ class CentralStoryStoreTest {
     }
 
     @Test
-    void awardsOnceAndListsAchievements() {
-        Achievement first = new Achievement(PLAYER, "gatebreaker", "Gatebreaker", "Came back.", "minecraft",
-            Instant.now());
-
-        AwardResult awarded = store.award(first).join();
-        assertTrue(awarded.awarded());
-        assertEquals(Instant.parse(AT), awarded.achievement().awardedAt());
-        assertFalse(store.award(first).join().awarded());
-        assertEquals(List.of(awarded.achievement()), store.achievements(PLAYER).join());
-    }
-
-    @Test
-    void deletesAndRenamesOnTheServer() {
+    void deletesOnTheServer() {
         Story missing = new Story(java.util.UUID.randomUUID(), "x", "y", PLAYER, "z", Instant.now());
 
         assertFalse(store.deleteStory(missing.id()).join());
-        assertFalse(store.deleteAchievement("gatebreaker").join());
-        assertFalse(store.retitleAchievement("gatebreaker", "Gate Breaker", null).join());
 
-        assertEquals(List.of("DELETE /api/mcstory/stories/" + missing.id(),
-            "DELETE /api/mcstory/achievements/gatebreaker", "PUT /api/mcstory/achievements/gatebreaker"), requests);
+        assertEquals(List.of("DELETE /api/mcstory/stories/" + missing.id()), requests);
     }
 
     @Test
@@ -206,24 +187,6 @@ class CentralStoryStoreTest {
             reply(exchange, 200, "{\"stories\":" + stories.stream()
                 .filter(s -> !s.get("account_type").isJsonNull() && parts[4].equals(s.get("account_type").getAsString())
                     && parts[5].equals(s.get("account_uuid").getAsString())).toList() + "}");
-        } else if (method.equals("PUT") && parts.length == 8) {
-            String id = parts[4] + "/" + parts[5] + "/" + parts[7];
-            JsonObject held = achievements.get(id);
-            if (held != null) {
-                reply(exchange, 200, "{\"awarded\":false,\"achievement\":" + held + "}");
-                return;
-            }
-            JsonObject achievement = JsonParser.parseString(body).getAsJsonObject();
-            achievement.addProperty("account_type", parts[4]);
-            achievement.addProperty("account_uuid", parts[5]);
-            achievement.addProperty("achievement_key", parts[7]);
-            achievement.addProperty("awarded_at", AT);
-            achievements.put(id, achievement);
-            reply(exchange, 201, "{\"awarded\":true,\"achievement\":" + achievement + "}");
-        } else if (method.equals("GET") && path.endsWith("/achievements")) {
-            reply(exchange, 200, "{\"achievements\":" + achievements.values().stream()
-                .filter(a -> parts[4].equals(a.get("account_type").getAsString())
-                    && parts[5].equals(a.get("account_uuid").getAsString())).toList() + "}");
         } else {
             reply(exchange, 404, "{}");
         }

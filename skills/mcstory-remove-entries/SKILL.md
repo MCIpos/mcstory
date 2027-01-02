@@ -1,18 +1,18 @@
 ---
 name: mcstory-remove-entries
-description: Lets another plugin delete an MCStory story or achievement, or rename an achievement. Use it to clean up a wrong or unwanted entry.
+description: Lets another plugin delete an MCStory story. Use it to clean up a wrong or unwanted story.
 metadata:
   tags: agents/skill plugin/mcstory
   updated: "2027-01-02"
 ---
 
-# Delete and Rename Entries of MCStory
+# Delete a Story of MCStory
 
-This skill removes a story or an achievement for good, or renames an achievement for everyone who holds it.
+This skill removes a story for good.
 
 ## When to Use
 
-- An entry is wrong or unwanted.
+- A story is wrong or unwanted.
 
 Not to change the text of a story: use `updateStory`.
 
@@ -47,8 +47,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcipos:mcstory-api:0.16.0'
-    compileOnly 'io.github.mcipos:mcstory-common:0.16.0'
+    compileOnly 'io.github.mcipos:mcstory-api:0.17.0'
+    compileOnly 'io.github.mcipos:mcstory-common:0.17.0'
     compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
 }
 ```
@@ -63,17 +63,12 @@ dependencies {
 MCStoryProvider mcstory = Bukkit.getServicesManager().load(MCStoryProvider.class);
 ```
 
-2. Call one of:
+2. Call `CompletableFuture<Boolean> deleteStory(UUID id)`.
 
-- `CompletableFuture<Boolean> deleteStory(UUID id)`
-- `CompletableFuture<Boolean> deleteAchievement(String key)`: removes it from every holder.
-- `CompletableFuture<Boolean> retitleAchievement(String key, String title, String description)`: a null description
-  keeps the old one. Keep the title at most 200 characters and the description at most 2000.
+3. It answers false when there is no story under that id. The future fails when the storage fails.
 
-3. Each answers false when there is nothing under that id or key. The future fails when the storage fails.
-
-These functions never block. Their futures complete on a storage thread: go back to the thread of the player before
-you touch one. Your plugin decides who may do this. MCStory checks no permission on these calls.
+The function never blocks. Its future completes on a storage thread: go back to the thread of the player before
+you touch one. Your plugin decides who may do this. MCStory checks no permission on this call.
 
 ## Without MCStory
 
@@ -81,5 +76,4 @@ The services manager answers null.
 
 ## Verification
 
-1. A second delete of the same entry answers false.
-2. `/story achievements` shows the new title after a rename.
+1. A second delete of the same story answers false.

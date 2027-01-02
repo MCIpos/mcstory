@@ -57,7 +57,7 @@ class PermissionsTest {
 
         Set<String> declared = new HashSet<>(permissions.getKeys(false));
         declared.remove(WILDCARD);
-        Set<String> toolNodes = StoryTools.all(mock(StoryToolPort.class), request -> null).stream()
+        Set<String> toolNodes = StoryTools.all(mock(StoryToolPort.class), (request, asker) -> null).stream()
             .map(AgentTool::getPermission)
             .filter(node -> node.startsWith(TOOL_PREFIX))
             .collect(Collectors.toSet());

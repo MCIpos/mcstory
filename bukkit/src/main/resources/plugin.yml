@@ -3,23 +3,25 @@ version: ${version}
 main: io.github.mcipos.mcstory.bukkit.MCStoryPlugin
 commands:
   story:
-    description: Read the server's stories and achievements, or have the agent write one
+    description: Read the server's stories, or have the agent write one
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /story help
     # Any one of them is enough. The server hides the command from a player who has none.
-    permission: mcipos.mcstory.command.use;mcipos.mcstory.command.recent;mcipos.mcstory.command.achievements;mcipos.mcstory.command.achievements.others;mcipos.mcstory.command.create;mcipos.mcstory.command.status;mcipos.mcstory.command.version;mcipos.mcstory.command.ask;mcipos.mcstory.command.chat;mcipos.mcstory.command.log;mcipos.mcstory.command.delete;mcipos.mcstory.command.deleteachievement;mcipos.mcstory.command.retitle
+    permission: mcipos.mcstory.command.use;mcipos.mcstory.command.recent;mcipos.mcstory.command.create;mcipos.mcstory.command.status;mcipos.mcstory.command.version;mcipos.mcstory.command.ask;mcipos.mcstory.command.chat;mcipos.mcstory.command.log;mcipos.mcstory.command.delete
 api-version: '1.20'
 folia-supported: true
 # MCLibs holds the code MCEngine family plugins share.
 depend: [MCLibs]
 # Optional. With MCAgents, its agent writes the stories and other agents get the story tools.
+# With MCAchievement too, that agent creates and awards achievements through its tools.
 softdepend:
   - MCAgents
+  - MCAchievement
   - MCMultiverse
   - MCRealm
 author: MCIpos
 website: https://github.com/MCIpos/mcstory
-description: MCStory is the server's historian. It keeps an archive of stories about players and the world, which an AI writes from server events, and the achievements awarded with them.
+description: MCStory is the server's historian. It keeps an archive of stories about players and the world, which an AI writes from server events.
 
 permissions:
   mcipos.mcstory.tool.*:
@@ -28,15 +30,11 @@ permissions:
     children:
       mcipos.mcstory.tool.mcstory_get_recent_stories: true
       mcipos.mcstory.tool.mcstory_get_story: true
-      mcipos.mcstory.tool.mcstory_get_my_achievements: true
   mcipos.mcstory.tool.mcstory_get_recent_stories:
     description: Let the AI read the newest stories, as /story recent does.
     default: true
   mcipos.mcstory.tool.mcstory_get_story:
     description: Let the AI read one story.
-    default: true
-  mcipos.mcstory.tool.mcstory_get_my_achievements:
-    description: Let the AI read your achievements, as /story achievements does.
     default: true
   mcipos.mcstory.*:
     description: Grants every MCStory command and the agent write tools
@@ -45,17 +43,11 @@ permissions:
       mcipos.mcstory.tool.*: true
       mcipos.mcstory.command.use: true
       mcipos.mcstory.command.recent: true
-      mcipos.mcstory.command.achievements: true
-      mcipos.mcstory.command.achievements.others: true
       mcipos.mcstory.command.create: true
       mcipos.mcstory.command.status: true
       mcipos.mcstory.agent.write: true
       mcipos.mcstory.command.delete: true
-      mcipos.mcstory.command.deleteachievement: true
-      mcipos.mcstory.command.retitle: true
       mcipos.mcstory.agent.delete_story: true
-      mcipos.mcstory.agent.delete_achievement: true
-      mcipos.mcstory.agent.retitle_achievement: true
       mcipos.mcstory.command.version: true
       mcipos.mcstory.command.ask: true
       mcipos.mcstory.command.chat: true
@@ -70,14 +62,6 @@ permissions:
     description: Read the newest stories with /story recent
     default: true
 
-  mcipos.mcstory.command.achievements:
-    description: Read your own achievements with /story achievements
-    default: true
-
-  mcipos.mcstory.command.achievements.others:
-    description: Read another player's achievements with /story achievements <player>
-    default: op
-
   mcipos.mcstory.command.create:
     description: Have MCStory's agent add or update a story with /story create <prompt>
     default: op
@@ -87,7 +71,7 @@ permissions:
     default: op
 
   mcipos.mcstory.agent.write:
-    description: Let an AI agent acting for you record stories and award achievements
+    description: Let an AI agent acting for you record and change stories
     default: op
 
   mcipos.mcstory.command.version:
@@ -113,22 +97,6 @@ permissions:
     description: Delete a story with /story delete <id> confirm
     default: op
 
-  mcipos.mcstory.command.deleteachievement:
-    description: Delete an achievement and every award of it with /story deleteachievement <key> confirm
-    default: op
-
-  mcipos.mcstory.command.retitle:
-    description: Rename an achievement with /story retitle <key> <title>
-    default: op
-
   mcipos.mcstory.agent.delete_story:
     description: Let an AI agent acting for you delete a story, as /story delete does.
-    default: op
-
-  mcipos.mcstory.agent.delete_achievement:
-    description: Let an AI agent acting for you delete an achievement, as /story deleteachievement does.
-    default: op
-
-  mcipos.mcstory.agent.retitle_achievement:
-    description: Let an AI agent acting for you rename an achievement, as /story retitle does.
     default: op

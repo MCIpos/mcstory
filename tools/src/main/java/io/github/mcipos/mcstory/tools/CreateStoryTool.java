@@ -54,7 +54,7 @@ public final class CreateStoryTool extends StoryTool {
             if (prompt.isEmpty()) {
                 return CompletableFuture.completedFuture("Error: 'prompt' must say what the story should be.");
             }
-            return writer.write(prompt).exceptionally(CreateStoryTool::failure);
+            return writer.write(prompt, caller).exceptionally(CreateStoryTool::failure);
         });
     }
 

@@ -26,7 +26,7 @@ public final class StoryTools {
      * What the category holds, as shown to the AI.
      */
     public static final String CATEGORY_DESCRIPTION =
-        "The server's story archive: read, record and update lore about players and the world, and award achievements.";
+        "The server's story archive: read, record and update lore about players and the world.";
 
     /**
      * The source a story gets when the AI names none.
@@ -44,17 +44,11 @@ public final class StoryTools {
      */
     public static final String WRITE_PERMISSION = "mcipos.mcstory.agent.write";
 
+    public static final String DELETE_STORY_PERMISSION = "mcipos.mcstory.agent.delete_story";
+
     /**
      * The answer a caller gets when it may not write.
      */
-    public static final String DELETE_STORY_PERMISSION = "mcipos.mcstory.agent.delete_story";
-
-    public static final String DELETE_ACHIEVEMENT_PERMISSION = "mcipos.mcstory.agent.delete_achievement";
-
-    public static final String RETITLE_ACHIEVEMENT_PERMISSION = "mcipos.mcstory.agent.retitle_achievement";
-
-    static final String ACHIEVEMENT_NOT_FOUND = "Error: No achievement has that key.";
-
     static final String WRITE_DENIED = "Error: Only the server, operators, or holders of "
         + "mcipos.mcstory.agent.write may write to the story archive.";
 
@@ -88,9 +82,7 @@ public final class StoryTools {
      */
     public static List<AgentTool> all(StoryToolPort port, StoryWriterPort writer) {
         return List.of(new RecordStoryTool(port), new UpdateStoryTool(port), new CreateStoryTool(port, writer),
-            new AwardAchievementTool(port), new RecentStoriesTool(port), new GetStoryTool(port),
-            new MyAchievementsTool(port), new DeleteStoryTool(port), new DeleteAchievementTool(port),
-            new RetitleAchievementTool(port));
+            new RecentStoriesTool(port), new GetStoryTool(port), new DeleteStoryTool(port));
     }
 
     /**
@@ -113,8 +105,7 @@ public final class StoryTools {
      * @return The writing tools, plus the recent-stories reader for context.
      */
     public static List<AgentTool> chronicler(ChronicleBatch batch) {
-        return List.of(new RecordStoryTool(batch, false), new AwardAchievementTool(batch, false),
-            new RecentStoriesTool(batch));
+        return List.of(new RecordStoryTool(batch, false), new RecentStoriesTool(batch));
     }
 
     /**

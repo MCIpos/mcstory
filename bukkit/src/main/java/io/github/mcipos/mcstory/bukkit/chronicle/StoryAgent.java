@@ -62,6 +62,16 @@ public final class StoryAgent {
     }
 
     /**
+     * Finds a tool another plugin gave the agent service.
+     *
+     * @param name The tool name.
+     * @return The tool, empty without the service or the plugin.
+     */
+    public Optional<AgentTool> tool(String name) {
+        return service.get().flatMap(running -> running.tool(name));
+    }
+
+    /**
      * Gets the model the agent runs on.
      *
      * @return The model, blank when none is configured.

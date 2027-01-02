@@ -1,8 +1,6 @@
 package io.github.mcipos.mcstory.common;
 
 import io.github.mcengine.mclibs.api.account.Account;
-import io.github.mcipos.mcstory.api.model.Achievement;
-import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 import io.github.mcipos.mcstory.api.model.StoryEvent;
 import io.github.mcipos.mcstory.api.storage.IStoryStore;
@@ -41,7 +39,7 @@ public final class MCStoryProvider {
     }
 
     /**
-     * Hands MCStory a raw event to write stories and achievements from. Its agent reads queued events
+     * Hands MCStory a raw event to write stories from. Its agent reads queued events
      * in batches, later. The queue is in memory, so events still waiting are lost on a restart.
      *
      * @param event What happened.
@@ -76,20 +74,6 @@ public final class MCStoryProvider {
             return CompletableFuture.completedFuture(List.of());
         }
         return store.accountStories(account, ReadLimit.clamp(limit));
-    }
-
-    /**
-     * Reads one account's achievements.
-     *
-     * @param account The account, or null.
-     * @return A future holding the achievements, oldest first. It is empty for a null account, when
-     *         there are none, and also when the read failed, which MCStory logs.
-     */
-    public CompletableFuture<List<Achievement>> achievements(Account account) {
-        if (account == null) {
-            return CompletableFuture.completedFuture(List.of());
-        }
-        return store.achievements(account);
     }
 
     /**
@@ -129,18 +113,6 @@ public final class MCStoryProvider {
     }
 
     /**
-     * Awards an achievement. An account holds each key once: a repeat changes nothing.
-     *
-     * @param achievement The achievement.
-     * @return A future holding whether it was new, and the achievement the account now holds. It fails
-     *         when the write did.
-     * @throws NullPointerException When the achievement is null.
-     */
-    public CompletableFuture<AwardResult> award(Achievement achievement) {
-        return store.award(Objects.requireNonNull(achievement, "achievement"));
-    }
-
-    /**
      * Deletes a story.
      *
      * @param id The story.
@@ -148,28 +120,5 @@ public final class MCStoryProvider {
      */
     public CompletableFuture<Boolean> deleteStory(UUID id) {
         return store.deleteStory(Objects.requireNonNull(id, "id"));
-    }
-
-    /**
-     * Deletes an achievement: its definition and every award of it.
-     *
-     * @param key The achievement key.
-     * @return Whether there was one.
-     */
-    public CompletableFuture<Boolean> deleteAchievement(String key) {
-        return store.deleteAchievement(Objects.requireNonNull(key, "key"));
-    }
-
-    /**
-     * Renames an achievement for everyone who holds it. The key stays.
-     *
-     * @param key         The achievement key.
-     * @param title       The new title.
-     * @param description The new description, or {@code null} to keep it.
-     * @return Whether there was one.
-     */
-    public CompletableFuture<Boolean> retitleAchievement(String key, String title, String description) {
-        return store.retitleAchievement(Objects.requireNonNull(key, "key"), Objects.requireNonNull(title, "title"),
-            description);
     }
 }

@@ -1,8 +1,6 @@
 package io.github.mcipos.mcstory.common.storage;
 
 import io.github.mcengine.mclibs.api.account.Account;
-import io.github.mcipos.mcstory.api.model.Achievement;
-import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -84,23 +82,13 @@ class SqliteStoryStoreTest {
     }
 
     @Test
-    void awardsAnAchievementOnce() {
-        Achievement first = new Achievement(PLAYER, "gatebreaker", "Gatebreaker", "Came back.", "minecraft",
-            Instant.ofEpochMilli(1_000));
-        Achievement repeat = new Achievement(PLAYER, "gatebreaker", "Renamed", "Again.", "minecraft",
-            Instant.ofEpochMilli(9_000));
+    void deletesAStoryOnce() {
+        Story story = Story.create("Gate", "In.", PLAYER, "minecraft");
+        store.saveStory(story).join();
 
-        assertEquals(new AwardResult(true, first), store.award(first).join());
-        assertEquals(new AwardResult(false, first), store.award(repeat).join());
-        assertEquals(List.of(first), store.achievements(PLAYER).join());
+        assertTrue(store.deleteStory(story.id()).join());
+        assertFalse(store.deleteStory(story.id()).join());
         assertFalse(store.isRemote());
-
-        Achievement clan = new Achievement(CLAN, "gatebreaker", "Gatebreaker", "Held the gate.", "clans",
-            Instant.ofEpochMilli(3_000));
-        assertTrue(store.award(clan).join().awarded());
-        // The key was defined by the first award, so its title and description stand.
-        assertEquals(List.of(new Achievement(CLAN, "gatebreaker", "Gatebreaker", "Came back.", "clans",
-            Instant.ofEpochMilli(3_000))), store.achievements(CLAN).join());
     }
 
     @Test
@@ -109,8 +97,7 @@ class SqliteStoryStoreTest {
             .join();
         store.saveStory(new Story(UUID.randomUUID(), "Dawn", "Sun.", null, "minecraft", Instant.ofEpochMilli(2_000)))
             .join();
-        store.award(new Achievement(PLAYER, "gatebreaker", "G", "g", "minecraft", Instant.ofEpochMilli(3_000))).join();
-        store.award(new Achievement(CLAN, "gatebreaker", "G", "g", "clans", Instant.ofEpochMilli(3_000))).join();
+        store.saveStory(new Story(UUID.randomUUID(), "Wall", "Held.", CLAN, "clans", Instant.ofEpochMilli(3_000))).join();
         store.shutdown();
 
         try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + dir.resolve("mcstory.db"));
@@ -177,23 +164,5 @@ class SqliteStoryStoreTest {
             IllegalArgumentException.class, () -> StoryStores.create("sqlite", java.util.Map.of()));
         assertEquals("sqlite", StoryStores.normalize("  "));
         assertEquals("central", StoryStores.normalize(" Central "));
-    }
-
-    @Test
-    void renamesAndDeletesAnAchievementForEveryHolderAndDeletesAStory() {
-        store.award(new Achievement(PLAYER, "gatebreaker", "G", "g", "minecraft", Instant.ofEpochMilli(3_000))).join();
-        store.award(new Achievement(CLAN, "gatebreaker", "Other", "o", "clans", Instant.ofEpochMilli(3_000))).join();
-
-        assertTrue(store.retitleAchievement("gatebreaker", "Gate Breaker", null).join());
-        for (var account : List.of(PLAYER, CLAN)) {
-            var held = store.achievements(account).join().get(0);
-            assertEquals("Gate Breaker", held.title());
-            assertEquals("g", held.description());
-        }
-        assertTrue(store.deleteAchievement("gatebreaker").join());
-        assertEquals(List.of(), store.achievements(CLAN).join());
-        assertFalse(store.deleteAchievement("gatebreaker").join());
-        assertFalse(store.retitleAchievement("gatebreaker", "x", "y").join());
-        assertFalse(store.deleteStory(java.util.UUID.randomUUID()).join());
     }
 }

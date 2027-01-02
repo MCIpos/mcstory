@@ -11,10 +11,10 @@ metadata:
 
 Rules this task must keep:
 
-- Stories and achievements reference the shared `accounts` table, which other plugins use too. `Account`, `AccountTypes` and `SharedAccounts` come from MCLibs: register an account with `SharedAccounts` before a row references it, and never write that table's columns here.
-- Table and column names (`mcstory_stories`, `mcstory_achievements`) match the central server's.
+- Stories reference the shared `accounts` table, which other plugins use too. `Account`, `AccountTypes` and `SharedAccounts` come from MCLibs: register an account with `SharedAccounts` before a row references it, and never write that table's columns here.
+- Table and column names (`mcstory_stories`) match the central server's.
 - `common` is pure Java: no server type. MCLibs libraries are `compileOnly` and never shaded.
-- Failures: a list read gives an empty list after logging; `initialize`, `story`, `saveStory`, `updateStory` and `award` fail their future.
+- Failures: a list read gives an empty list after logging; `initialize`, `story`, `saveStory`, `updateStory` and `deleteStory` fail their future.
 - Only `MCStoryLifecycle` and `MCStoryProvider` hold the store. Do not add a store getter.
 
 ## When to Use

@@ -1,6 +1,6 @@
 # Accounts
 
-Every story and achievement belongs to an **account**: an `account_type` and an
+Every story belongs to an **account**: an `account_type` and an
 `account_uuid`, the way MCEconomy keys wallets. A story with no account is about the
 server or the world as a whole.
 
@@ -26,7 +26,7 @@ UUID, wearing one profession at a time, so the profession worn never moves a pla
 history. `/story status` shows which type players resolve to.
 
 This applies wherever MCStory names a player: its own advancement, death and first-join
-events, `/story achievements`, and the `player` argument of the
+events, and the `player` argument of the
 [AI tools](ai-tools.md). An account given as `account_type` + `account_uuid` is used as
 written.
 
@@ -54,6 +54,6 @@ world. `submit` never blocks and is safe from any thread. It returns `false` whe
 queue is full and the event was dropped.
 
 The same class reads and writes the archive: `recentStories(limit)`,
-`accountStories(account, limit)`, `achievements(account)`, `story(id)`, `saveStory(story)`,
-`updateStory(story)` and `award(achievement)`, each a `CompletableFuture` that answers off the
+`accountStories(account, limit)`, `story(id)`, `saveStory(story)`,
+`updateStory(story)` and `deleteStory(id)`, each a `CompletableFuture` that answers off the
 main thread.

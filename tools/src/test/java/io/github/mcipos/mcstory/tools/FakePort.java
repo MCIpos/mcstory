@@ -1,15 +1,10 @@
 package io.github.mcipos.mcstory.tools;
 
-import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
-import io.github.mcipos.mcstory.api.model.Achievement;
-import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -24,7 +19,6 @@ final class FakePort implements StoryToolPort {
     static final UUID STEVE = UUID.fromString("11111111-2222-3333-4444-555555555555");
 
     final List<Story> stories = new ArrayList<>();
-    final Map<String, Achievement> achievements = new LinkedHashMap<>();
     boolean steveMayWrite;
     boolean unreadable;
 
@@ -71,21 +65,8 @@ final class FakePort implements StoryToolPort {
     }
 
     @Override
-    public CompletableFuture<AwardResult> award(Achievement achievement) {
-        String id = achievement.account() + "/" + achievement.key();
-        Achievement held = achievements.putIfAbsent(id, achievement);
-        return CompletableFuture.completedFuture(new AwardResult(held == null, held == null ? achievement : held));
-    }
-
-    @Override
     public CompletableFuture<List<Story>> recentStories(int limit) {
         return CompletableFuture.completedFuture(stories.subList(0, Math.min(limit, stories.size())));
-    }
-
-    @Override
-    public CompletableFuture<List<Achievement>> achievements(Account account) {
-        return CompletableFuture.completedFuture(achievements.values().stream()
-            .filter(a -> a.account().equals(account)).toList());
     }
 
     @Override
@@ -96,18 +77,5 @@ final class FakePort implements StoryToolPort {
     @Override
     public CompletableFuture<Boolean> deleteStory(UUID id) {
         return CompletableFuture.completedFuture(stories.removeIf(s -> s.id().equals(id)));
-    }
-
-    @Override
-    public CompletableFuture<Boolean> deleteAchievement(String key) {
-        return CompletableFuture.completedFuture(achievements.values().removeIf(a -> a.key().equals(key)));
-    }
-
-    @Override
-    public CompletableFuture<Boolean> retitleAchievement(String key, String title, String description) {
-        boolean held = achievements.values().stream().anyMatch(a -> a.key().equals(key));
-        achievements.replaceAll((id, a) -> a.key().equals(key) ? new Achievement(a.account(), key, title,
-            description == null ? a.description() : description, a.source(), a.awardedAt()) : a);
-        return CompletableFuture.completedFuture(held);
     }
 }

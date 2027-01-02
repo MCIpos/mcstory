@@ -14,7 +14,7 @@ This skill reads archived stories.
 
 - A lore book, a web feed or a clan page that shows history.
 
-Not for achievements: use `achievements(account)`.
+Not for achievements: MCAchievement keeps those.
 
 ## Prerequisites
 
@@ -47,8 +47,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcipos:mcstory-api:0.16.0'
-    compileOnly 'io.github.mcipos:mcstory-common:0.16.0'
+    compileOnly 'io.github.mcipos:mcstory-api:0.17.0'
+    compileOnly 'io.github.mcipos:mcstory-common:0.17.0'
     compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
 }
 ```

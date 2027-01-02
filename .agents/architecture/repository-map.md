@@ -30,7 +30,7 @@ MCStory is a Bukkit-family plugin (SpigotMC, PaperMC, Folia) published as
 
 | Module | Holds | Server API |
 |---|---|---|
-| `api` | The model records (`Story`, `Achievement`, `StoryEvent`), `IStoryStore`. Published as `mcstory-api`. | none |
+| `api` | The model records (`Story`, `StoryEvent`), `IStoryStore`. Published as `mcstory-api`. | none |
 | `common` | `MCStoryProvider`, the whole API. The SQLite store (`storage`), the central-server store (`central`), the chronicle prompts and event queue (`chronicle`). Published as `mcstory-common`. | none |
 | `tools` | The MCAgents AI tools, reaching the plugin through `StoryToolPort`. Published as `mcstory-tools`. | none |
 | `bukkit` | `MCStoryLifecycle`, which the plugin class starts on every server; `/story` commands, listeners, config, permissions, the MCAgents tools and agent. Published as `mcstory-bukkit`. Holds `plugin.yml` and `DefaultSettings`, and builds the server jar. | `spigot-api` |

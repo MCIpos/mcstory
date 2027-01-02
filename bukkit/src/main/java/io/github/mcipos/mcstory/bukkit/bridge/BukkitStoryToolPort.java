@@ -1,9 +1,6 @@
 package io.github.mcipos.mcstory.bukkit.bridge;
 
-import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
-import io.github.mcipos.mcstory.api.model.Achievement;
-import io.github.mcipos.mcstory.api.model.AwardResult;
 import io.github.mcipos.mcstory.api.model.Story;
 import io.github.mcipos.mcstory.common.MCStoryProvider;
 import io.github.mcipos.mcstory.bukkit.permission.Permissions;
@@ -107,32 +104,12 @@ public final class BukkitStoryToolPort implements StoryToolPort {
     }
 
     @Override
-    public CompletableFuture<AwardResult> award(Achievement achievement) {
-        return archive.award(achievement);
-    }
-
-    @Override
     public CompletableFuture<List<Story>> recentStories(int limit) {
         return archive.recentStories(limit);
     }
 
     @Override
-    public CompletableFuture<List<Achievement>> achievements(Account account) {
-        return archive.achievements(account);
-    }
-
-    @Override
     public CompletableFuture<Boolean> deleteStory(UUID id) {
         return archive.deleteStory(id);
-    }
-
-    @Override
-    public CompletableFuture<Boolean> deleteAchievement(String key) {
-        return archive.deleteAchievement(key);
-    }
-
-    @Override
-    public CompletableFuture<Boolean> retitleAchievement(String key, String title, String description) {
-        return archive.retitleAchievement(key, title, description);
     }
 }
