@@ -9,7 +9,7 @@ updated: 2027-01-02
 # Project Status
 
 > [!abstract] Snapshot
-> mcstory builds MCStory `0.16.0`, a plugin that gathers server and plugin events, has an MCAgents agent write them as stories, and stores them in SQLite or on the central server. It needs the MCLibs plugin.
+> mcstory builds MCStory `0.17.0`, a plugin that gathers server and plugin events, has an MCAgents agent write them as stories, and stores them in SQLite or on the central server. It needs the MCLibs plugin.
 
 ## Implemented Capabilities
 
@@ -30,12 +30,12 @@ updated: 2027-01-02
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | passed | 2026-12-28 |
+| Build and tests | `./gradlew build` | passed on Java 21 against Paper 1.21 (no JDK 25) | 2027-01-02 |
 | Universal jar | `./gradlew :bukkit:shadowJar` | passed | 2026-12-25 |
 
 ## Versions and Environment
 
-- `project-version=0.16.0` in `gradle.properties`.
+- `project-version=0.17.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[repository-map]].
 - Server API 26.4, set by the convention plugin: `spigot-api` for `bukkit`.
 - Shared code from MCLibs `0.15.0` (`compileOnly`, `depend`): see [[0006-shared-code-from-mclibs]]. Gson and the SQLite driver come from the server. Tests: JUnit `6.1.3`, set by the convention plugin.
@@ -43,4 +43,4 @@ updated: 2027-01-02
 
 ## Last Change
 
-- [[2027-01-02-remove-story-entries|Release 0.16.0: remove and rename entries]]
+- [[2027-01-02-achievements-to-mcachievement|Release 0.17.0: achievements moved to MCAchievement]]
